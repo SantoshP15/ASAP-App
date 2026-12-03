@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Master | ASAP Advisors</title>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="../static/project.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        /* Horizontal scroll so all 16 columns + Actions fit cleanly */
+        .table-scroll-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .project-table table {
+            min-width: 1850px;
+            border-collapse: collapse;
+        }
+
+        .project-table th,
+        .project-table td {
+            white-space: nowrap;
+            padding: 12px 14px;
+            vertical-align: middle;
+        }
+
+        .pwd-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pwd-toggle-btn {
+            background: none;
+            border: none;
+            color: #13428c;
+            cursor: pointer;
+            padding: 2px 4px;
+            font-size: 13px;
+        }
+
+        .modal-content {
+            max-width: 820px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .form-group.full-span {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <nav class="navbar">
+            <ul class="nav-links">
+                <li><a href="./dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+                <li><a href="./attendance.html"><i class="fa-solid fa-calendar-days"></i> Attendance</a></li>
+                <li><a href="./client.html"><i class="fa-solid fa-calendar-days"></i> Client Master</a></li>
+                <li><a href="./project.html"><i class="fa-solid fa-user"></i> Project Master</a></li>
+                <li><a href="./database.html"><i class="fa-solid fa-database"></i> Database Credentials</a></li>
+                <li><a href="./server_details.html"><i class="fa-solid fa-server"></i> Server Master</a></li>
+                <li><a href="./employees.html"><i class="fa-solid fa-users"></i> ASAP Employees</a></li>
+                <li><a href="./work.html"><i class="fa-solid fa-briefcase"></i> Work Scope</a></li>
+                <li><a href="./tasks.html"><i class="fa-solid fa-list-check"></i> Daily Tasks</a></li>
+                <li><a href="./service.html"><i class="fa-solid fa-headset"></i> Tally Service Tracker</a></li>
+                <li><a href="./expense.html"><i class="fa-solid fa-envelope"></i> Expense</a></li>
+                <li><a href="./enquiry.html"><i class="fa-solid fa-envelope"></i> Service Enquiries</a></li>
+                <li><a href="./support.html"><i class="fa-solid fa-life-ring"></i> Support Emails</a></li>
+                <li><a href="./listofleave.html"><i class="fa-solid fa-calendar-xmark"></i> List of Leaves</a></li>
+            </ul>
+        </nav>
+
+        <header class="header">
+            <h1>ASAP ADVIISORS</h1>
+            <span id="displayUserName">User</span>
+        </header>
+
+        <main class="content">
+            <div class="title">
+                <div class="wish">
+                    <h1>Server Master</h1>
+                    <p>Manage client server credentials, IP details, hardware specs, and renewal dates.</p>
+                </div>
+                <div class="Date">
+                    <button class="client-btn" id="openAddServerModalBtn">
+                        <i class="fa-solid fa-plus"></i>
+                        Add New Server
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-box">
+                <div class="search-container">
+                    <input type="text" placeholder="Search servers, clients, IPs..." id="searchInput">
+                    <button type="button" id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+
+                <div class="project-table table-scroll-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sr No</th>
+                                <th>Client Name</th>
+                                <th>Server Name</th>
+                                <th>Static IP</th>
+                                <th>Port</th>
+                                <th>Local IP</th>
+                                <th>User Name</th>
+                                <th>Password</th>
+                                <th>Start Date</th>
+                                <th>Renew Date</th>
+                                <th>RAM</th>
+                                <th>Hardisk</th>
+                                <th>Core</th>
+                                <th>Contact Person Name</th>
+                                <th>Contact Number</th>
+                                <th>Remark</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="serverTableBody">
+                            <tr>
+                                <td colspan="17">Loading server records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ADD NEW SERVER MODAL -->
+    <div id="addServerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeAddServerModal">&times;</span>
+            <h2>Add New Server</h2>
+            <form id="addServerForm">
+                <p id="addServerMessage" role="status" aria-live="polite"></p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Client Name *</label>
+                        <input type="text" name="clientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Server Name *</label>
+                        <input type="text" name="serverName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Static IP *</label>
+                        <input type="text" name="staticIp" placeholder="e.g. 103.170.114.68" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Port *</label>
+                        <input type="text" name="port" placeholder="e.g. 3389 / 15126" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Local IP</label>
+                        <input type="text" name="localIp" placeholder="e.g. 192.168.1.10">
+                    </div>
+                    <div class="form-group">
+                        <label>User Name *</label>
+                        <input type="text" name="userName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="text" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date *</label>
+                        <input type="date" name="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Renew Date *</label>
+                        <input type="date" name="renewDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>RAM</label>
+                        <input type="text" name="ram" placeholder="e.g. 16 GB">
+                    </div>
+                    <div class="form-group">
+                        <label>Hardisk</label>
+                        <input type="text" name="hardisk" placeholder="e.g. 500 GB SSD">
+                    </div>
+                    <div class="form-group">
+                        <label>Core</label>
+                        <input type="text" name="core" placeholder="e.g. 4 Core">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Person Name *</label>
+                        <input type="text" name="contactPersonName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number *</label>
+                        <input type="tel" name="contactNumber" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required>
+                    </div>
+                    <div class="form-group full-span">
+                        <label>Remark</label>
+                        <input type="text" name="remark" placeholder="Optional notes...">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">Save Server</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EDIT SERVER MODAL -->
+    <div id="editServerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeEditServerModal">&times;</span>
+            <h2>Edit Server Details</h2>
+            <form id="editServerForm">
+                <p id="editServerMessage" role="status" aria-live="polite"></p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sr No (Cannot be edited)</label>
+                        <input type="text" name="srNo" readonly style="background-color: #e9ecef; cursor: not-allowed; color: #555;">
+                    </div>
+                    <div class="form-group">
+                        <label>Client Name *</label>
+                        <input type="text" name="clientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Server Name *</label>
+                        <input type="text" name="serverName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Static IP *</label>
+                        <input type="text" name="staticIp" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Port *</label>
+                        <input type="text" name="port" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Local IP</label>
+                        <input type="text" name="localIp">
+                    </div>
+                    <div class="form-group">
+                        <label>User Name *</label>
+                        <input type="text" name="userName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="text" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date *</label>
+                        <input type="date" name="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Renew Date *</label>
+                        <input type="date" name="renewDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>RAM</label>
+                        <input type="text" name="ram">
+                    </div>
+                    <div class="form-group">
+                        <label>Hardisk</label>
+                        <input type="text" name="hardisk">
+                    </div>
+                    <div class="form-group">
+                        <label>Core</label>
+                        <input type="text" name="core">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Person Name *</label>
+                        <input type="text" name="contactPersonName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number *</label>
+                        <input type="tel" name="contactNumber" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required>
+                    </div>
+                    <div class="form-group full-span">
+                        <label>Remark</label>
+                        <input type="text" name="remark">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">Update Server</button>
+                </div>
+            </form>
+        </div>
+    </div>

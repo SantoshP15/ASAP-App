@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Master | Service Enquiry</title>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="../static/project.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+    <div class="dashboard">
+
+
+        <nav class="navbar">
+            <ul class="nav-links">
+                <li>
+                    <a href="./dashboard.html">
+                        <i class="fa-solid fa-house"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./attendance.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Attendance
+                    </a>
+                </li>
+                <li>
+                    <a href="./client.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Client Master
+                    </a>
+                </li>
+
+                <li>
+                    <a href="project.html">
+                        <i class="fa-solid fa-user"></i>
+                        Project Master
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./database.html">
+                        <i class="fa-solid fa-database"></i>
+                        Database Credentials
+                    </a>
+                </li>
+                <li>
+                    <a href="./employees.html">
+                        <i class="fa-solid fa-users"></i>
+                        ASAP Employees
+                    </a>
+                </li>
+                <li>
+                    <a href="./work.html">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Work Scope
+                    </a>
+                </li>
+                <li>
+                    <a href="./tasks.html">
+                        <i class="fa-solid fa-tasks"></i>
+                        Daily Tasks
+                    </a>
+                </li>
+                <li>
+                    <a href="./service.html">
+                        <i class="fa-solid fa-headset"></i>
+                        Tally Service Tracker
+                    </a>
+                </li>
+                <li>
+                    <a href="./expense.html">
+                        <i class="fa-solid fa-envelope"></i>
+                        Expense
+                    </a>
+                </li>
+                <li>
+                    <a href="./enquiry.html">
+                        <i class="fa-solid fa-headset"></i>
+                        Service Enquiries
+                    </a>
+                </li>
+                <li>
+                    <a href="./support.html">
+                        <i class="fa-solid fa-life-ring"></i>
+                        Support Emails
+                    </a>
+                </li>
+                <li>
+                    <a href="./listofleave.html">
+                        <i class="fa-solid fa-calendar-xmark    "></i>
+                        List of Leaves
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+
+        <header class="header">
+            <h1>ASAP ADVIISORS</h1>
+            <!-- <p>Service Enquiries</p> -->
+            <span id="displayUserName">User</span>
+        </header>
+        <main class="content">
+            <div class="title">
+                <div class="wish">
+                    <h1>Service Enquiries</h1>
+                    <p>Manage your enquiries efficiently.</p>
+                </div>
+                <div class="Date">
+                    <button class="client-btn" id="openEnquiryModalBtn">
+                        <i class="fa-solid fa-plus"></i>
+                        Add Enquiry
+                    </button>
+                </div>
+            </div>
+            <div class="table-box">
+                <div class="search-container">
+                    <input type="text" placeholder="Search projects..." id="searchInput">
+                    <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+                <div class="project-table">
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Enquiry ID</th>
+                                <th>Company Name</th>
+                                <th>Contact Person</th>
+                                <th>Contact Number</th>
+                                <th>Assigned To</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ENQ-001</td>
+                                <td>ROMIL Jewellery</td>
+                                <td>Aditya Singh</td>
+                                <td>9876501234</td>
+                                <td>Parag Jogi</td>
+                            </tr>
+                            <tr>
+                                <td>ENQ-002</td>
+                                <td>Sheetal Jewellery</td>
+                                <td>Parag Mehta</td>
+                                <td>9876502345</td>
+                                <td>Santosh Patil</td>
+                            </tr>
+                            <tr>
+                                <td>ENQ-003</td>
+                                <td>ISHNA Wheels</td>
+                                <td>Rohan Shah</td>
+                                <td>9876503456</td>
+                                <td>Palak Shah</td>
+                            </tr>
+                            <tr>
+                                <td>ENQ-004</td>
+                                <td>Kenvue Pvt. Ltd.</td>
+                                <td>Priya Sharma</td>
+                                <td>9876504567</td>
+                                <td>Ashish Patel</td>
+                            </tr>
+                            <tr>
+                                <td>ENQ-005</td>
+                                <td>AURA Jewels</td>
+                                <td>Neha Desai</td>
+                                <td>9876505678</td>
+                                <td>Aditya Singh</td>
+                            </tr>
+                            <tr>
+                                <td>ENQ-006</td>
+                                <td>BCCB</td>
+                                <td>Vikram Joshi</td>
+                                <td>9876506789</td>
+                                <td>Santosh Patil</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- ENQUIRY MODAL POPUP -->
+    <div id="enquiryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeEnquiryModal">&times;</span>
+            <h2>Add New Enquiry</h2>
+            <form id="newEnquiryForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Enquiry No</label>
+                        <input type="text" name="enquiryNo">
+                    </div>
+                    
+                    <!-- Company Name Dropdown -->
+                    <div class="form-group">
+                        <label>Company Name</label>
+                        <select name="companyName" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                            <option value="">Select Company...</option>
+                            <option value="mg">mg</option>
+                            <option value="vw">vw</option>
+                            <option value="audi">audi</option>
+                            <option value="bmw">bmw</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Contact Person / Enquiry Company</label>
+                        <input type="text" name="contactPerson">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Contact No</label>
+                        <input type="tel" name="contactNo">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email ID</label>
+                        <input type="email" name="emailId">
+                    </div>
+
+                    <!-- Find Descriptions Dropdown -->
+                    <div class="form-group">
+                        <label>Find Descriptions</label>
+                        <select name="findDescriptions" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                            <option value="">Select Description...</option>
+                            <option value="Power BI">Power BI</option>
+                            <option value="Tally">Tally</option>
+                            <option value="CSS">CSS</option>
+                        </select>
+                    </div>
+
+                    <!-- Assigned To Dropdown -->
+                    <div class="form-group">
+                        <label>Assigned To</label>
+                        <select name="assignedTo" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                            <option value="">Select Assignee...</option>
+                            <option value="Shubh">Shubh</option>
+                            <option value="Mihier">Mihier</option>
+                            <option value="Ramesh">Ramesh</option>
+                            <option value="Ashish">Ashish</option>
+                            <option value="Roy">Roy</option>
+                        </select>
+                    </div>
+
+                    <!-- Task Comments (Full Width) -->
+                    <div class="form-group full-width">
+                        <label>Task Comments</label>
+                        <textarea name="taskComments" rows="3" placeholder="Enter comments..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">Save Enquiry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT FOR ENQUIRY MODAL -->
+    <script>
+        const enquiryModal = document.getElementById("enquiryModal");
+        const openEnquiryBtn = document.getElementById("openEnquiryModalBtn");
+        const closeEnquiryBtn = document.getElementById("closeEnquiryModal");
+        const enquiryForm = document.getElementById("newEnquiryForm");
+
+        // Open Modal
+        openEnquiryBtn.addEventListener("click", function() {
+            enquiryModal.style.display = "block";
+        });
+
+        // Close Modal via X button
+        closeEnquiryBtn.addEventListener("click", function() {
+            enquiryModal.style.display = "none";
+        });
+
+        // Close Modal by clicking outside
+        window.addEventListener("click", function(event) {
+            if (event.target == enquiryModal) {
+                enquiryModal.style.display = "none";
+            }
+        });
+
+        // Handle Form Submission
+        enquiryForm.addEventListener("submit", function(event) {
+            event.preventDefault(); 
+            alert("Enquiry successfully added!");
+            enquiryForm.reset();
+            enquiryModal.style.display = "none";
+        });
+    </script>
+
+    <!-- USERNAME DISPLAY SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get the saved username from login
+            const storedUser = localStorage.getItem("loggedInUser");
+            
+            // If a user is found, update the top right corner
+            if (storedUser) {
+                const headerName = document.getElementById("displayUserName");
+                if (headerName) {
+                    headerName.innerText = storedUser;
+                }
+                
+                // Optional: If you want to update the "Good Morning, Santosh!" on the dashboard too:
+                const greetingName = document.getElementById("greetingName");
+                if (greetingName) {
+                    greetingName.innerText = storedUser;
+                }
+            }
+        });
+    </script>
+
+    <!-- REAL-TIME SEARCH SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            // Select all rows inside the enquiry table body
+            const tableRows = document.querySelectorAll(".project-table tbody tr");
+
+            // Listen for every keystroke in the search box
+            searchInput.addEventListener("keyup", function() {
+                // Convert the typed search query to lowercase for easy matching
+                const searchQuery = searchInput.value.toLowerCase();
+
+                // Loop through all table rows
+                tableRows.forEach(function(row) {
+                    // Get all the text inside the current row
+                    const rowText = row.textContent.toLowerCase();
+
+                    // If the row's text includes the search query, show it. Otherwise, hide it.
+                    if (rowText.includes(searchQuery)) {
+                        row.style.display = ""; 
+                    } else {
+                        row.style.display = "none"; 
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

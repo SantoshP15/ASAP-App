@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard | Attendance</title>
+
+    
+    <link rel="stylesheet" href="../static/attendance.css">
+
+    <link rel="stylesheet" href="../static/project.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+
+        
+        <header class="header">
+            <h1>ASAP ADVIISORS</h1>
+
+            <div class="header-user">
+                <span class="user-profile">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span id="headerUserName">User</span>
+                </span>
+                <button type="button" id="logoutBtn" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        
+        <nav class="navbar">
+            <ul class="nav-links">
+                <li>
+                    <a href="./dashboard.html">
+                        <i class="fa-solid fa-house"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="./attendance.html" class="active">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Attendance
+                    </a>
+                </li>
+                <li>
+                    <a href="./client.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Client Master
+                    </a>
+                </li>
+                <li>
+                    <a href="project.html">
+                        <i class="fa-solid fa-user"></i>
+                        Project Master
+                    </a>
+                </li>
+                <li>
+                    <a href="./database.html">
+                        <i class="fa-solid fa-database"></i>
+                        Database Credentials
+                    </a>
+                </li>
+                <li>
+                    <a href="./employees.html">
+                        <i class="fa-solid fa-users"></i>
+                        ASAP Employees
+                    </a>
+                </li>
+                <li>
+                    <a href="./work.html">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Work Scope
+                    </a>
+                </li>
+                <li>
+                    <a href="./tasks.html">
+                        <i class="fa-solid fa-list-check"></i>
+                        Daily Tasks
+                    </a>
+                </li>
+                <li>
+                    <a href="./service.html">
+                        <i class="fa-solid fa-headset"></i>
+                        Tally Service Tracker
+                    </a>
+                </li>
+                <li>
+                    <a href="./expense.html">
+                        <i class="fa-solid fa-receipt"></i>
+                        Expense
+                    </a>
+                </li>
+                <li>
+                    <a href="./enquiry.html">
+                        <i class="fa-solid fa-envelope"></i>
+                        Service Enquiries
+                    </a>
+                </li>
+                <li>
+                    <a href="./support.html">
+                        <i class="fa-solid fa-life-ring"></i>
+                        Support Emails
+                    </a>
+                </li>
+                <li>
+                    <a href="./listofleave.html">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                        List of Leaves
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        
+        <main class="content">
+
+            
+            <div class="title">
+                <div class="wish">
+                    <h1>Daily Attendance</h1>
+                    <p>Mark your attendance for today</p>
+                </div>
+            </div>
+
+            
+            <form id="AttendanceForm">
+                <div class="attendance card-container">
+                    
+                    <!-- Left: Date info -->
+                    <div class="attendance-info profile-widget">
+                        <div class="attendance-icon">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <div class="date-info">
+                            <h2>Today</h2>
+                            <p id="displayFullDate">09th October 2026</p>
+                            <p id="displayDay">Friday</p>
+                        </div>
+                    </div>
+
+                    
+                    <div class="attendance-action modern-grid">
+                        
+                        <!-- Top Row: Basic Info -->
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="name" placeholder="Enter your name" class="locked-input"  readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" name="attendance_date" class="locked-input" readonly required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Location<span style="color: #ef4444;"> *</span></label>
+                            <select name="location" required>
+                                <option value="" disabled selected>Select location</option>
+                                <option value="KC Jewlery">KC Jewlery</option>
+                                <option value="Sheetal Jewlery">Sheetal Jewlery</option>
+                                <option value="Romil Jewlery">Romil Jewlery</option>
+                                <option value="Aura Jewlery">Aura Jewlery</option>
+                            </select>
+                            <small id="locationError" class="field-error"></small>
+                        </div>
+
+                        
+                        <div class="form-group time-action-group">
+                            <label> In Time</label>
+                            <div class="input-button-wrapper">
+                                <input type="text" name="in_time" placeholder="--:--" readonly class="locked-input">
+                                <button type="button" id="markIn" class="action-btn in-btn">In</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group time-action-group">
+                            <label> Out Time</label>
+                            <div class="input-button-wrapper">
+                                <input type="text" name="out_time" placeholder="--:--" readonly class="locked-input">
+                                <button type="button" id="markOut" class="action-btn out-btn" disabled>Out</button>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Row: Remarks -->
+                        <div class="form-group full-width">
+                            <label>Remarks</label>
+                            <input type="text" name="remarks" placeholder="Enter any remarks">
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Attendance History -->
+            <div class="history">
+                <div class="history-header">
+                    <div class="history-title">
+                        <h2>Attendance History</h2>
+                    </div>
+                    <div class="right-pane">
+                        <div class="history-filter">
+                            <div class="date-from">
+                                <label for="from">From:</label>
+                                <input type="date" id="from" name="from">
+                            </div>
+                            <div class="date-to">
+                                <label for="to">To:</label>
+                                <input type="date" id="to" name="to">
+                            </div>
+                        </div>
+                        
+                        <div class="Search">
+                        <button type="button" id="searchAttendance">Search</button>
+                        <button type="button" id="resetAttendance">Reset</button>
+                        </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="history-table">
+                    <table class="attendance-history">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>In Time</th>
+                                <th>Out Time</th>
+                                <th>Remarks</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <!-- <tr>
+                                <td>John Doe</td>
+                                <td>New York</td>
+                                <td>2026-10-09</td>
+                                <td>09:00 AM</td>
+                                <td>05:00 PM</td>
+                                <td>On time</td>
+                            </tr>
+                            <tr>
+                                <td>Jane Smith</td>
+                                <td>Los Angeles</td>
+                                <td>2026-10-09</td>
+                                <td>09:15 AM</td>
+                                <td>05:15 PM</td>
+                                <td>Late arrival</td>
+                            </tr> -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    <!-- ATTENDANCE AUTOMATION SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Find the form input fields
+            // Find the form input fields
+            const dateField = document.querySelector('input[name="attendance_date"]');
+            const inTimeField = document.querySelector('input[name="in_time"]');
+            const outTimeField = document.querySelector('input[name="out_time"]');
+            const locationField = document.querySelector('select[name="location"]');
+            const remarksField = document.querySelector('input[name="remarks"]');
+            const  empNameInput = document.querySelector('input[name="name"]');
+
+            // Auto-fill the logged-in user's name from login page
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                window.location.href = "./login.html";
+                return;
+            }
+
+                const isAdmin = localStorage.getItem("userRole") === "admin";
+                
+            
+
+            // Display logged-in user in header
+         const headerUserName = document.getElementById("headerUserName");
+         if (loggedInUser && headerUserName) {
+             headerUserName.innerText = loggedInUser;
+         }
+
+         // fill name input box in the attendance form
+         const NameInput = document.getElementById("empName");
+         if (empNameInput) {
+             empNameInput.value = loggedInUser;
+         }
+
+         // Logout button action
+         const logoutBtn = document.getElementById("logoutBtn");
+         if (logoutBtn) {
+             logoutBtn.addEventListener("click", function() {
+                 localStorage.removeItem("loggedInUser");
+                 localStorage.removeItem("userRole");
+                 localStorage.removeItem("lastLogin");
+                 window.location.href = "./login.html";
+             });
+         }
+
+            // Find the display elements
+            
+            const displayFullDate = document.getElementById("displayFullDate");
+            const displayDay = document.getElementById("displayDay");
+            
+            // Find the buttons
+            const markInBtn = document.getElementById("markIn");
+            const markOutBtn = document.getElementById("markOut");
+
+            const tableBody = document.getElementById("attendanceTableBody");
+            let currentRow = null;
+            let currentRecordId = null;
+
+
+            function addRowToTable(record) {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${record.name}</td>
+                    <td>${record.location}</td>
+                    <td>${record.date}</td>
+                    <td>${record.inTime}</td>
+                    <td>${record.outTime}</td>
+                    <td>${record.remarks}</td>
+                `;
+                tableBody.prepend(row);
+                return row;
+            }
+            
+            const today = new Date();
+            
+            // --- 1. Auto-fill the Display Elements (Top Right & Today Info) ---
+            
+            // Format Month Year (e.g., "November 2026")
+            const monthYearOptions = { month: 'long', year: 'numeric' };
+           
+            
+            // Format Day (e.g., "Tuesday")
+            displayDay.innerText = today.toLocaleDateString('en-US', { weekday: 'long' });
+            
+            // Format Full Date with suffix (e.g., "17th November 2026")
+            const d = today.getDate();
+            const suffix = (d % 10 == 1 && d != 11) ? 'st' : (d % 10 == 2 && d != 12) ? 'nd' : (d % 10 == 3 && d != 13) ? 'rd' : 'th';
+            const paddedDay = String(d).padStart(2, '0');
+            const monthYearText = today.toLocaleDateString('en-US', monthYearOptions);
+            displayFullDate.innerText = `${paddedDay}${suffix} ${monthYearText}`;
+
+            // --- 2. Auto-fill the Input Box Date ---
+            
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const todayDateStr = `${yyyy}-${mm}-${dd}`;
+            dateField.value = todayDateStr;
+
+            function restoreTodayAttendance(record, rowElement) {
+                currentRecordId = record.id;
+                currentRow = rowElement;
+
+                if (locationField && record.location) {
+                    locationField.value = record.location;
+                    locationField.disabled = true;
+                    locationField.classList.add("locked-input");
+                }
+
+                inTimeField.value = record.in_time || "";
+                remarksField.value = (record.remarks && record.remarks !== "-") ? record.remarks : "";
+                markInBtn.disabled = true;
+
+                const hasClockedOut = record.out_time && record.out_time !== "--:--";
+                if (hasClockedOut) {
+                    outTimeField.value = record.out_time;
+                    markOutBtn.disabled = true;
+                    if (remarksField) {
+                        remarksField.readOnly = true;
+                        remarksField.classList.add("locked-input");
+                    }
+                } else {
+                    outTimeField.value = "";
+                    markOutBtn.disabled = false;
+                }
+            }
+
+            async function loadAttendanceTable() {
+                tableBody.innerHTML = "";
+                const role = isAdmin ? "admin" : "employee";
+                const res = await fetch(`http://localhost:3000/api/attendance?role=${role}&name=${encodeURIComponent(loggedInUser)}`);
+                if (!res.ok) return;
+                const savedRecords = await res.json();
+
+                let todayMatch = null;
+
+                savedRecords.forEach(record => {
+                    const rowElement = addRowToTable({
+                        name: record.name,
+                        location: record.location,
+                        date: record.date,
+                        inTime: record.in_time,
+                        outTime: record.out_time,
+                        remarks: record.remarks
+                    });
+
+                    const isCurrentUserToday =
+                        record.name &&
+                        record.name.toLowerCase() === loggedInUser.toLowerCase() &&
+                        record.date === todayDateStr;
+
+                    if (isCurrentUserToday) {
+                        const isOpen = !record.out_time || record.out_time === "--:--";
+                        if (isOpen || !todayMatch || (todayMatch.record.out_time && todayMatch.record.out_time !== "--:--")) {
+                            todayMatch = { record, rowElement };
+                        }
+                    }
+                });
+
+                if (todayMatch) {
+                    restoreTodayAttendance(todayMatch.record, todayMatch.rowElement);
+                }
+            }
+
+            
+            loadAttendanceTable();
+
+            
+           // --- PUNCH ACTIONS AND BUTTON LOCKING LOGIC ---
+            
+           
+            const locationError = document.getElementById("locationError");
+
+            if (locationField) {
+                locationField.addEventListener("change", function() {
+                    if (locationField.value) {
+                        locationField.classList.remove("input-error");
+                        if (locationError) locationError.style.display = "none";
+                    }
+                });
+            }
+
+
+            document.querySelectorAll("button:not(#logoutBtn):not(.edit-btn):not(.delete-btn)").forEach(function(btn) {
+                btn.addEventListener("click", function(e) {
+                    if (!locationField.value) {
+                
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        locationField.classList.add("input-error");
+                        if(locationError){
+                            locationError.textContent = "Please Enter Location First";
+                            locationError.style.display = "block";
+                        }
+                        locationField.focus();
+                    }
+                 }, true);
+                
+            });
+
+
+
+
+            markInBtn.addEventListener("click",async function() {
+                
+                if (!locationField.value) {
+                    locationField.classList.add("input-error");
+                    if (locationError) locationError.style.display = "block";
+                    locationField.focus();
+                    return;
+                }
+
+                
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                const inTime = `${hh}:${min}`;
+
+                // 1. Set the In Time
+                inTimeField.value = inTime;
+
+                // 2. Disable 'In' and enable 'Out'
+                markInBtn.disabled = true;
+                markOutBtn.disabled = false;
+                if (locationField) {
+                    locationField.disabled = true;
+                    locationField.classList.add("locked-input");
+                }
+
+                // 3. Create record and save to SQL backend + localStorage + table
+                const newRecord = {
+                    name: empNameInput.value || "N/A",
+                    location: locationField.value.trim() || "N/A",
+                    date: dateField.value,
+                    inTime: inTime,
+                    outTime: "--:--",
+                    remarks: remarksField.value.trim() || "-"
+                };
+
+                try {
+                    const res = await fetch("http://localhost:3000/api/attendance/in", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(newRecord)
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        throw new Error(data.error || data.message || "Failed to save In time");
+                    }
+                    currentRecordId = data.id;
+                } catch (err) {
+                    console.error("Failed to save In time:", err);
+                    alert("Could not save In time to database: " + err.message);
+                    markInBtn.disabled = false;
+                    markOutBtn.disabled = true;
+                    inTimeField.value = "";
+                    if (locationField) {
+                        locationField.disabled = false;
+                        locationField.classList.remove("locked-input");
+                    }
+                    return;
+                }
+
+                const records = JSON.parse(localStorage.getItem("attendanceRecords")) || [];
+                records.push(newRecord);
+                localStorage.setItem("attendanceRecords", JSON.stringify(records));
+                currentRow = addRowToTable(newRecord);
+            });
+
+            markOutBtn.addEventListener("click",async function() {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                const outTime = `${hh}:${min}`;
+
+                // 1. Set the Out Time
+                outTimeField.value = outTime;
+
+                // 2. Disable 'Out' button
+                markOutBtn.disabled = true;
+
+                // 3. Lock Name, Location, and Remarks fields
+                if (empNameInput) {
+                    empNameInput.readOnly = true;
+                    empNameInput.classList.add("locked-input");
+                }
+                if (locationField) {
+                    locationField.readOnly = true;
+                    locationField.classList.add("locked-input");
+                }
+                if (remarksField) {
+                    remarksField.readOnly = true;
+                    remarksField.classList.add("locked-input");
+                }
+
+                // 4. Update the same row in the table with Out Time, Location & Remarks
+                const finalLocation = locationField.value.trim() || "N/A";
+                const finalRemarks = remarksField.value.trim() || "-";
+
+                if (currentRecordId) {
+                    try {
+                        const res = await fetch(`http://localhost:3000/api/attendance/out/${currentRecordId}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ outTime: outTime, remarks: finalRemarks })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                            throw new Error(data.error || data.message || "Failed to update Out time");
+                        }
+                    } catch (err) {
+                        console.error("Failed to update Out time:", err);
+                        alert("Could not save Out time to database: " + err.message);
+                        markOutBtn.disabled = false;
+                        return;
+                    }
+                }
+
+                if (currentRow) {
+                    currentRow.cells[1].textContent = finalLocation;
+                    currentRow.cells[4].textContent = outTime;
+                    currentRow.cells[5].textContent = finalRemarks;
+                }
+
+                // 5. Update the latest saved record in localStorage
+                const records = JSON.parse(localStorage.getItem("attendanceRecords")) || [];
+                if (records.length > 0) {
+                    records[records.length - 1].location = finalLocation;
+                    records[records.length - 1].outTime = outTime;
+                    records[records.length - 1].remarks = finalRemarks;
+                    localStorage.setItem("attendanceRecords", JSON.stringify(records));
+                }
+            });
+        
+        
+         });
+        
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const fromInput = document.getElementById("from");
+            const toInput = document.getElementById("to");
+            const searchBtn = document.getElementById("searchAttendance");
+
+            if (searchBtn) {
+                searchBtn.addEventListener("click", function() {
+                    const fromDate = fromInput.value;
+                    const toDate = toInput.value;
+                    const rows = document.querySelectorAll("#attendanceTableBody tr");
+
+                    rows.forEach(function(row) {
+                        if (row.cells.length < 3) return;
+                        const rowDate = row.cells[2].textContent.trim();
+                        let showRow = true;
+
+                        if (fromDate && rowDate < fromDate) {
+                            showRow = false;
+                        }
+                        if (toDate && rowDate > toDate) {
+                            showRow = false;
+                        }
+
+                        row.style.display = showRow ? "" : "none";
+                    });
+                });
+            }
+            const resetBtn = document.getElementById("resetAttendance");
+
+            if (resetBtn) {
+                resetBtn.addEventListener("click", function() {
+                    fromInput.value = "";
+                    toInput.value = "";
+                    const rows = document.querySelectorAll("#attendanceTableBody tr");
+                    rows.forEach(function(row) {
+                        row.style.display = "";
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

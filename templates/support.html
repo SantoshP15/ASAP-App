@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Master | Employee Dashboard</title>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="../static/project.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+
+        
+        <nav class="navbar">
+            <ul class="nav-links">
+                <li>
+                    <a href="./dashboard.html">
+                        <i class="fa-solid fa-house"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./attendance.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Attendance
+                    </a>
+                </li>
+                <li>
+                    <a href="./client.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Client Master
+                    </a>
+                </li>
+                <li>
+                    <a href="project.html">
+                        <i class="fa-solid fa-user"></i>
+                        Project Master
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./database.html">
+                        <i class="fa-solid fa-database"></i>
+                        Database Credentials
+                    </a>
+                </li>
+                <li>
+                    <a href="./employees.html">
+                        <i class="fa-solid fa-users"></i>
+                        ASAP Employees
+                    </a>
+                </li>
+                <li>
+                    <a href="./work.html">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Work Scope
+                    </a>
+                </li>
+                <li>
+                    <a href="./tasks.html">
+                        <i class="fa-solid fa-tasks"></i>
+                        Daily Tasks
+                    </a>
+                </li>
+                <li>
+                    <a href="./service.html">
+                        <i class="fa-solid fa-headset"></i>
+                        Tally Service Tracker
+                    </a>
+                </li>
+                <li>
+                    <a href="./expense.html">
+                        <i class="fa-solid fa-envelope"></i>
+                        Expense
+                    </a>
+                </li>
+                <li>
+                    <a href="./enquiry.html">
+                        <i class="fa-solid fa-headset"></i>
+                        Service Enquiries
+                    </a>
+                </li>
+                <li>
+                    <a href="./support.html">
+                        <i class="fa-solid fa-life-ring"></i>
+                        Support Emails
+                    </a>
+                </li>
+                <li>
+                    <a href="./listofleave.html">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                        List of Leaves
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        
+        <header class="header">
+            <h1>ASAP ADVIISORS</h1>
+            <!-- <p>Employee Dashboard</p> -->
+            <span id="displayUserName">User</span>
+        </header>
+        <main class="content">
+            <div class="title">
+                <div class="wish">
+                <h1>Support Emails</h1>
+                <p>Manage your tickets</p>
+                </div>
+                <div class="Date">
+                    <!-- <button class="client-btn">
+                        <i class="fa-solid fa-plus"></i>
+                        Add SUPPORT EMAIL
+                    </button> -->
+                </div>
+            </div>
+            <div class="table-box">
+                <div class="search-container">
+                    <input type="text" placeholder="Search projects..." id="searchInput">
+                    <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            <div class="project-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket No.</th>
+                            <th>Ticket Raised Date</th>
+                            <th>Ticket Raised By</th>
+                            <th>Ticket Client</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TICK-001</td>
+                            <td>2026-10-20</td>
+                            <td>palak.shah@company.com</td>
+                            <td>ROMIL Jewellery</td>
+                            <td>In Progress</td>
+                        </tr>
+                        <tr>
+                            <td>TICK-002</td>
+                            <td>2026-10-18</td>
+                            <td>parag.jogi@company.com</td>
+                            <td>BCCB</td>
+                            <td>Pending</td>
+                        </tr>
+                        <tr>
+                            <td>TICK-003</td>
+                            <td>2026-10-15</td>
+                            <td>santosh.patil@company.com</td>
+                            <td>Sheetal Jewellery</td>
+                            <td>Completed</td>
+                        </tr>
+                        <tr>
+                            <td>TICK-004</td>
+                            <td>2026-10-12</td>
+                            <td>palak.shah@company.com</td>
+                            <td>Kenvue Pvt. Ltd.</td>
+                            <td>On Hold</td>
+                        </tr>
+                        <tr>
+                            <td>TICK-005</td>
+                            <td>2026-10-08</td>
+                            <td>ashish.patel@company.com</td>
+                            <td>AURA Jewels</td>
+                            <td>In Progress</td>
+                        </tr>
+                        <tr>
+                            <td>TICK-006</td>
+                            <td>2026-10-05</td>
+                            <td>siddhi.tarate@company.com</td>
+                            <td>ROMIL Jewellery</td>
+                            <td>Completed</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>  
+        </main>   
+        </div>
+        <!-- USERNAME DISPLAY SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get the saved username from login
+            const storedUser = localStorage.getItem("loggedInUser");
+            
+            // If a user is found, update the top right corner
+            if (storedUser) {
+                const headerName = document.getElementById("displayUserName");
+                if (headerName) {
+                    headerName.innerText = storedUser;
+                }
+                
+                // Optional: If you want to update the "Good Morning, Santosh!" on the dashboard too:
+                const greetingName = document.getElementById("greetingName");
+                if (greetingName) {
+                    greetingName.innerText = storedUser;
+                }
+            }
+        });
+    </script>
+
+    <!-- REAL-TIME SEARCH SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            // Select all rows inside the support table body
+            const tableRows = document.querySelectorAll(".project-table tbody tr");
+
+            // Listen for every keystroke in the search box
+            searchInput.addEventListener("keyup", function() {
+                // Convert the typed search query to lowercase for easy matching
+                const searchQuery = searchInput.value.toLowerCase();
+
+                // Loop through all table rows
+                tableRows.forEach(function(row) {
+                    // Get all the text inside the current row
+                    const rowText = row.textContent.toLowerCase();
+
+                    // If the row's text includes the search query, show it. Otherwise, hide it.
+                    if (rowText.includes(searchQuery)) {
+                        row.style.display = ""; 
+                    } else {
+                        row.style.display = "none"; 
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

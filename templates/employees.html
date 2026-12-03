@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Master | Employee Dashboard</title>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="../static/project.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+    <div class="dashboard">
+
+
+        <nav class="navbar">
+            <ul class="nav-links">
+                <li>
+                    <a href="./dashboard.html">
+                        <i class="fa-solid fa-house"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./attendance.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Attendance
+                    </a>
+                </li>
+                <li>
+                    <a href="./client.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Client Master
+                    </a>
+                </li>
+                <li>
+                    <a href="project.html">
+                        <i class="fa-solid fa-user"></i>
+                        Project Master
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./database.html">
+                        <i class="fa-solid fa-database"></i>
+                        Database Credentials
+                    </a>
+                </li>
+                <li>
+                    <a href="./employees.html">
+                        <i class="fa-solid fa-users"></i>
+                        ASAP Employees
+                    </a>
+                </li>
+                <li>
+                    <a href="./work.html">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Work Scope
+                    </a>
+                </li>
+                <li>
+                    <a href="./tasks.html">
+                        <i class="fa-solid fa-list-check"></i>
+                        Daily Tasks
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="./service.html">
+                        <i class="fa-solid fa-headset"></i>
+                        Tally Service Tracker
+                    </a>
+                </li>
+                <li>
+                    <a href="./expense.html">
+                        <i class="fa-solid fa-envelope"></i>
+                        Expense
+                    </a>
+                </li>
+                <li>
+                    <a href="./enquiry.html">
+                        <i class="fa-solid fa-envelope"></i>
+                        Service Enquiries
+                    </a>
+                </li>
+                <li>
+                    <a href="./support.html">
+                        <i class="fa-solid fa-life-ring"></i>
+                        Support Emails
+                    </a>
+                </li>
+                <li>
+                    <a href="./listofleave.html">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                        List of Leaves
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+
+        <header class="header">
+            <h1>ASAP ADVIISORS</h1>
+            <!-- <p>Employee Dashboard</p> -->
+            <span id="displayUserName">User</span>
+        </header>
+        <main class="content">
+            <div class="title">
+                <div class="wish">
+                    <h1>ASAP Employees</h1>
+                    <p>Manage your ASAP employees efficiently.</p>
+                </div>
+                <div class="Date">
+                    <button class="client-btn" id="openEmpModalBtn">
+                        <i class="fa-solid fa-plus"></i>
+                        Add New Employee
+                    </button>
+                </div>
+            </div>
+            <div class="table-box">
+                <div class="search-container">
+                    <input type="text" placeholder="Search employees..." id="searchInput">
+                    <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+                <div class="project-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Employee Name</th>
+                                <th>Email-ID</th>
+                                <th>Designation</th>
+                                <th>DOB</th>
+                                <th>DOJ</th>
+                                <th>Mobile No</th>
+                                <th>Age</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="9">Loading employees...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- EMPLOYEE MODAL POPUP -->
+    <div id="empModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeEmpModal">&times;</span>
+            <h2>Add New Employee</h2>
+            <form id="newEmpForm">
+                <p id="employeeFormMessage" role="status" aria-live="polite"></p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" name="empName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Employee Code *</label>
+                        <input type="text" name="empCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Designation *</label>
+                        <input type="text" name="designation" required>
+                    </div>
+                    <div class="form-group">
+                        <label>DOJ (Date of Joining) *</label>
+                        <input type="date" name="doj" required>
+                    </div>
+                    <div class="form-group">
+                        <label>DOB (Date of Birth) *</label>
+                        <input type="date" name="dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile No *</label>
+                        <input type="tel" name="mobileNo" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" name="age" min="18" max="100">
+                    </div>
+                    <a class="client-btn" id="createCredentialsLink" href="#" aria-disabled="true">
+                        Create Credentials
+                    </a>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EDIT EMPLOYEE MODAL POPUP -->
+    <div id="empeditModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeEditEmpModal">&times;</span>
+            <h2>Edit Employee</h2>
+            <form id="editEmpForm">
+                <p id="editEmployeeFormMessage" role="status" aria-live="polite"></p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Employee Code (Cannot be edited)</label>
+                        <input type="text" name="empCode" readonly style="background-color: #e9ecef; cursor: not-allowed; color: #555;">
+                    </div>
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" name="empName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email-ID</label>
+                        <input type="email" name="emailId">
+                    </div>
+                    <div class="form-group">
+                        <label>Designation *</label>
+                        <input type="text" name="designation" required>
+                    </div>
+                    <div class="form-group">
+                        <label>DOJ (Date of Joining) *</label>
+                        <input type="date" name="doj" required>
+                    </div>
+                    <div class="form-group">
+                        <label>DOB (Date of Birth) *</label>
+                        <input type="date" name="dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile No *</label>
+                        <input type="tel" name="mobileNo" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" name="age" min="18" max="100">
+                    </div>
+                </div>
+                    <div class="form-actions" style="display: flex; gap: 10px; justify-content: flex-end;">
+                     <button type="button" id="changePwdBtn" class="client-btn" style="background-color: #475569;">
+                        <i class="fa-solid fa-key"></i> Change Password
+                      </button>
+                        <button type="submit" class="submit-btn">Update Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT FOR EMPLOYEE MODAL -->
+    <script>
+        const empModal = document.getElementById("empModal");
+        const empeditModal = document.getElementById("empeditModal");
+        const openEmpBtn = document.getElementById("openEmpModalBtn");
+        const closeEmpBtn = document.getElementById("closeEmpModal");
+        const closeEditEmpBtn = document.getElementById("closeEditEmpModal");
+        const empForm = document.getElementById("newEmpForm");
+        const editEmpForm = document.getElementById("editEmpForm");
+        const employeeFormMessage = document.getElementById("employeeFormMessage");
+        const editEmployeeFormMessage = document.getElementById("editEmployeeFormMessage");
+        const createCredentialsLink = document.getElementById("createCredentialsLink");
+        const saveEmployeeButton = empForm.querySelector('button[type="submit"]');
+        const updateEmployeeButton = editEmpForm.querySelector('button[type="submit"]');
+        let employeeSaved = false;
+        const changePwdBtn = document.getElementById("changePwdBtn");
+        let currentEditingEmployee = null;
+
+        function setEmployeeFormMessage(message, isError) {
+            employeeFormMessage.textContent = message;
+            employeeFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+        }
+
+        function setEditEmployeeFormMessage(message, isError) {
+            editEmployeeFormMessage.textContent = message;
+            editEmployeeFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+        }
+
+        // Open Add Modal
+        openEmpBtn.addEventListener("click", function() {
+            empModal.style.display = "block";
+        });
+
+        // Open Edit Modal & Pre-fill Employee Details
+        window.openEditEmployeeModal = function(employee) {
+            currentEditingEmployee = employee;
+            setEditEmployeeFormMessage("", false);
+            editEmpForm.elements["empCode"].value = employee.EmployeeCode || "";
+            editEmpForm.elements["empName"].value = employee.Name || "";
+            editEmpForm.elements["emailId"].value = employee.EmailID || "";
+            editEmpForm.elements["designation"].value = employee.Designation || "";
+            editEmpForm.elements["dob"].value = employee.DOB ? String(employee.DOB).slice(0, 10) : "";
+            editEmpForm.elements["doj"].value = employee.DOJ ? String(employee.DOJ).slice(0, 10) : "";
+            editEmpForm.elements["mobileNo"].value = employee.MobileNo || "";
+            editEmpForm.elements["age"].value = employee.Age || "";
+            empeditModal.style.display = "block";
+        };
+
+        // Close Modals via X button
+        closeEmpBtn.addEventListener("click", function() {
+            empModal.style.display = "none";
+        });
+
+        closeEditEmpBtn.addEventListener("click", function() {
+            empeditModal.style.display = "none";
+        });
+
+        // Close Modals by clicking outside
+        window.addEventListener("click", function(event) {
+            if (event.target == empModal) {
+                empModal.style.display = "none";
+            }
+            if (event.target == empeditModal) {
+                empeditModal.style.display = "none";
+            }
+        });
+
+        // Save New Employee
+        empForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            saveEmployeeButton.disabled = true;
+            setEmployeeFormMessage("Saving employee...", false);
+
+            const formData = new FormData(empForm);
+            const employee = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch("http://localhost:3000/api/employees", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(employee)
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setEmployeeFormMessage(data.error || "Unable to save employee.", true);
+                    return;
+                }
+
+                createCredentialsLink.href = `./register.html?employeeId=${encodeURIComponent(data.id)}`;
+                createCredentialsLink.setAttribute("aria-disabled", "false");
+                createCredentialsLink.target = "_blank";
+                employeeSaved = true;
+                saveEmployeeButton.textContent = "Employee Saved";
+                setEmployeeFormMessage("Employee saved. You can now create login credentials.", false);
+                empForm.querySelectorAll("input").forEach(function(input) {
+                    input.disabled = true;
+                });
+                window.loadEmployees();
+            } catch (error) {
+                console.error("Employee save request failed:", error);
+                setEmployeeFormMessage("Unable to connect to the server. Please try again.", true);
+            } finally {
+                saveEmployeeButton.disabled = employeeSaved;
+            }
+        });
+
+        // Update Existing Employee
+        editEmpForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            updateEmployeeButton.disabled = true;
+            setEditEmployeeFormMessage("Updating employee...", false);
+
+            const formData = new FormData(editEmpForm);
+            const updatedEmployee = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(`/api/employees/${encodeURIComponent(updatedEmployee.empCode)}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(updatedEmployee)
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setEditEmployeeFormMessage(data.error || "Unable to update employee.", true);
+                    return;
+                }
+
+                setEditEmployeeFormMessage("Employee updated successfully!", false);
+                window.loadEmployees();
+                setTimeout(function() {
+                    empeditModal.style.display = "none";
+                }, 600);
+            } catch (error) {
+                console.error("Employee update request failed:", error);
+                setEditEmployeeFormMessage("Unable to connect to the server. Please try again.", true);
+            } finally {
+                updateEmployeeButton.disabled = false;
+            }
+        });
+
+        // Open Change Password Page with Employee Details
+changePwdBtn.addEventListener("click", function() {
+    if (!currentEditingEmployee) return;
+    const params = new URLSearchParams({
+        employeeCode: currentEditingEmployee.EmployeeCode || "",
+        username: currentEditingEmployee.Username || "",
+        emailId: currentEditingEmployee.EmailID || ""
+    });
+    window.open(`./change_password.html?${params.toString()}`, "_blank");
+});
+
+        createCredentialsLink.addEventListener("click", function(event) {
+            if (createCredentialsLink.getAttribute("aria-disabled") === "true") {
+                event.preventDefault();
+                setEmployeeFormMessage("Save the employee before creating credentials.", true);
+            }
+        });
+    
+    
+        createCredentialsLink.addEventListener("click", function(event) {
+            if (createCredentialsLink.getAttribute("aria-disabled") === "true") {
+                event.preventDefault();
+                setEmployeeFormMessage("Save the employee before creating credentials.", true);
+            }
+        });
+    </script>
+
+    <!-- USERNAME DISPLAY SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get the saved username from login
+            const storedUser = localStorage.getItem("loggedInUser");
+            
+            // If a user is found, update the top right corner
+            if (storedUser) {
+                const headerName = document.getElementById("displayUserName");
+                if (headerName) {
+                    headerName.innerText = storedUser;
+                }
+                
+                // Optional: If you want to update the "Good Morning, Santosh!" on the dashboard too:
+                const greetingName = document.getElementById("greetingName");
+                if (greetingName) {
+                    greetingName.innerText = storedUser;
+                }
+            }
+        });
+    </script>
+
+    <script>
+        console.log("Employee JavaScript is loaded!");
+        alert("Employee JavaScript is working!");
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const tableBody = document.querySelector(".project-table tbody");
+            const columns = ["EmployeeCode", "Name", "EmailID", "Designation", "DOB", "DOJ", "MobileNo", "Age"];
+            const dateColumns = new Set(["DOB", "DOJ"]);
+
+            function displayValue(value, column) {
+                if (value === null || value === undefined) return "";
+                const text = String(value);
+                return dateColumns.has(column) ? text.slice(0, 10) : text;
+            }
+
+            function renderEmployees(employees) {
+                tableBody.replaceChildren();
+
+                if (employees.length === 0) {
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = columns.length;
+                    cell.textContent = "No employees found.";
+                    return;
+                }
+
+                employees.forEach(function(employee) {
+                    const row = tableBody.insertRow();
+                    columns.forEach(function(column) {
+                        const cell = row.insertCell();
+                        cell.textContent = displayValue(employee[column], column);
+                    });
+                const  actionCell = row.insertCell();
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-btn";
+                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                editButton.addEventListener("click", function() {
+                    window.openEditEmployeeModal(employee);
+                });
+
+                actionCell.appendChild(editButton);
+                });
+            }
+
+            window.loadEmployees = function() {
+
+                fetch("/api/employees")
+                    .then(function(response) {
+
+                        if (!response.ok) {
+                            throw new Error("HTTP Error: " + response.status);
+                        }
+
+                        return response.json();
+                    })
+                    .then(function(employees) {
+
+                        console.log("Employees received:", employees);
+
+                        if (!Array.isArray(employees)) {
+                            throw new Error("API did not return an employee array.");
+                        }
+
+                        renderEmployees(employees);
+                    })
+                    .catch(function(error) {
+
+                        console.error("Employee loading error:", error);
+
+                        tableBody.replaceChildren();
+
+                        const row = tableBody.insertRow();
+                        const cell = row.insertCell();
+
+                        cell.colSpan = columns.length + 1;
+                        cell.textContent = "Unable to load employees. Please try again later.";
+                    });
+            };
+
+            window.loadEmployees();
+
+            searchInput.addEventListener("input", function() {
+                const searchQuery = searchInput.value.toLowerCase();
+                tableBody.querySelectorAll("tr").forEach(function(row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

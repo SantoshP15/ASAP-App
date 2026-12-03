@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Master | Employee Dashboard</title>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="../static/project.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+
+        
+        <nav class="navbar">
+            <ul class="nav-links">
+                <li>
+                    <a href="./dashboard.html">
+                        <i class="fa-solid fa-house"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./attendance.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Attendance
+                    </a>
+                </li>
+                <li>
+                    <a href="./client.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Client Master
+                    </a>
+                </li>
+                <li>
+                    <a href="project.html">
+                        <i class="fa-solid fa-user"></i>
+                        Project Master
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./database.html">
+                        <i class="fa-solid fa-database"></i>
+                        Database Credentials
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="./employees.html">
+                        <i class="fa-solid fa-users"></i>
+                        ASAP Employees
+                    </a>
+                </li>
+                <li>
+                    <a href="./work.html">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Work Scope
+                    </a>
+                </li>
+                <li>
+                    <a href="./tasks.html">
+                        <i class="fa-solid fa-list-check"></i>
+                        Daily Tasks
+                    </a>
+                </li>
+                <li>
+                    <a href="./service.html">
+                        <i class="fa-solid fa-headset"></i>
+                        Tally Service Tracker
+                    </a>
+                </li>
+                <li>
+                    <a href="./expense.html">
+                        <i class="fa-solid fa-receipt"></i>
+                        Expense
+                    </a>
+                </li>
+                <li>
+                    <a href="./enquiry.html">
+                        <i class="fa-solid fa-envelope"></i>
+                        Service Enquiries
+                    </a>
+                </li>
+                <li>
+                    <a href="./support.html">
+                        <i class="fa-solid fa-life-ring"></i>
+                        Support Emails
+                    </a>
+                </li>
+                <li>
+                    <a href="./listofleave.html">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                        List of Leaves
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        
+        <header class="header">
+            <h1>ASAP ADVIISORS</h1>
+            <!-- <p>Employee Dashboard</p> -->
+            <span id="displayUserName">User</span>
+        </header>
+        <main class="content">
+            <div class="title">
+                <div class="wish">
+                <h1>Project Master</h1>
+                <p>Manage your projects and tasks efficiently.</p>
+                </div>
+                <div class="Date">
+                <button class="client-btn" id="openModalBtn">
+                <i class="fa-solid fa-plus"></i>
+                     Add New Project
+                 </button>
+                </div>
+
+            </div>
+            <div class="table-box">
+                <div class="search-container">
+                    <input type="text" placeholder="Search projects..." id="searchInput">
+                    <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            <div class="project-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project ID</th>
+                            <th>Project Name</th>
+                            <th>Project Manager</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Sample project data -->
+                        <tr>
+                            <td>PROJ001</td>    
+                            <td>ROMIL Jewellery</td>
+                            <td>Archana Kamath</td>
+                            <td>2023-04-01</td>
+                            <td>2026-12-31</td>
+                        </tr>
+                        <tr>
+                            <td>PROJ002</td>    
+                            <td>Sheetal Jewellery</td>
+                            <td>Parag Jogi</td>
+                            <td>2025-04-01</td>
+                            <td>2026-12-31</td>
+                        </tr>
+                        <tr>
+                            <td>PROJ003</td>    
+                            <td>ISHNA Wheels</td>
+                            <td>Santosh Patil</td>
+                            <td>2023-01-01</td>
+                            <td>2023-12-31</td>
+                        </tr>
+                        <tr>
+                            <td>PROJ004</td>    
+                            <td>Kenvue Pvt. Ltd.</td>
+                            <td>Palak Shah</td>
+                            <td>2026-01-01</td>
+                            <td>2027-12-31</td>
+                        </tr>
+                        <tr>
+                            <td>PROJ005</td>    
+                            <td>AURA Jewels</td>
+                            <td>Ashish Patel</td>
+                            <td>2026-01-01</td>
+                            <td>2027-12-31</td>
+                        </tr>
+                        <tr>
+                            <td>PROJ006</td>    
+                            <td>BCCB</td>
+                            <td>Parag Jogi</td>
+                            <td>2026-01-01</td>
+                            <td>2027-12-31</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>  
+        </main>   
+        </div>
+
+        </main>   
+    </div>
+
+    <!-- 1.  THE MODAL HTML HERE -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            <h2>Add New Project</h2>
+            <form id="newProjectForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Project Identity *</label>
+                        <input type="text" name="projectIdentity" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" name="companyName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Project Type </label>
+                        <input type="text" name="projectType">
+                    </div>
+                    <div class="form-group">
+                        <label>Manager </label>
+                        <input type="text" name="manager">
+                    </div>
+                    <div class="form-group">
+                        <label>Point of Contact *</label>
+                        <input type="text" name="poc" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Implementation Executive</label>
+                        <input type="text" name="implementationExec">
+                    </div>
+                    <div class="form-group">
+                        <label>PL Developer</label>
+                        <input type="text" name="plDeveloper">
+                    </div>
+                    <div class="form-group">
+                        <label>From Date *</label>
+                        <input type="date" name="fromDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>To Date *</label>
+                        <input type="date" name="toDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>No. of Visitors</label>
+                        <input type="number" name="visitors">
+                    </div>
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" name="amount">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>AMC Description</label>
+                        <textarea name="amcDescription" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">Save Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. PASTE THE JAVASCRIPT HERE -->
+    <script>
+        const modal = document.getElementById("projectModal");
+        const openBtn = document.getElementById("openModalBtn");
+        const closeBtn = document.getElementById("closeModal");
+        const form = document.getElementById("newProjectForm");
+
+        openBtn.addEventListener("click", function() {
+            modal.style.display = "block";
+        });
+
+        closeBtn.addEventListener("click", function() {
+            modal.style.display = "none";
+        });
+
+        window.addEventListener("click", function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        });
+
+        form.addEventListener("submit", function(event) {
+            event.preventDefault(); 
+            alert("Project successfully added!");
+            form.reset();
+            modal.style.display = "none";
+        });
+    </script>
+
+    <!-- USERNAME DISPLAY SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get the saved username from login
+            const storedUser = localStorage.getItem("loggedInUser");
+            
+            // If a user is found, update the top right corner
+            if (storedUser) {
+                const headerName = document.getElementById("displayUserName");
+                if (headerName) {
+                    headerName.innerText = storedUser;
+                }
+                
+                // Optional: If you want to update the "Good Morning, Santosh!" on the dashboard too:
+                const greetingName = document.getElementById("greetingName");
+                if (greetingName) {
+                    greetingName.innerText = storedUser;
+                }
+            }
+        });
+    </script>
+
+    <!-- REAL-TIME SEARCH SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            // Select all rows inside the project table body
+            const tableRows = document.querySelectorAll(".project-table tbody tr");
+
+            // Listen for every keystroke in the search box
+            searchInput.addEventListener("keyup", function() {
+                // Convert the typed search query to lowercase for easy matching
+                const searchQuery = searchInput.value.toLowerCase();
+
+                // Loop through all table rows
+                tableRows.forEach(function(row) {
+                    // Get all the text inside the current row
+                    const rowText = row.textContent.toLowerCase();
+
+                    // If the row's text includes the search query, show it. Otherwise, hide it.
+                    if (rowText.includes(searchQuery)) {
+                        row.style.display = ""; 
+                    } else {
+                        row.style.display = "none"; 
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+</body>
+</html>

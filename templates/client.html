@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Master | Employee Dashboard</title>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="../static/client.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+
+        
+        <div id="navbar-container"></div>
+
+        
+        <header class="header">
+            <h1>ASAP ADVIISORS</h1>
+            <!-- <p>Client Master</p> -->
+            <span id="displayUserName">User</span>
+        </header>
+        <main class="content">
+            <div class="title">
+                <div class="wish">
+                <h1>ASAP Client</h1>
+                <p>Manage your ASAP Clients efficiently.</p>
+                </div>
+                <div class="Date">
+                    
+                    <button class="client-btn" id="openClientForm">
+                    <i class="fa-solid fa-plus"></i>
+                            Add New Clients
+                        </button>
+<!-- Add New Client Popup -->
+<div id="clientModal" class="modal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Add New Client</h2>
+            <button type="button" id="closeClientForm" class="close-btn">
+                &times;
+            </button>
+        </div>
+
+        <form id="clientForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" name="companyName" placeholder="Enter company name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="tel" name="contactNumber" placeholder="Enter contact number" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Serial Number</label>
+                    <input type="text" name="serialNumber" placeholder="Enter serial number">
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" name="location" placeholder="Enter location">
+                </div>
+
+                <div class="form-group">
+                    <label>Contact Person</label>
+                    <input type="text" name="contactPerson" placeholder="Enter contact person">
+                </div>
+
+                <div class="form-group">
+                    <label>Type of Client</label>
+                    <select name="clientType">
+                        <option value="">Select client type</option>
+                        
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Flavour</label>
+                    <input type="text" name="flavour" placeholder="Enter flavour">
+                </div>
+
+                <div class="form-group">
+                    <label>TSS Expiry Date</label>
+                    <input type="date" name="tssExpiryDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Tally.net ID</label>
+                    <input type="text" name="tallyNetId" placeholder="Enter Tally.net ID">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Complete Address</label>
+                    <textarea name="completeAddress" placeholder="Enter complete address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Point of Contact</label>
+                    <input type="text" name="pointOfContact" placeholder="Enter point of contact">
+                </div>
+
+                <div class="form-group">
+                    <label>Created By</label>
+                    <input type="text" name="createdBy" placeholder="Enter name">
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-buttons">
+                <button type="button" id="cancelClientForm">Cancel</button>
+                <button type="submit">Save Client</button>
+            </div>
+
+        </form>
+    </div>
+</div>                        
+
+                </div>
+            </div>
+            <div class="table-box">
+                <div class="search-container">
+                    <input type="text" placeholder="Search projects..." id="searchInput">
+                    <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            <div class="project-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Client code</th>
+                            <th>Client Name</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Sample employee data -->
+                        <tr>
+                            <td>1</td><td>C001</td><td>ABC Pvt Ltd</td>
+                <td>Rahul Sharma</td><td>rahul@abc.com</td>
+                <td>9876543210</td><td>Mumbai</td>
+                <td><span class="status active">Active</span></td>
+                </td>
+                <td>
+                    <button class="edit-btn"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <button class="delete-btn"><i class="fa-solid fa-trash"></i></button>
+              </tr>
+
+               <tr>
+                <td>2</td><td>C002</td><td>Shree Traders</td>
+                <td>Amit Patil</td><td>amit@shreetraders.com</td>
+                <td>9822334455</td><td>Pune</td>
+                <td><span class="status active">Active</span></td>
+                </td>
+              </tr>
+
+               <tr>
+                <td>3</td><td>C003</td><td>Global Impex</td>
+                <td>Neha Singh</td><td>neha@globalimpex.com</td>
+                <td>9765421100</td><td>Nashik</td>
+                <td><span class="status active">Active</span></td>
+                </td>
+              </tr>
+
+              <tr>
+                <td>4</td><td>C004</td><td>Sunrise Metals</td>
+                <td>Kiran Desai</td><td>kiran@sunrisemetals.com</td>
+                <td>9811223344</td><td>Mumbai</td>
+                <td><span class="status inactive">Inactive</span></td>
+                </td>
+              </tr>
+
+              <tr>
+                <td>5</td><td>C005</td><td>Om Sai Enterprises</td>
+                <td>Mahesh Jain</td><td>mahesh@omsai.com</td>
+                <td>9898765432</td><td>Pune</td>
+                <td><span class="status active">Active</span></td>
+                </td>
+              </tr>
+
+              <tr>
+                <td>6</td><td>C006</td><td>Future Tech</td>
+                <td>Priya Shah</td><td>priya@futuretech.com</td>
+                <td>9822110099</td><td>Bangalore</td>
+                <td><span class="status active">Active</span></td>
+                </td>
+              </tr>
+
+              <tr>
+                <td>7</td><td>C007</td><td>Skyline Industries</td>
+                <td>Manish Gupta</td><td>manish@skyline.com</td>
+                <td>9765421100</td><td>Surat</td>
+                <td><span class="status active">Active</span></td>
+                </td>
+              </tr>
+
+              <tr>
+                <td>8</td><td>C008</td><td>Bright Solutions</td>
+                <td>Kavita Joshi</td><td>kavita@bright.com</td>
+                <td>9811226677</td><td>Ahmedabad</td>
+                <td><span class="status inactive">Inactive</span></td>
+                </td>
+              </tr>
+
+              <tr>
+                <td>9</td><td>C009</td><td>NextGen Systems</td>
+                <td>Arjun Rao</td><td>arjun@nextgen.com</td>
+                <td>9987654321</td><td>Hyderabad</td>
+                <td><span class="status active">Active</span></td>
+                </td>
+              </tr>
+
+              <tr>
+                <td>10</td><td>C010</td><td>Zenith Electronics</td>
+                <td>Rohit Mehta</td><td>rohit@zenith.com</td>
+                <td>9876412345</td><td>Mumbai</td>
+                <td><span class="status active">Active</span></td>
+                </td>
+              </tr>
+
+                    </tbody>
+                </table>
+            </div>
+            </div>  
+        </main>   
+        </div>
+                </main>
+        </div>
+
+        <!-- Add New Client JavaScript -->
+        <script>
+            // Get popup and buttons
+            const clientModal = document.getElementById("clientModal");
+            const openClientForm = document.getElementById("openClientForm");
+            const closeClientForm = document.getElementById("closeClientForm");
+            const cancelClientForm = document.getElementById("cancelClientForm");
+            const clientForm = document.getElementById("clientForm");
+
+            // Open popup
+            openClientForm.addEventListener("click", function () {
+                clientModal.style.display = "flex";
+            });
+
+            // Close popup using X button
+            closeClientForm.addEventListener("click", function () {
+                clientModal.style.display = "none";
+            });
+
+            // Close popup using Cancel button
+            cancelClientForm.addEventListener("click", function () {
+                clientModal.style.display = "none";
+            });
+
+            // Close popup by clicking outside
+            clientModal.addEventListener("click", function (event) {
+                if (event.target === clientModal) {
+                    clientModal.style.display = "none";
+                }
+            });
+
+            // Save client details
+            clientForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                const formData = new FormData(clientForm);
+                const client = Object.fromEntries(formData.entries());
+
+                let clients = JSON.parse(localStorage.getItem("clients")) || [];
+                clients.push(client);
+
+                localStorage.setItem("clients", JSON.stringify(clients));
+
+                alert("Client details saved successfully!");
+
+                clientForm.reset();
+                clientModal.style.display = "none";
+            });
+        </script>
+
+        <!-- USERNAME DISPLAY SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get the saved username from login
+            const storedUser = localStorage.getItem("loggedInUser");
+            
+            // If a user is found, update the top right corner
+            if (storedUser) {
+                const headerName = document.getElementById("displayUserName");
+                if (headerName) {
+                    headerName.innerText = storedUser;
+                }
+                
+                // Optional: If you want to update the "Good Morning, Santosh!" on the dashboard too:
+                const greetingName = document.getElementById("greetingName");
+                if (greetingName) {
+                    greetingName.innerText = storedUser;
+                }
+            }
+        });
+    </script>
+
+    <!-- REAL-TIME SEARCH SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            // Select all rows inside the table body
+            const tableRows = document.querySelectorAll(".project-table tbody tr");
+
+            // Listen for every keystroke in the search box
+            searchInput.addEventListener("keyup", function() {
+                // Convert the typed search query to lowercase for easy matching
+                const searchQuery = searchInput.value.toLowerCase();
+
+                // Loop through all table rows
+                tableRows.forEach(function(row) {
+                    // Get all the text inside the current row
+                    const rowText = row.textContent.toLowerCase();
+
+                    // If the row's text includes the search query, show it. Otherwise, hide it.
+                    if (rowText.includes(searchQuery)) {
+                        row.style.display = ""; 
+                    } else {
+                        row.style.display = "none"; 
+                    }
+                });
+            });
+        });
+    </script>
+    <script src="../static/js/navbar.js"></script>
+</body>
+</html>
+</body>
+</html>

@@ -1,0 +1,385 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f5f7fb;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+.edit-btn {
+    display: inline-block;
+    background-color: #FFBF00;
+    color: #1E293B;
+    padding: 7px 14px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.edit-btn:hover {
+    background-color: #e5aa00;
+    transform: translateY(-2px);
+}
+
+
+.dashboard {
+    min-height: 100vh;
+}
+
+
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 75px;
+
+    padding: 0 25px;
+    background-color: #154ea3;
+    color: #ffffff;
+
+    z-index: 1000;
+}
+
+.header h1 {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.header p {
+    color: #ffffff;
+    font-size: 18px;
+    margin: 0;
+}
+
+.header span {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+
+
+.navbar {
+    position: fixed;
+    top: 75px;
+    left: 0;
+
+    width: 230px;
+    height: calc(100vh - 75px);
+
+    padding: 20px 15px;
+    background-color: #154ea3;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    /* Hide scrollbar in Firefox and IE/Edge legacy */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.navbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+}
+
+.navbar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar li {
+    margin: 6px 0;
+}
+
+.navbar li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 15px;
+
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 6px;
+
+    transition: background-color 0.2s ease;
+}
+
+.navbar li a i {
+    width: 18px;
+    text-align: center;
+}
+
+.navbar li a:hover,
+.navbar li a.active {
+    background-color: #2867bd;
+}
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-left: 230px;
+    padding: 95px 30px 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    min-height: 100vh;
+}
+.title{
+    display: flex;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    justify-content: space-between;
+}
+.title h1{
+    
+    font-size: 24px;
+    font-weight: 800;
+    color: #0a1746;
+}
+.title p{
+    font-size: 14px;
+    color: #154ea3;
+    margin-top: 5px;
+}
+.title .Date h2{
+    font-size: 16px;
+    font-weight: 600;
+    color: #154ea3;
+}
+.title .Date p{
+    font-size: 14px;
+    color: #154ea3;
+    margin-top: 5px;
+}
+.client-btn{
+    display: flex;
+    width: 180px;
+    height: 45px;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    background-color: #154ea3;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    border: none;
+    border-radius: 6px;
+}
+.client-btn:hover {
+    background-color: #0f3b7a;
+}
+.client-btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.client-btn i {
+    width: 18px;
+    text-align: center;
+}
+.project-table {
+    width: 100%;
+    margin-top: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    overflow-x: auto;
+}
+.table-box{
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+/* =========================
+   TABLE
+========================= */
+
+.project-table table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+    text-align: left;
+}
+
+/* Table Header */
+.project-table thead {
+    background-color: #154ea3;
+    color: #ffffff;
+}
+
+.project-table th {
+    padding: 10px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Table Body */
+.project-table td {
+    padding: 14px 18px;
+    font-size: 12px;
+    color: #334155;
+    border-bottom: 1px solid #e9edf3;
+    white-space: nowrap;
+}
+
+/* Alternate Row Background */
+.project-table tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+/* Hover Effect */
+.project-table tbody tr:hover {
+    background-color: #eef4ff;
+    transition: background-color 0.2s ease;
+}
+
+/* Remove Last Row Border */
+.project-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+@media (max-width: 768px) {
+    .project-table th,
+    .project-table td {
+        padding: 12px;
+        font-size: 12px;
+    }
+}
+
+/* =========================
+   MODAL POPUP STYLES
+========================= */
+.modal {
+    display: none; 
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); 
+}
+
+.modal-content {
+    background-color: #ffffff;
+    margin: 3% auto;
+    padding: 30px;
+    border-radius: 8px;
+    width: 80%;
+    max-width: 800px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #a0aec0;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.close-btn:hover {
+    color: #154ea3;
+}
+
+.modal-content h2 {
+    color: #0a1746;
+    margin-bottom: 25px;
+    font-size: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full-width {
+    grid-column: span 2;
+}
+
+.form-group label {
+    font-size: 13px;
+    color: #000000; /* Pure black */
+    font-weight:  normal; /* Makes the text thicker */
+    margin-bottom: 6px;
+}
+
+.form-group input, 
+.form-group textarea {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: #334155;
+}
+
+.form-group input:focus, 
+.form-group textarea:focus {
+    outline: none;
+    border-color: #154ea3;
+    box-shadow: 0 0 0 2px rgba(21, 78, 163, 0.1);
+}
+
+.form-actions {
+    margin-top: 25px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.submit-btn {
+    background-color: #154ea3;
+    color: #ffffff;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.submit-btn:hover {
+    background-color: #0f3b7a;
+}
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-group.full-width {
+        grid-column: span 1;
+    }
+}

@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile | Employee Dashboard</title>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="../static/dashboard.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+    <div class="dashboard">
+        <nav class="navbar">
+            <ul class="nav-links">
+                <li>
+                    <a href="./dashboard.html">
+                        <i class="fa-solid fa-house"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./attendance.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Attendance
+                    </a>
+                </li>
+                <li>
+                    <a href="./client.html">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Client Master
+                    </a>
+                </li>
+                <li>
+                    <a href="./project.html">
+                        <i class="fa-solid fa-user"></i>
+                        Project Master
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./database.html">
+                        <i class="fa-solid fa-database"></i>
+                        Database Credentials
+                    </a>
+                </li>
+                <li>
+                    <a href="./employees.html">
+                        <i class="fa-solid fa-users"></i>
+                        ASAP Employees
+                    </a>
+                </li>
+                <li>
+                    <a href="./work.html">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Work Scope
+                    </a>        
+                </li>
+                <li>
+                    <a href="./tasks.html">
+                        <i class="fa-solid fa-list-check"></i>
+                        Daily Tasks
+                    </a>
+                </li>
+                <li>
+                    <a href="./service.html">
+                        <i class="fa-solid fa-headset"></i>
+                        Tally Service Tracker
+                    </a>
+                </li>
+                <li>
+                    <a href="./expense.html">
+                        <i class="fa-solid fa-receipt"></i>
+                        Expense
+                    </a>
+                </li>
+                <li>
+                    <a href="./enquiry.html">
+                        <i class="fa-solid fa-envelope"></i>
+                        Service Enquiries
+                    </a>
+                </li>
+                <li>
+                    <a href="./support.html">
+                        <i class="fa-solid fa-life-ring"></i>
+                        Support Emails
+                    </a>
+                </li>
+                <li>
+                    <a href="./listofleave.html">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                        List of Leaves
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        
+        <header class="header">
+            <h1>ASAP ADVIISORS</h1>
+            <!-- <p>Employee Dashboard</p> -->
+            <span id="displayUserName">User</span>
+        </header>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="title">
+                <div class="wish">
+                <h1></h1>
+                <p>Here is your work overview for today.</p>
+                </div>
+
+                <div class="Date">
+                <h2 id="currentDate"></h2>
+                <p id="loginTime">Login Time: Not available</p>
+                <p>Have a productive day!</p>
+                </div>
+
+                
+                
+
+            </div>
+            
+            <div class="kpi-cards">
+                <div class="active-card">
+                    <div class="kpi-icon">
+                        <i class="fa-solid fa-calendar-days icon-amber"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h2>Active Clients</h2>
+                        <p>Manage your active client relationships</p>
+                    </div>
+                </div> 
+                <div class="projects-card">
+                    <div class="kpi-icon">
+                        <i class="fa-solid fa-clock icon-blue"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h2>Active Projects</h2>
+                        <p>Manage your active projects and their progress</p>
+                    </div>
+                </div>
+                <div class="tasks-card">
+                    <div class="kpi-icon">
+                        <i class="fa-solid fa-tasks icon-green"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h2>Pending Tasks</h2>
+                        <p>Keep track of your pending tasks and deadlines</p>
+                    </div>
+                </div>
+                <div class="enquiries-card">
+                    <div class="kpi-icon">
+                        <i class="fa-solid fa-envelope icon-red"></i>
+                    </div>
+                    <div class="kpi-info">
+                        <h2>Open Enquiries</h2>
+                        <p>Stay on top of your open enquiries and respond promptly</p>
+                    </div>
+                </div>
+            </div>
+            <div class="project-status">
+                <div class="status-header">
+                    <h2>Project Status</h2>
+                    <div class="status-filter">
+                        <!-- <label for="status-select">Filter by Status:</label> -->
+                        <select id="status-select">
+                            <option value="all">All</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                            <option value="on-hold">On Hold</option>
+                        </select>       
+            </div>
+            </div>
+        </main>
+
+    </div>
+    <script>
+  
+const today = new Date();
+
+document.getElementById("currentDate").textContent =
+    today.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+
+const savedLogin = localStorage.getItem("lastLogin");
+
+document.getElementById("loginTime").textContent =
+    "Login Time: " +
+    (savedLogin
+        ? new Date(savedLogin).toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+        })
+        : "Not available");
+</script>
+
+<!-- USERNAME DISPLAY SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get the saved username from login
+            const storedUser = localStorage.getItem("loggedInUser");
+            
+            // If a user is found, update the top right corner
+            if (storedUser) {
+                const headerName = document.getElementById("displayUserName");
+                if (headerName) {
+                    headerName.innerText = storedUser;
+                }
+                
+                // Optional: If you want to update the "Good Morning, Santosh!" on the dashboard too:
+                const greetingName = document.getElementById("greetingName");
+                if (greetingName) {
+                    greetingName.innerText = storedUser;
+                }
+            }
+        });
+    </script>
+
+
+        
+
+
+</body>
+</html>
