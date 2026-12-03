@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <style>
-        /* Horizontal scroll so all 16 columns + Actions fit cleanly */
+        /* Horizontal scroll for all 16 columns + Actions */
         .table-scroll-wrapper {
             width: 100%;
             overflow-x: auto;
@@ -31,31 +31,54 @@
             vertical-align: middle;
         }
 
-        .pwd-cell {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+        /* Pure CSS Modal (No JavaScript needed) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.55);
         }
 
-        .pwd-toggle-btn {
-            background: none;
-            border: none;
-            color: #13428c;
-            cursor: pointer;
-            padding: 2px 4px;
-            font-size: 13px;
+        .modal:target {
+            display: block;
         }
 
         .modal-content {
+            background-color: #ffffff;
+            margin: 3% auto;
+            padding: 24px 28px;
+            border-radius: 10px;
+            width: 92%;
             max-width: 820px;
             max-height: 90vh;
             overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 18px;
+            top: 14px;
+            font-size: 26px;
+            font-weight: bold;
+            color: #64748b;
+            text-decoration: none;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #0f172a;
         }
 
         .form-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 14px;
+            margin-top: 16px;
         }
 
         .form-group.full-span {
@@ -93,7 +116,7 @@
 
         <header class="header">
             <h1>ASAP ADVIISORS</h1>
-            <span id="displayUserName">User</span>
+            <span>User</span>
         </header>
 
         <main class="content">
@@ -103,17 +126,17 @@
                     <p>Manage client server credentials, IP details, hardware specs, and renewal dates.</p>
                 </div>
                 <div class="Date">
-                    <button class="client-btn" id="openAddServerModalBtn">
+                    <a href="#addServerModal" class="client-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-plus"></i>
                         Add New Server
-                    </button>
+                    </a>
                 </div>
             </div>
 
             <div class="table-box">
                 <div class="search-container">
-                    <input type="text" placeholder="Search servers, clients, IPs..." id="searchInput">
-                    <button type="button" id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <input type="text" placeholder="Search servers, clients, IPs...">
+                    <button type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
 
                 <div class="project-table table-scroll-wrapper">
@@ -139,9 +162,29 @@
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="serverTableBody">
+                        <tbody>
                             <tr>
-                                <td colspan="17">Loading server records...</td>
+                                <td>1</td>
+                                <td>ROMIL Jewellery</td>
+                                <td>Tally-Prod-01</td>
+                                <td>103.170.114.68</td>
+                                <td>3389</td>
+                                <td>192.168.1.10</td>
+                                <td>administrator</td>
+                                <td>••••••••</td>
+                                <td>2025-04-01</td>
+                                <td>2026-03-31</td>
+                                <td>16 GB</td>
+                                <td>500 GB SSD</td>
+                                <td>4 Core</td>
+                                <td>Rajesh Shah</td>
+                                <td>9820112233</td>
+                                <td>Primary Tally Server</td>
+                                <td>
+                                    <a href="#editServerModal" class="edit-btn" style="text-decoration: none; display: inline-block;">
+                                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                                    </a>
+                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -153,10 +196,9 @@
     <!-- ADD NEW SERVER MODAL -->
     <div id="addServerModal" class="modal">
         <div class="modal-content">
-            <span class="close-btn" id="closeAddServerModal">&times;</span>
+            <a href="#close" class="close-btn">&times;</a>
             <h2>Add New Server</h2>
-            <form id="addServerForm">
-                <p id="addServerMessage" role="status" aria-live="polite"></p>
+            <form>
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Client Name *</label>
@@ -172,7 +214,7 @@
                     </div>
                     <div class="form-group">
                         <label>Port *</label>
-                        <input type="text" name="port" placeholder="e.g. 3389 / 15126" required>
+                        <input type="text" name="port" placeholder="e.g. 3389" required>
                     </div>
                     <div class="form-group">
                         <label>Local IP</label>
@@ -184,7 +226,7 @@
                     </div>
                     <div class="form-group">
                         <label>Password *</label>
-                        <input type="text" name="password" required>
+                        <input type="password" name="password" required>
                     </div>
                     <div class="form-group">
                         <label>Start Date *</label>
@@ -212,7 +254,7 @@
                     </div>
                     <div class="form-group">
                         <label>Contact Number *</label>
-                        <input type="tel" name="contactNumber" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required>
+                        <input type="tel" name="contactNumber" required>
                     </div>
                     <div class="form-group full-span">
                         <label>Remark</label>
@@ -229,14 +271,13 @@
     <!-- EDIT SERVER MODAL -->
     <div id="editServerModal" class="modal">
         <div class="modal-content">
-            <span class="close-btn" id="closeEditServerModal">&times;</span>
+            <a href="#close" class="close-btn">&times;</a>
             <h2>Edit Server Details</h2>
-            <form id="editServerForm">
-                <p id="editServerMessage" role="status" aria-live="polite"></p>
+            <form>
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Sr No (Cannot be edited)</label>
-                        <input type="text" name="srNo" readonly style="background-color: #e9ecef; cursor: not-allowed; color: #555;">
+                        <input type="text" name="srNo" value="1" readonly style="background-color: #e9ecef; cursor: not-allowed; color: #555;">
                     </div>
                     <div class="form-group">
                         <label>Client Name *</label>
@@ -264,7 +305,7 @@
                     </div>
                     <div class="form-group">
                         <label>Password *</label>
-                        <input type="text" name="password" required>
+                        <input type="password" name="password" required>
                     </div>
                     <div class="form-group">
                         <label>Start Date *</label>
@@ -292,7 +333,7 @@
                     </div>
                     <div class="form-group">
                         <label>Contact Number *</label>
-                        <input type="tel" name="contactNumber" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required>
+                        <input type="tel" name="contactNumber" required>
                     </div>
                     <div class="form-group full-span">
                         <label>Remark</label>
@@ -305,3 +346,6 @@
             </form>
         </div>
     </div>
+</body>
+
+</html>
