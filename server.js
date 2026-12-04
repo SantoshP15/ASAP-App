@@ -427,6 +427,7 @@ app.put("/api/clients/:id", (req, res) => {
     const tallyNetId = (body.tallyNetId || "").trim();
     const completeAddress = (body.completeAddress || "").trim();
     const createdBy = (body.createdBy || "").trim();
+    const modifiedBy = typeof body.modifiedBy === "string" ? body.modifiedBy.trim() : "";
     const status = body.status || "Active";
 
     function convertDateToDMY(dateValue) {
@@ -441,6 +442,9 @@ app.put("/api/clients/:id", (req, res) => {
     }
     if (!contactNumber) {
         return res.status(400).json({ error: "Contact number is required." });
+    }
+    if (!modifiedBy) {
+        return res.status(400).json({ error: "Logged-in user is required to update a client." });
     }
 
     const tssExpiryDate = convertDateToDMY(body.tssExpiryDate);
@@ -458,6 +462,7 @@ app.put("/api/clients/:id", (req, res) => {
         tallyNetId,
         tssExpiryDate,
         status,
+        modifiedBy,
         req.params.id
     ];
 
@@ -474,7 +479,9 @@ app.put("/api/clients/:id", (req, res) => {
             SerialNo = ?,
             TallyNetId = ?,
             TSSExpiryDate = ?,
-            Status = ?
+            Status = ?,
+            ModifiedBy = ?,
+            ModifiedOn = CURRENT_TIMESTAMP
         WHERE ${pkColumn} = ?
     `;
 

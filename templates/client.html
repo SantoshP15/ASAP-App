@@ -259,8 +259,7 @@
             </div>  
         </main>   
         </div>
-                </main>
-        </div>
+    
 
         <!-- Add New Client JavaScript -->
         <script>
@@ -311,7 +310,11 @@
                 const client = Object.fromEntries(formData.entries());
 
                 try {
-                    const response = await fetch("http://localhost:3000/api/clients", {
+                    const apiBase = window.location.port === "3000"
+                        ? ""
+                        : "http://localhost:3000";
+
+                    const response = await fetch(`${apiBase}/api/clients`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(client)
@@ -549,6 +552,13 @@
 
             const formData = new FormData(editClientForm);
             const payload = Object.fromEntries(formData.entries());
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                setEditClientMessage("Unable to identify the logged-in user. Please sign in again.", true);
+                updateClientBtn.disabled = false;
+                return;
+            }
+            payload.modifiedBy = loggedInUser;
             const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
 
             try {
