@@ -202,6 +202,23 @@ app.get("/api/employees", (req, res) => {
         res.json(results);
     });
 });
+app.get("/api/clients", (req, res) => {
+    const sql = `
+        SELECT c.TypeofClient, c.CompanyName, c.TallyNetID, c.CreatedName, c.CreatedOn, 
+        c.TSSExpiryDate, c.ContactPerson, c.Location, c.Status
+        FROM ClientMaster c
+    
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load client records:", err.message);
+            return res.status(500).json({ error: "Unable to load client  records." });
+        }
+
+        res.json(results);
+    });
+});
 
 app.post("/api/employees", (req, res) => {
     const body = req.body || {};
@@ -253,6 +270,127 @@ app.post("/api/employees", (req, res) => {
         res.status(201).json({ id: result.insertId });
     });
 });
+
+// ADD NEW CLIENT – INSERT INTO MYSQL
+app.post("/api/clients", (req, res) => {
+
+    const body = req.body || {};
+
+    // 1. Get form values
+    const companyName = (body.companyName || "").trim();
+    const contactNumber = (body.contactNumber || "").trim();
+    const serialNumber = (body.serialNumber || "").trim();
+    const location = (body.location || "").trim();
+    const contactPerson = (body.contactPerson || "").trim();
+    const clientType = (body.clientType || "").trim();
+    const flavour = (body.flavour || "").trim();
+    const tallyNetId = (body.tallyNetId || "").trim();
+    const completeAddress = (body.completeAddress || "").trim();
+    const createdBy = (body.createdBy || "").trim();
+    const status = body.status || "Active";
+
+    // 2. Convert YYYY-MM-DD to DD-MM-YYYY
+    function convertDateToDMY(dateValue) {
+        if (!dateValue) return null;
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+            return null;
+        }
+
+        const [year, month, day] = dateValue.split("-");
+
+        return `${day}-${month}-${year}`;
+    }
+
+    // 3. Get today's date in DMY format
+    const today = new Date();
+
+    const createdOn =
+        String(today.getDate()).padStart(2, "0") + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        today.getFullYear();
+
+    const tssExpiryDate = convertDateToDMY(body.tssExpiryDate);
+
+    // 4. Validate required fields
+    if (!companyName) {
+        return res.status(400).json({
+            error: "Company name is required."
+        });
+    }
+
+    if (!contactNumber) {
+        return res.status(400).json({
+            error: "Contact number is required."
+        });
+    }
+
+    if (body.tssExpiryDate && !tssExpiryDate) {
+        return res.status(400).json({
+            error: "Invalid TSS expiry date."
+        });
+    }
+
+    // 5. INSERT query
+    const sql = `
+        INSERT INTO ClientMaster (
+            CreatedName,
+            CreatedOn,
+            CompanyName,
+            Address,
+            Location,
+            ContactPerson,
+            ContactNo,
+            TypeOfClient,
+            Flavour,
+            SerialNo,
+            TallyNetId,
+            TSSExpiryDate,
+            Status
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    // 6. Values mapped to MySQL columns
+    const values = [
+        createdBy,
+        createdOn,
+        companyName,
+        completeAddress,
+        location,
+        contactPerson,
+        contactNumber,
+        clientType,
+        flavour,
+        serialNumber,
+        tallyNetId,
+        tssExpiryDate,
+        status
+    ];
+
+    // 7. Execute INSERT
+    db.query(sql, values, (err, result) => {
+
+        if (err) {
+            console.error("Failed to save client:", err.message);
+
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
+        console.log("Client inserted successfully. ID:", result.insertId);
+
+        res.status(201).json({
+            success: true,
+            message: "Client added successfully.",
+            id: result.insertId
+        });
+
+    });
+
+});
+
 
 // 3. Save Punch-In record
 app.post("/api/attendance/in", (req, res) => {

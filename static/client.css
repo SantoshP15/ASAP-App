@@ -11,9 +11,6 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
 }
-
-
-
 .dashboard {
     min-height: 100vh;
 }
@@ -168,10 +165,13 @@ body {
 }
 .project-table {
     width: 100%;
+    height: 350px; 
     margin-top: 20px;
     background-color: #ffffff;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+    overflow-y: auto;
     overflow-x: auto;
 }
 .table-box{
@@ -227,7 +227,25 @@ body {
 .project-table tbody tr:last-child td {
     border-bottom: none;
 }
+/* Fixed table header */
+.project-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #154ea3;
+    z-index: 2;
+}
 
+/* Keep rows at a consistent height */
+.project-table tbody tr {
+    height: 20px;
+}
+
+.project-table tbody td {
+    height: 20px;
+    max-height: 48px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 @media (max-width: 768px) {
     .project-table th,

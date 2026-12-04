@@ -49,7 +49,7 @@
         </div>
 
         <form id="clientForm">
-
+            <p id="clientFormMessage" role="status" aria-live="polite"></p>
             <div class="form-grid">
 
                 <div class="form-group">
@@ -145,102 +145,22 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th>Client code</th>
+                            <th>Client Type</th>
                             <th>Client Name</th>
+                            <th>Tally.net ID</th>
+                            <th>Created By</th>
+                            <th>Created On</th>
+                            <th>TSS Expiry Date</th>
                             <th>Contact Person</th>
-                            <th>Email</th>
-                            <th>Phone</th>
                             <th>Location</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Sample employee data -->
                         <tr>
-                            <td>1</td><td>C001</td><td>ABC Pvt Ltd</td>
-                <td>Rahul Sharma</td><td>rahul@abc.com</td>
-                <td>9876543210</td><td>Mumbai</td>
-                <td><span class="status active">Active</span></td>
-                </td>
-                <td>
-                    <button class="edit-btn"><i class="fa-solid fa-pen-to-square"></i></button>
-                    <button class="delete-btn"><i class="fa-solid fa-trash"></i></button>
-              </tr>
-
-               <tr>
-                <td>2</td><td>C002</td><td>Shree Traders</td>
-                <td>Amit Patil</td><td>amit@shreetraders.com</td>
-                <td>9822334455</td><td>Pune</td>
-                <td><span class="status active">Active</span></td>
-                </td>
-              </tr>
-
-               <tr>
-                <td>3</td><td>C003</td><td>Global Impex</td>
-                <td>Neha Singh</td><td>neha@globalimpex.com</td>
-                <td>9765421100</td><td>Nashik</td>
-                <td><span class="status active">Active</span></td>
-                </td>
-              </tr>
-
-              <tr>
-                <td>4</td><td>C004</td><td>Sunrise Metals</td>
-                <td>Kiran Desai</td><td>kiran@sunrisemetals.com</td>
-                <td>9811223344</td><td>Mumbai</td>
-                <td><span class="status inactive">Inactive</span></td>
-                </td>
-              </tr>
-
-              <tr>
-                <td>5</td><td>C005</td><td>Om Sai Enterprises</td>
-                <td>Mahesh Jain</td><td>mahesh@omsai.com</td>
-                <td>9898765432</td><td>Pune</td>
-                <td><span class="status active">Active</span></td>
-                </td>
-              </tr>
-
-              <tr>
-                <td>6</td><td>C006</td><td>Future Tech</td>
-                <td>Priya Shah</td><td>priya@futuretech.com</td>
-                <td>9822110099</td><td>Bangalore</td>
-                <td><span class="status active">Active</span></td>
-                </td>
-              </tr>
-
-              <tr>
-                <td>7</td><td>C007</td><td>Skyline Industries</td>
-                <td>Manish Gupta</td><td>manish@skyline.com</td>
-                <td>9765421100</td><td>Surat</td>
-                <td><span class="status active">Active</span></td>
-                </td>
-              </tr>
-
-              <tr>
-                <td>8</td><td>C008</td><td>Bright Solutions</td>
-                <td>Kavita Joshi</td><td>kavita@bright.com</td>
-                <td>9811226677</td><td>Ahmedabad</td>
-                <td><span class="status inactive">Inactive</span></td>
-                </td>
-              </tr>
-
-              <tr>
-                <td>9</td><td>C009</td><td>NextGen Systems</td>
-                <td>Arjun Rao</td><td>arjun@nextgen.com</td>
-                <td>9987654321</td><td>Hyderabad</td>
-                <td><span class="status active">Active</span></td>
-                </td>
-              </tr>
-
-              <tr>
-                <td>10</td><td>C010</td><td>Zenith Electronics</td>
-                <td>Rohit Mehta</td><td>rohit@zenith.com</td>
-                <td>9876412345</td><td>Mumbai</td>
-                <td><span class="status active">Active</span></td>
-                </td>
-              </tr>
-
+                            <td colspan="9">Loading Clients...</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -256,8 +176,16 @@
             const clientModal = document.getElementById("clientModal");
             const openClientForm = document.getElementById("openClientForm");
             const closeClientForm = document.getElementById("closeClientForm");
+            const clientFormMessage = document.getElementById("clientFormMessage");
             const cancelClientForm = document.getElementById("cancelClientForm");
             const clientForm = document.getElementById("clientForm");
+            let clientSaved = false;
+            const saveClientButton = clientForm.querySelector('button[type="submit"]');
+
+            function setClientFormMessage(message, isError) {
+            clientFormMessage.textContent = message;
+            clientFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+            }
 
             // Open popup
             openClientForm.addEventListener("click", function () {
@@ -281,22 +209,44 @@
                 }
             });
 
-            // Save client details
-            clientForm.addEventListener("submit", function (event) {
+            // Save New client
+            clientForm .addEventListener("submit", async function(event) {
                 event.preventDefault();
+                saveClientButton.disabled = true;
+                setClientFormMessage("Saving client...", false);
 
                 const formData = new FormData(clientForm);
                 const client = Object.fromEntries(formData.entries());
 
-                let clients = JSON.parse(localStorage.getItem("clients")) || [];
-                clients.push(client);
+                try {
+                    const response = await fetch("http://localhost:3000/api/clients", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(client)
+                    });
+                    const data = await response.json();
 
-                localStorage.setItem("clients", JSON.stringify(clients));
+                    if (!response.ok) {
+                        setClientFormMessage(data.error || "Unable to save client.", true);
+                        return;
+                    }
 
-                alert("Client details saved successfully!");
-
-                clientForm.reset();
-                clientModal.style.display = "none";
+                    // createCredentialsLink.href = `./register.html?clientId=${encodeURIComponent(data.id)}`;
+                    // createCredentialsLink.setAttribute("aria-disabled", "false");
+                    // createCredentialsLink.target = "_blank";
+                    clientSaved = true;
+                    saveClientButton.textContent = "Client Saved";
+                    setClientFormMessage("Client saved. You can now create login credentials.", false);
+                    clientForm.querySelectorAll("input").forEach(function(input) {
+                        input.disabled = true;
+                    });
+                    window.loadClients();
+                } catch (error) {
+                    console.error("Client save request failed:", error);
+                    setClientFormMessage("Unable to connect to the server. Please try again.", true);
+                } finally {
+                    saveClientButton.disabled = clientSaved;
+                }
             });
         </script>
 
@@ -322,7 +272,6 @@
         });
     </script>
 
-    <!-- REAL-TIME SEARCH SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const searchInput = document.getElementById("searchInput");
@@ -345,6 +294,98 @@
                     } else {
                         row.style.display = "none"; 
                     }
+                });
+            });
+        });
+    </script>
+    <script>
+        // console.log("Client JavaScript is loaded!");
+        // alert("Client JavaScript is working!");
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const tableBody = document.querySelector(".project-table tbody");
+            const columns = ["TypeofClient", "CompanyName", "TallyNetID", "CreatedName", "CreatedOn", 
+            "TSSExpiryDate", "ContactPerson", "Location", "Status"];
+            const dateColumns = new Set(["CreatedOn", "TSSExpiryDate"]);
+
+            function displayValue(value, column) {
+                if (value === null || value === undefined) return "";
+                const text = String(value);
+                return dateColumns.has(column) ? text.slice(0, 10) : text;
+            }
+
+            function renderClients(clients) {
+                tableBody.replaceChildren();
+
+                if (clients.length === 0) {
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = columns.length;
+                    cell.textContent = "No clients found.";
+                    return;
+                }
+
+                clients.forEach(function(client) {
+                    const row = tableBody.insertRow();
+                    columns.forEach(function(column) {
+                        const cell = row.insertCell();
+                        cell.textContent = displayValue(client[column], column);
+                    });
+                const  actionCell = row.insertCell();
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-btn";
+                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                editButton.addEventListener("click", function() {
+                    window.openEditClientModal(client);
+                });
+
+                actionCell.appendChild(editButton);
+                });
+            }
+
+            window.loadClients = function() {
+
+                fetch("/api/clients")
+                    .then(function(response) {
+
+                        if (!response.ok) {
+                            throw new Error("HTTP Error: " + response.status);
+                        }
+
+                        return response.json();
+                    })
+                    .then(function(clients) {
+
+                        console.log("Clients received:", clients);
+
+                        if (!Array.isArray(clients)) {
+                            throw new Error("API did not return a client array.");
+                        }
+
+                        renderClients(clients);
+                    })
+                    .catch(function(error) {
+
+                        console.error("Client loading error:", error);
+
+                        tableBody.replaceChildren();
+
+                        const row = tableBody.insertRow();
+                        const cell = row.insertCell();
+
+                        cell.colSpan = columns.length + 1;
+                        cell.textContent = "Unable to load clients. Please try again later.";
+                    });
+            };
+
+            window.loadClients();
+
+            searchInput.addEventListener("input", function() {
+                const searchQuery = searchInput.value.toLowerCase();
+                tableBody.querySelectorAll("tr").forEach(function(row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
                 });
             });
         });
