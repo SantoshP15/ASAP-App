@@ -61,11 +61,17 @@
                     <label>Contact Number</label>
                     <input type="tel" name="contactNumber" placeholder="Enter contact number" required>
                 </div>
+                <div class="form-group">
+                    <label>Contact Number 2</label>
+                    <input type="tel" name="contactNo2" placeholder="Enter alternate contact number">
+                </div>
 
                 <div class="form-group">
-                    <label>Serial Number</label>
-                    <input type="text" name="serialNumber" placeholder="Enter serial number">
+                    <label>ASAP Executive</label>
+                    <input type="text" name="asapExecutive" placeholder="Enter ASAP executive">
                 </div>
+
+
 
                 <div class="form-group">
                     <label>Location</label>
@@ -142,6 +148,7 @@
         <form id="editClientForm">
             <p id="editClientFormMessage" role="status" aria-live="polite"></p>
             <input type="hidden" name="clientId">
+            <input type="hidden" name="serialNumber">
 
             <div class="form-grid">
                 <div class="form-group">
@@ -153,11 +160,17 @@
                     <label>Contact Number</label>
                     <input type="tel" name="contactNumber" required>
                 </div>
+                <div class="form-group">
+                    <label>Contact Number 2</label>
+                    <input type="tel" name="contactNo2">
+                </div>
 
                 <div class="form-group">
-                    <label>Serial Number</label>
-                    <input type="text" name="serialNumber">
+                    <label>ASAP Executive</label>
+                    <input type="text" name="asapExecutive">
                 </div>
+
+
 
                 <div class="form-group">
                     <label>Location</label>
@@ -369,39 +382,15 @@
     </script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const searchInput = document.getElementById("searchInput");
-            // Select all rows inside the table body
-            const tableRows = document.querySelectorAll(".project-table tbody tr");
-
-            // Listen for every keystroke in the search box
-            searchInput.addEventListener("keyup", function() {
-                // Convert the typed search query to lowercase for easy matching
-                const searchQuery = searchInput.value.toLowerCase();
-
-                // Loop through all table rows
-                tableRows.forEach(function(row) {
-                    // Get all the text inside the current row
-                    const rowText = row.textContent.toLowerCase();
-
-                    // If the row's text includes the search query, show it. Otherwise, hide it.
-                    if (rowText.includes(searchQuery)) {
-                        row.style.display = ""; 
-                    } else {
-                        row.style.display = "none"; 
-                    }
-                });
-            });
-        });
-    </script>
-    <script>
         // console.log("Client JavaScript is loaded!");
         // alert("Client JavaScript is working!");
         document.addEventListener("DOMContentLoaded", function() {
             const searchInput = document.getElementById("searchInput");
             const tableBody = document.querySelector(".project-table tbody");
-            const columns = ["TypeofClient", "CompanyName", "TallyNetID", "CreatedName", "CreatedOn", 
-            "TSSExpiryDate", "ContactPerson", "Location", "Status"];
+            const columns = [
+                "TypeofClient", "CompanyName", "TallyNetID", "CreatedName",
+                "CreatedOn", "TSSExpiryDate", "ContactPerson", "Location", "Status"
+            ];
             const dateColumns = new Set(["CreatedOn", "TSSExpiryDate"]);
 
             function displayValue(value, column) {
@@ -505,7 +494,7 @@
 
             const recordId = client._rowId ?? client.SrNo ?? client.id ?? client.ID ?? client.ClientID ?? "";
             editClientForm.dataset.origCompany = client.CompanyName || "";
-            editClientForm.dataset.origContact = client.ContactNo || client.ContactNumber || "";
+            editClientForm.dataset.origContact = client.ContactNo1 || client.ContactNo || client.ContactNumber || "";
 
             const loggedInUser = localStorage.getItem("loggedInUser") ||
                 (document.getElementById("displayUserName") ? document.getElementById("displayUserName").textContent.trim() : "");
@@ -521,7 +510,9 @@
 
             editClientForm.elements["clientId"].value = recordId;
             editClientForm.elements["companyName"].value = client.CompanyName || "";
-            editClientForm.elements["contactNumber"].value = client.ContactNo || client.ContactNumber || "";
+            editClientForm.elements["contactNumber"].value = client.ContactNo1 || client.ContactNo || client.ContactNumber || "";
+            editClientForm.elements["contactNo2"].value = client.ContactNo2 || "";
+            editClientForm.elements["asapExecutive"].value = client.ASAPExecutive || "";
             editClientForm.elements["serialNumber"].value = client.SerialNo || client.SerialNumber || "";
             editClientForm.elements["location"].value = client.Location || "";
             editClientForm.elements["contactPerson"].value = client.ContactPerson || "";

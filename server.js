@@ -3,12 +3,24 @@ const mysql = require("mysql2");
 const cors = require("cors");
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
+
+const requiredDbConfig = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
+const missingDbConfig = requiredDbConfig.filter(
+    (key) => !process.env[key] || !process.env[key].trim()
+);
+if (missingDbConfig.length > 0) {
+    throw new Error(
+        `Missing database configuration: ${missingDbConfig.join(", ")}. ` +
+        "Create an .env file from .env.example and set the MySQL credentials."
+    );
+}
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-const path = require("path");
 app.use("/static", express.static(path.join(__dirname, "static")));
 app.use("/templates", express.static(path.join(__dirname, "templates")));
 app.use(express.static(path.join(__dirname, "templates")));
@@ -75,11 +87,15 @@ function formatDisplayName(username, displayName) {
 
 // 1. Connect to MySQL
 const db = mysql.createPool({
-    host: "103.170.114.68",
-    port: 15126,
-    user: "root",          
-    password: "untitled09", 
-    database: "officedb"
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    dateStrings: true
 });
 
 function initializeUsersTable(callback) {
@@ -124,6 +140,22 @@ function initializeUsersTable(callback) {
             });
         });
     });
+}
+
+function initializeAttendanceTable(callback) {
+    const createAttendanceTableSql = `
+        CREATE TABLE IF NOT EXISTS attendance_records (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(100) NOT NULL,
+            location VARCHAR(255) NOT NULL,
+            date DATE NOT NULL,
+            in_time VARCHAR(10) NOT NULL,
+            out_time VARCHAR(10) NOT NULL DEFAULT '--:--',
+            remarks TEXT NULL
+        )
+    `;
+
+    db.query(createAttendanceTableSql, callback);
 }
 
 // Login verification against SQL users table
@@ -203,26 +235,58 @@ app.get("/api/employees", (req, res) => {
     });
 });
 app.get("/api/clients", (req, res) => {
-    db.query("SHOW KEYS FROM ClientMaster WHERE Key_name = 'PRIMARY'", (keyErr, keys) => {
-        const pkCol = (!keyErr && keys.length > 0 && keys[0].Column_name) ? keys[0].Column_name : null;
-        const pkSelect = pkCol ? `, c.\`${pkCol}\` AS _rowId` : "";
-        const sql = `
-            SELECT c.*${pkSelect},
-                   c.TypeOfClient AS TypeofClient,
-                   c.TallyNetId AS TallyNetID
-            FROM ClientMaster c
-        `;
+    const sql = `
+        SELECT
+            c.id AS _rowId,
+            c.id AS id,
+            c.\`Created Name\` AS CreatedName,
+            c.\`Created On\` AS CreatedOn,
+            c.\`Modified By\` AS ModifiedBy,
+            c.\`Modified On\` AS ModifiedOn,
+            c.\`Company Name\` AS CompanyName,
+            c.\`Address\` AS Address,
+            c.\`Location\` AS Location,
+            c.\`Contact Person\` AS ContactPerson,
+            c.\`Contact No. 1\` AS ContactNo1,
+            c.\`Contact No. 2\` AS ContactNo2,
+            c.\`Type of Client\` AS TypeofClient,
+            c.\`Flavour\` AS Flavour,
+            c.\`Serial No.\` AS SerialNo,
+            c.\`Tally Net Id\` AS TallyNetID,
+            c.\`TSS Expiry Date\` AS TSSExpiryDate,
+            c.\`ASAP Executive\` AS ASAPExecutive,
+            c.\`Status\` AS Status
+        FROM ClientMaster c
+        ORDER BY c.id DESC
+    `;
 
-        db.query(sql, (err, results) => {
-            if (err) {
-                console.error("Failed to load client records:", err.message);
-                return res.status(500).json({ error: "Unable to load client records." });
-            }
-
-            res.json(results);
-        });
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load client records:", err.message);
+            return res.status(500).json({ error: "Unable to load client records." });
+        }
+        res.json(results);
     });
 });
+
+app.get("/api/client-locations", (req, res) => {
+    const sql = `
+        SELECT DISTINCT TRIM(\`Company Name\`) AS location
+        FROM ClientMaster
+        WHERE \`Company Name\` IS NOT NULL AND TRIM(\`Company Name\`) <> ''
+        ORDER BY location
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load client locations:", err.message);
+            return res.status(500).json({ error: "Unable to load client locations." });
+        }
+        res.json(results.map((row) => row.location));
+    });
+});
+
+
 app.post("/api/employees", (req, res) => {
     const body = req.body || {};
     const name = typeof body.empName === "string" ? body.empName.trim() : "";
@@ -276,124 +340,72 @@ app.post("/api/employees", (req, res) => {
 
 // ADD NEW CLIENT – INSERT INTO MYSQL
 app.post("/api/clients", (req, res) => {
-
     const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
 
-    // 1. Get form values
-    const companyName = (body.companyName || "").trim();
-    const contactNumber = (body.contactNumber || "").trim();
-    const serialNumber = (body.serialNumber || "").trim();
-    const location = (body.location || "").trim();
-    const contactPerson = (body.contactPerson || "").trim();
-    const clientType = (body.clientType || "").trim();
-    const flavour = (body.flavour || "").trim();
-    const tallyNetId = (body.tallyNetId || "").trim();
-    const completeAddress = (body.completeAddress || "").trim();
-    const createdBy = (body.createdBy || "").trim();
-    const status = body.status || "Active";
+    const companyName = clean(body.companyName);
+    const contactNumber = clean(body.contactNumber);
+    const contactNo2 = clean(body.contactNo2) || null;
+    const serialNumber = clean(body.serialNumber) || null;
+    const location = clean(body.location) || null;
+    const contactPerson = clean(body.contactPerson) || null;
+    const clientType = clean(body.clientType) || null;
+    const flavour = clean(body.flavour) || null;
+    const tallyNetId = clean(body.tallyNetId) || null;
+    const completeAddress = clean(body.completeAddress) || null;
+    const createdBy = clean(body.createdBy) || null;
+    const asapExecutive = clean(body.asapExecutive) || null;
+    const status = clean(body.status) || "Active";
+    const tssExpiryDate = clean(body.tssExpiryDate) || null;
 
-    // 2. Convert YYYY-MM-DD to DD-MM-YYYY
-    function convertDateToDMY(dateValue) {
-        if (!dateValue) return null;
-
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
-            return null;
-        }
-
-        const [year, month, day] = dateValue.split("-");
-
-        return `${day}-${month}-${year}`;
-    }
-
-    // 3. Get today's date in DMY format
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
     const today = new Date();
+    const createdOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
 
-    const createdOn =
-        String(today.getDate()).padStart(2, "0") + "-" +
-        String(today.getMonth() + 1).padStart(2, "0") + "-" +
-        today.getFullYear();
+    if (!companyName) return res.status(400).json({ error: "Company name is required." });
+    if (!contactNumber) return res.status(400).json({ error: "Contact number is required." });
+    if (!isValidDate(tssExpiryDate)) return res.status(400).json({ error: "Invalid TSS expiry date. Use YYYY-MM-DD." });
 
-    const tssExpiryDate = convertDateToDMY(body.tssExpiryDate);
-
-    // 4. Validate required fields
-    if (!companyName) {
-        return res.status(400).json({
-            error: "Company name is required."
-        });
-    }
-
-    if (!contactNumber) {
-        return res.status(400).json({
-            error: "Contact number is required."
-        });
-    }
-
-    if (body.tssExpiryDate && !tssExpiryDate) {
-        return res.status(400).json({
-            error: "Invalid TSS expiry date."
-        });
-    }
-
-    // 5. INSERT query
     const sql = `
         INSERT INTO ClientMaster (
-            CreatedName,
-            CreatedOn,
-            CompanyName,
-            Address,
-            Location,
-            ContactPerson,
-            ContactNo,
-            TypeOfClient,
-            Flavour,
-            SerialNo,
-            TallyNetId,
-            TSSExpiryDate,
-            Status
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            \`Created Name\`,
+            \`Created On\`,
+            \`Modified By\`,
+            \`Modified On\`,
+            \`Company Name\`,
+            \`Address\`,
+            \`Location\`,
+            \`Contact Person\`,
+            \`Contact No. 1\`,
+            \`Contact No. 2\`,
+            \`Type of Client\`,
+            \`Flavour\`,
+            \`Serial No.\`,
+            \`Tally Net Id\`,
+            \`TSS Expiry Date\`,
+            \`ASAP Executive\`,
+            \`Status\`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
-
-    // 6. Values mapped to MySQL columns
     const values = [
-        createdBy,
-        createdOn,
-        companyName,
-        completeAddress,
-        location,
-        contactPerson,
-        contactNumber,
-        clientType,
-        flavour,
-        serialNumber,
-        tallyNetId,
-        tssExpiryDate,
-        status
+        createdBy, createdOn, null, null, companyName, completeAddress,
+        location, contactPerson, contactNumber, contactNo2, clientType,
+        flavour, serialNumber, tallyNetId, tssExpiryDate, asapExecutive, status
     ];
 
-    // 7. Execute INSERT
     db.query(sql, values, (err, result) => {
-
         if (err) {
             console.error("Failed to save client:", err.message);
-
-            return res.status(500).json({
-                error: err.message
-            });
+            return res.status(500).json({ error: err.message });
         }
-
-        console.log("Client inserted successfully. ID:", result.insertId);
-
-        res.status(201).json({
-            success: true,
-            message: "Client added successfully.",
-            id: result.insertId
-        });
-
+        res.status(201).json({ success: true, message: "Client added successfully.", id: result.insertId });
     });
-
 });
-
 
 // 3. Save Punch-In record
 app.post("/api/attendance/in", (req, res) => {
@@ -416,139 +428,74 @@ app.put("/api/attendance/out/:id", (req, res) => {
         res.json({ success: true });
     });
 });
-// 6. Update Client details in ClientMaster
+// UPDATE CLIENT DETAILS IN ClientMaster
 app.put("/api/clients/:id", (req, res) => {
     const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
 
-    const companyName = (body.companyName || "").trim();
-    const contactNumber = (body.contactNumber || "").trim();
-    const serialNumber = (body.serialNumber || "").trim();
-    const location = (body.location || "").trim();
-    const contactPerson = (body.contactPerson || "").trim();
-    const clientType = (body.clientType || "").trim();
-    const flavour = (body.flavour || "").trim();
-    const tallyNetId = (body.tallyNetId || "").trim();
-    const completeAddress = (body.completeAddress || "").trim();
-    const modifiedBy = (body.modifiedBy || "").trim();
-    const status = body.status || "Active";
+    const companyName = clean(body.companyName);
+    const contactNumber = clean(body.contactNumber);
+    const contactNo2 = clean(body.contactNo2) || null;
+    const serialNumber = clean(body.serialNumber) || null;
+    const location = clean(body.location) || null;
+    const contactPerson = clean(body.contactPerson) || null;
+    const clientType = clean(body.clientType) || null;
+    const flavour = clean(body.flavour) || null;
+    const tallyNetId = clean(body.tallyNetId) || null;
+    const completeAddress = clean(body.completeAddress) || null;
+    const modifiedBy = clean(body.modifiedBy) || null;
+    const asapExecutive = clean(body.asapExecutive) || null;
+    const status = clean(body.status) || "Active";
+    const tssExpiryDate = clean(body.tssExpiryDate) || null;
 
-    function convertDateToDMY(dateValue) {
-        if (!dateValue) return null;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return dateValue;
-        const [year, month, day] = dateValue.split("-");
-        return `${day}-${month}-${year}`;
-    }
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    if (!companyName) return res.status(400).json({ error: "Company name is required." });
+    if (!contactNumber) return res.status(400).json({ error: "Contact number is required." });
+    if (!isValidDate(tssExpiryDate)) return res.status(400).json({ error: "Invalid TSS expiry date. Use YYYY-MM-DD." });
 
-    if (!companyName) {
-        return res.status(400).json({ error: "Company name is required." });
-    }
-    if (!contactNumber) {
-        return res.status(400).json({ error: "Contact number is required." });
-    }
-
-    const tssExpiryDate = convertDateToDMY(body.tssExpiryDate);
-
-    // Current date in DD-MM-YYYY format (matching CreatedOn)
     const today = new Date();
-    const modifiedOn =
-        String(today.getDate()).padStart(2, "0") + "-" +
-        String(today.getMonth() + 1).padStart(2, "0") + "-" +
-        today.getFullYear();
+    const modifiedOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
 
-    db.query("SHOW COLUMNS FROM ClientMaster", (colErr, columns) => {
-        if (colErr) {
-            console.error("Failed to inspect ClientMaster columns:", colErr.message);
-            return res.status(500).json({ error: colErr.message });
+    const sql = `
+        UPDATE ClientMaster
+        SET
+            \`Company Name\` = ?,
+            \`Address\` = ?,
+            \`Location\` = ?,
+            \`Contact Person\` = ?,
+            \`Contact No. 1\` = ?,
+            \`Contact No. 2\` = ?,
+            \`Type of Client\` = ?,
+            \`Flavour\` = ?,
+            \`Serial No.\` = ?,
+            \`Tally Net Id\` = ?,
+            \`TSS Expiry Date\` = ?,
+            \`ASAP Executive\` = ?,
+            \`Status\` = ?,
+            \`Modified By\` = ?,
+            \`Modified On\` = ?
+        WHERE id = ?
+    `;
+    const values = [
+        companyName, completeAddress, location, contactPerson, contactNumber,
+        contactNo2, clientType, flavour, serialNumber, tallyNetId,
+        tssExpiryDate, asapExecutive, status, modifiedBy, modifiedOn, req.params.id
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to update client:", err.message);
+            return res.status(500).json({ error: err.message });
         }
-
-        const pkColObj = columns.find((c) => c.Key === "PRI");
-        const pkColumn = pkColObj ? pkColObj.Field : null;
-
-        const modUserColObj = columns.find((c) =>
-            ["modifiedname", "modifiedby", "modifieduser", "updatedby"].includes(c.Field.toLowerCase())
-        );
-        const modDateColObj = columns.find((c) =>
-            ["modifiedon", "modifieddate", "updatedon", "updatedat"].includes(c.Field.toLowerCase())
-        );
-
-        const modUserCol = modUserColObj ? modUserColObj.Field : "ModifiedName";
-        const modDateCol = modDateColObj ? modDateColObj.Field : "ModifiedOn";
-
-        const alterParts = [];
-        if (!modUserColObj) alterParts.push("ADD COLUMN `ModifiedName` VARCHAR(100) NULL");
-        if (!modDateColObj) alterParts.push("ADD COLUMN `ModifiedOn` VARCHAR(20) NULL");
-
-        const runUpdate = () => {
-            const hasId = req.params.id && req.params.id !== "no-id";
-            let whereClause = "WHERE CompanyName <=> ? AND ContactNo <=> ? LIMIT 1";
-            let whereValues = [
-                body.origCompanyName || companyName,
-                body.origContactNo || contactNumber
-            ];
-
-            if (pkColumn && hasId) {
-                whereClause = `WHERE \`${pkColumn}\` = ?`;
-                whereValues = [req.params.id];
-            }
-
-            const sql = `
-                UPDATE ClientMaster
-                SET CompanyName = ?,
-                    Address = ?,
-                    Location = ?,
-                    ContactPerson = ?,
-                    ContactNo = ?,
-                    TypeOfClient = ?,
-                    Flavour = ?,
-                    SerialNo = ?,
-                    TallyNetId = ?,
-                    TSSExpiryDate = ?,
-                    Status = ?,
-                    \`${modUserCol}\` = ?,
-                    \`${modDateCol}\` = ?
-                ${whereClause}
-            `;
-
-            const queryValues = [
-                companyName,
-                completeAddress,
-                location,
-                contactPerson,
-                contactNumber,
-                clientType,
-                flavour,
-                serialNumber,
-                tallyNetId,
-                tssExpiryDate,
-                status,
-                modifiedBy || null,
-                modifiedOn,
-                ...whereValues
-            ];
-
-            db.query(sql, queryValues, (err, result) => {
-                if (err) {
-                    console.error("Failed to update client:", err.message);
-                    return res.status(500).json({ error: err.message });
-                }
-                if (result.affectedRows === 0) {
-                    return res.status(404).json({ error: "Client record not found." });
-                }
-                res.json({ success: true });
-            });
-        };
-
-        if (alterParts.length > 0) {
-            db.query(`ALTER TABLE ClientMaster ${alterParts.join(", ")}`, (alterErr) => {
-                if (alterErr) {
-                    console.error("Failed to add modified columns:", alterErr.message);
-                    return res.status(500).json({ error: alterErr.message });
-                }
-                runUpdate();
-            });
-        } else {
-            runUpdate();
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ error: "Client record not found or no values changed." });
         }
+        res.json({ success: true, message: "Client updated successfully." });
     });
 });
 
@@ -766,14 +713,21 @@ db.getConnection((connectionErr, connection) => {
     connection.release();
 
     console.log("Connected to MySQL database!");
-    initializeUsersTable((schemaErr) => {
-        if (schemaErr) {
-            console.error("Failed to initialize users table:", schemaErr.message);
+    initializeAttendanceTable((attendanceSchemaErr) => {
+        if (attendanceSchemaErr) {
+            console.error("Failed to initialize attendance table:", attendanceSchemaErr.message);
             return db.end();
         }
 
-        app.listen(3000, () => {
-            console.log("Server running on http://localhost:3000");
+        initializeUsersTable((userSchemaErr) => {
+            if (userSchemaErr) {
+                console.error("Failed to initialize users table:", userSchemaErr.message);
+                return db.end();
+            }
+
+            app.listen(3000, () => {
+                console.log("Server running on http://localhost:3000");
+            });
         });
     });
 });

@@ -15,6 +15,7 @@
 <body>
     <div class="dashboard">
 
+        <div id="navbar-container"></div>
         
         <header class="header">
             <h1>ASAP ADVIISORS</h1>
@@ -30,10 +31,7 @@
             </div>
         </header>
 
-        
-            <div id="navbar-container"></div>
-
-        
+    
         <main class="content">
 
             
@@ -74,17 +72,26 @@
                             <input type="date" name="attendance_date" class="locked-input" readonly required>
                         </div>
 
+                        
                         <div class="form-group">
-                            <label>Location<span style="color: #ef4444;"> *</span></label>
-                            <select name="location" required>
-                                <option value="" disabled selected>Select location</option>
-                                <option value="KC Jewlery">KC Jewlery</option>
-                                <option value="Sheetal Jewlery">Sheetal Jewlery</option>
-                                <option value="Romil Jewlery">Romil Jewlery</option>
-                                <option value="Aura Jewlery">Aura Jewlery</option>
+                            <label>Location <span style="color:#ef4444;">*</span></label>
+
+                            <input
+                                type="text"
+                                id="locationSearch"
+                                placeholder="Search location..."
+                                autocomplete="off"
+                            >
+
+                            <select name="location" id="locationSelect" required>
+                                <option value="" disabled selected>
+                                    Select location
+                                </option>
                             </select>
+
                             <small id="locationError" class="field-error"></small>
                         </div>
+
 
                         
                         <div class="form-group time-action-group">
@@ -184,9 +191,12 @@
             const dateField = document.querySelector('input[name="attendance_date"]');
             const inTimeField = document.querySelector('input[name="in_time"]');
             const outTimeField = document.querySelector('input[name="out_time"]');
-            const locationField = document.querySelector('select[name="location"]');
+            const locationSearchField = document.getElementById("locationSearch");
+            const locationField = document.getElementById("locationSelect");
+            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            let clientLocations = [];
             const remarksField = document.querySelector('input[name="remarks"]');
-            const  empNameInput = document.querySelector('input[name="name"]');
+            const empNameInput = document.querySelector('input[name="name"]');
 
             // Auto-fill the logged-in user's name from login page
             const loggedInUser = localStorage.getItem("loggedInUser");
@@ -276,6 +286,111 @@
             const todayDateStr = `${yyyy}-${mm}-${dd}`;
             dateField.value = todayDateStr;
 
+
+            async function loadClientLocations() {
+
+                try {
+                    const response = await fetch(
+                        `${apiBase}/api/client-locations`,
+                        { cache: "no-store" }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Unable to fetch client locations");
+                    }
+
+                    const locations = await response.json();
+                    if (!Array.isArray(locations)) {
+                        throw new Error("Client locations response is not an array.");
+                    }
+
+                    clientLocations = [
+                        ...new Set(
+                            locations
+                                .filter(location => typeof location === "string")
+                                .map(location => location.trim())
+                                .filter(Boolean)
+                        )
+                    ].sort((a, b) => a.localeCompare(b));
+
+                    renderClientDropdown();
+
+                } catch (error) {
+                    console.error("Client location loading error:", error);
+                    locationField.innerHTML =
+                        '<option value="">Unable to load locations</option>';
+                }
+            }
+
+
+            function renderClientDropdown() {
+
+                const searchText = locationSearchField.value
+                    .trim()
+                    .toLowerCase();
+
+                const selectedValue = locationField.value;
+
+                locationField.innerHTML = "";
+
+                const placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = "Select location";
+                placeholder.disabled = true;
+                placeholder.selected = true;
+
+                locationField.appendChild(placeholder);
+
+                const filteredLocations = clientLocations.filter(location =>
+                    location.toLowerCase().includes(searchText)
+                );
+
+                // Preserve current selection while searching
+                if (
+                    selectedValue &&
+                    !filteredLocations.includes(selectedValue) &&
+                    clientLocations.includes(selectedValue)
+                ) {
+                    const selectedOption = document.createElement("option");
+                    selectedOption.value = selectedValue;
+                    selectedOption.textContent = selectedValue;
+                    locationField.appendChild(selectedOption);
+                }
+
+                filteredLocations.forEach(location => {
+
+                    const option = document.createElement("option");
+
+                    option.value = location;
+                    option.textContent = location;
+
+                    locationField.appendChild(option);
+
+                });
+
+                if (filteredLocations.length === 0) {
+
+                    const noResult = document.createElement("option");
+
+                    noResult.value = "";
+                    noResult.textContent = "No locations found";
+                    noResult.disabled = true;
+
+                    locationField.appendChild(noResult);
+                }
+
+                if (selectedValue) {
+                    locationField.value = selectedValue;
+                }
+            }
+
+            // Search while typing
+            locationSearchField.addEventListener("input", function() {
+                renderClientDropdown();
+            });
+
+
+
             function restoreTodayAttendance(record, rowElement) {
                 currentRecordId = record.id;
                 currentRow = rowElement;
@@ -283,6 +398,7 @@
                 if (locationField && record.location) {
                     locationField.value = record.location;
                     locationField.disabled = true;
+                    locationSearchField.disabled = true;
                     locationField.classList.add("locked-input");
                 }
 
@@ -307,9 +423,17 @@
             async function loadAttendanceTable() {
                 tableBody.innerHTML = "";
                 const role = isAdmin ? "admin" : "employee";
-                const res = await fetch(`http://localhost:3000/api/attendance?role=${role}&name=${encodeURIComponent(loggedInUser)}`);
-                if (!res.ok) return;
-                const savedRecords = await res.json();
+                let savedRecords;
+                try {
+                    const res = await fetch(`${apiBase}/api/attendance?role=${role}&name=${encodeURIComponent(loggedInUser)}`);
+                    if (!res.ok) {
+                        throw new Error(`Attendance request failed (HTTP ${res.status}).`);
+                    }
+                    savedRecords = await res.json();
+                } catch (error) {
+                    console.error("Attendance loading error:", error);
+                    return;
+                }
 
                 let todayMatch = null;
 
@@ -341,7 +465,7 @@
                 }
             }
 
-            
+            loadClientLocations();
             loadAttendanceTable();
 
             
@@ -403,6 +527,7 @@
                 markOutBtn.disabled = false;
                 if (locationField) {
                     locationField.disabled = true;
+                    locationSearchField.disabled = true;
                     locationField.classList.add("locked-input");
                 }
 
@@ -417,7 +542,7 @@
                 };
 
                 try {
-                    const res = await fetch("http://localhost:3000/api/attendance/in", {
+                    const res = await fetch(`${apiBase}/api/attendance/in`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(newRecord)
@@ -437,6 +562,8 @@
                         locationField.disabled = false;
                         locationField.classList.remove("locked-input");
                     }
+                    locationSearchField.disabled = false;
+                    locationSearchField.classList.remove("locked-input");
                     return;
                 }
 
@@ -478,7 +605,7 @@
 
                 if (currentRecordId) {
                     try {
-                        const res = await fetch(`http://localhost:3000/api/attendance/out/${currentRecordId}`, {
+                        const res = await fetch(`${apiBase}/api/attendance/out/${currentRecordId}`, {
                             method: "PUT",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ outTime: outTime, remarks: finalRemarks })
