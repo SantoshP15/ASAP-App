@@ -387,3 +387,29 @@ body {
         padding: 18px;
     }
 }
+
+/* ===== Yellow Edit Action Button ===== */
+.edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background-color: #facc15;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1.5px solid #1e293b;
+    border-bottom-width: 2.5px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.edit-btn:hover {
+    background-color: #eab308;
+}
+
+.edit-btn:active {
+    transform: translateY(1px);
+}

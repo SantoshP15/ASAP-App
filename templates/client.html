@@ -132,7 +132,99 @@
 
         </form>
     </div>
-</div>                        
+</div>       
+ <!-- Edit Client Popup -->
+ <div id="editClientModal" class="modal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Edit Client Details</h2>
+            <button type="button" id="closeEditClientForm" class="close-btn">
+                &times;
+            </button>
+        </div>
+
+        <form id="editClientForm">
+            <p id="editClientFormMessage" role="status" aria-live="polite"></p>
+            <input type="hidden" name="clientId">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" name="companyName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="tel" name="contactNumber" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Serial Number</label>
+                    <input type="text" name="serialNumber">
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" name="location">
+                </div>
+
+                <div class="form-group">
+                    <label>Contact Person</label>
+                    <input type="text" name="contactPerson">
+                </div>
+
+                <div class="form-group">
+                    <label>Type of Client</label>
+                    <input type="text" name="clientType" placeholder="Enter client type">
+                </div>
+
+                <div class="form-group">
+                    <label>Flavour</label>
+                    <input type="text" name="flavour">
+                </div>
+
+                <div class="form-group">
+                    <label>TSS Expiry Date</label>
+                    <input type="date" name="tssExpiryDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Tally.net ID</label>
+                    <input type="text" name="tallyNetId">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Complete Address</label>
+                    <textarea name="completeAddress"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Point of Contact</label>
+                    <input type="text" name="pointOfContact">
+                </div>
+
+                <div class="form-group">
+                    <label>Created By</label>
+                    <input type="text" name="createdBy">
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-buttons">
+                <button type="button" id="cancelEditClientForm">Cancel</button>
+                <button type="submit" id="updateClientBtn">Update Client</button>
+            </div>
+        </form>
+    </div>
+</div>                 
 
                 </div>
             </div>
@@ -390,8 +482,102 @@
             });
         });
     </script>
+
+    <!-- Edit Client JavaScript -->
+    <script>
+        const editClientModal = document.getElementById("editClientModal");
+        const closeEditClientForm = document.getElementById("closeEditClientForm");
+        const cancelEditClientForm = document.getElementById("cancelEditClientForm");
+        const editClientForm = document.getElementById("editClientForm");
+        const editClientFormMessage = document.getElementById("editClientFormMessage");
+        const updateClientBtn = document.getElementById("updateClientBtn");
+
+        function setEditClientMessage(message, isError) {
+            editClientFormMessage.textContent = message;
+            editClientFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+        }
+
+        window.openEditClientModal = function (client) {
+            setEditClientMessage("", false);
+            const recordId = client.SrNo ?? client.id ?? client.ClientID ?? "";
+
+            // Convert DD-MM-YYYY from MySQL into YYYY-MM-DD for <input type="date">
+            let formattedExpiry = "";
+            if (client.TSSExpiryDate) {
+                const rawDate = String(client.TSSExpiryDate).slice(0, 10);
+                formattedExpiry = /^\d{2}-\d{2}-\d{4}$/.test(rawDate)
+                    ? rawDate.split("-").reverse().join("-")
+                    : rawDate;
+            }
+
+            editClientForm.elements["clientId"].value = recordId;
+            editClientForm.elements["companyName"].value = client.CompanyName || "";
+            editClientForm.elements["contactNumber"].value = client.ContactNo || client.ContactNumber || "";
+            editClientForm.elements["serialNumber"].value = client.SerialNo || client.SerialNumber || "";
+            editClientForm.elements["location"].value = client.Location || "";
+            editClientForm.elements["contactPerson"].value = client.ContactPerson || "";
+            editClientForm.elements["clientType"].value = client.TypeofClient || client.TypeOfClient || "";
+            editClientForm.elements["flavour"].value = client.Flavour || "";
+            editClientForm.elements["tssExpiryDate"].value = formattedExpiry;
+            editClientForm.elements["tallyNetId"].value = client.TallyNetID || client.TallyNetId || "";
+            editClientForm.elements["completeAddress"].value = client.Address || client.CompleteAddress || "";
+            editClientForm.elements["pointOfContact"].value = client.PointofContact || client.PointOfContact || "";
+            editClientForm.elements["createdBy"].value = client.CreatedName || "";
+            editClientForm.elements["status"].value = client.Status || "Active";
+
+            editClientModal.style.display = "flex";
+        };
+
+        closeEditClientForm.addEventListener("click", function () {
+            editClientModal.style.display = "none";
+        });
+
+        cancelEditClientForm.addEventListener("click", function () {
+            editClientModal.style.display = "none";
+        });
+
+        editClientModal.addEventListener("click", function (event) {
+            if (event.target === editClientModal) {
+                editClientModal.style.display = "none";
+            }
+        });
+
+        editClientForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            updateClientBtn.disabled = true;
+            setEditClientMessage("Updating client...", false);
+
+            const formData = new FormData(editClientForm);
+            const payload = Object.fromEntries(formData.entries());
+            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+            try {
+                const response = await fetch(`${apiBase}/api/clients/${encodeURIComponent(payload.clientId)}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setEditClientMessage(data.error || "Unable to update client.", true);
+                    return;
+                }
+
+                setEditClientMessage("Client updated successfully!", false);
+                window.loadClients();
+                setTimeout(function () {
+                    editClientModal.style.display = "none";
+                }, 600);
+            } catch (error) {
+                console.error("Client update failed:", error);
+                setEditClientMessage("Unable to connect to the server.", true);
+            } finally {
+                updateClientBtn.disabled = false;
+            }
+        });
+    </script>
+
     <script src="../static/js/navbar.js"></script>
-</body>
-</html>
-</body>
-</html>
+ </body>
+ </html>

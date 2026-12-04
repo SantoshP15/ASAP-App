@@ -204,16 +204,16 @@ app.get("/api/employees", (req, res) => {
 });
 app.get("/api/clients", (req, res) => {
     const sql = `
-        SELECT c.TypeofClient, c.CompanyName, c.TallyNetID, c.CreatedName, c.CreatedOn, 
-        c.TSSExpiryDate, c.ContactPerson, c.Location, c.Status
+        SELECT c.*,
+               c.TypeOfClient AS TypeofClient,
+               c.TallyNetId AS TallyNetID
         FROM ClientMaster c
-    
     `;
 
     db.query(sql, (err, results) => {
         if (err) {
             console.error("Failed to load client records:", err.message);
-            return res.status(500).json({ error: "Unable to load client  records." });
+            return res.status(500).json({ error: "Unable to load client records." });
         }
 
         res.json(results);
@@ -410,6 +410,94 @@ app.put("/api/attendance/out/:id", (req, res) => {
 
     db.query(sql, [outTime, remarks, req.params.id], (err) => {
         if (err) return res.status(500).json({ error: err.message });
+        res.json({ success: true });
+    });
+});
+// 6. Update Client details in ClientMaster
+app.put("/api/clients/:id", (req, res) => {
+    const body = req.body || {};
+
+    const companyName = (body.companyName || "").trim();
+    const contactNumber = (body.contactNumber || "").trim();
+    const serialNumber = (body.serialNumber || "").trim();
+    const location = (body.location || "").trim();
+    const contactPerson = (body.contactPerson || "").trim();
+    const clientType = (body.clientType || "").trim();
+    const flavour = (body.flavour || "").trim();
+    const tallyNetId = (body.tallyNetId || "").trim();
+    const completeAddress = (body.completeAddress || "").trim();
+    const createdBy = (body.createdBy || "").trim();
+    const status = body.status || "Active";
+
+    function convertDateToDMY(dateValue) {
+        if (!dateValue) return null;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return dateValue;
+        const [year, month, day] = dateValue.split("-");
+        return `${day}-${month}-${year}`;
+    }
+
+    if (!companyName) {
+        return res.status(400).json({ error: "Company name is required." });
+    }
+    if (!contactNumber) {
+        return res.status(400).json({ error: "Contact number is required." });
+    }
+
+    const tssExpiryDate = convertDateToDMY(body.tssExpiryDate);
+
+    const values = [
+        createdBy,
+        companyName,
+        completeAddress,
+        location,
+        contactPerson,
+        contactNumber,
+        clientType,
+        flavour,
+        serialNumber,
+        tallyNetId,
+        tssExpiryDate,
+        status,
+        req.params.id
+    ];
+
+    const buildSql = (pkColumn) => `
+        UPDATE ClientMaster
+        SET CreatedName = ?,
+            CompanyName = ?,
+            Address = ?,
+            Location = ?,
+            ContactPerson = ?,
+            ContactNo = ?,
+            TypeOfClient = ?,
+            Flavour = ?,
+            SerialNo = ?,
+            TallyNetId = ?,
+            TSSExpiryDate = ?,
+            Status = ?
+        WHERE ${pkColumn} = ?
+    `;
+
+    db.query(buildSql("SrNo"), values, (err, result) => {
+        if (err && err.code === "ER_BAD_FIELD_ERROR") {
+            return db.query(buildSql("id"), values, (fallbackErr, fallbackResult) => {
+                if (fallbackErr) {
+                    console.error("Failed to update client:", fallbackErr.message);
+                    return res.status(500).json({ error: fallbackErr.message });
+                }
+                if (fallbackResult.affectedRows === 0) {
+                    return res.status(404).json({ error: "Client record not found." });
+                }
+                res.json({ success: true });
+            });
+        }
+        if (err) {
+            console.error("Failed to update client:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ error: "Client record not found." });
+        }
         res.json({ success: true });
     });
 });
