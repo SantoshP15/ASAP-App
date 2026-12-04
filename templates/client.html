@@ -106,11 +106,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Point of Contact</label>
-                    <input type="text" name="pointOfContact" placeholder="Enter point of contact">
-                </div>
-
-                <div class="form-group">
                     <label>Created By</label>
                     <input type="text" name="createdBy" placeholder="Enter name">
                 </div>
@@ -197,16 +192,16 @@
                 <div class="form-group full-width">
                     <label>Complete Address</label>
                     <textarea name="completeAddress"></textarea>
+                </div>                
+
+                <div class="form-group">
+                    <label>Created By (Cannot be edited)</label>
+                    <input type="text" name="createdBy" disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
                 </div>
 
                 <div class="form-group">
-                    <label>Point of Contact</label>
-                    <input type="text" name="pointOfContact">
-                </div>
-
-                <div class="form-group">
-                    <label>Created By</label>
-                    <input type="text" name="createdBy">
+                    <label>Modified By</label>
+                    <input type="text" name="modifiedBy" disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
                 </div>
 
                 <div class="form-group">
@@ -263,57 +258,66 @@
 
         <!-- Add New Client JavaScript -->
         <script>
-            // Get popup and buttons
             const clientModal = document.getElementById("clientModal");
             const openClientForm = document.getElementById("openClientForm");
             const closeClientForm = document.getElementById("closeClientForm");
             const clientFormMessage = document.getElementById("clientFormMessage");
             const cancelClientForm = document.getElementById("cancelClientForm");
             const clientForm = document.getElementById("clientForm");
-            let clientSaved = false;
             const saveClientButton = clientForm.querySelector('button[type="submit"]');
 
             function setClientFormMessage(message, isError) {
-            clientFormMessage.textContent = message;
-            clientFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+                clientFormMessage.textContent = message;
+                clientFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+            }
+
+            function resetAddClientForm() {
+                clientForm.reset();
+                clientForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                    field.disabled = false;
+                });
+                saveClientButton.disabled = false;
+                saveClientButton.textContent = "Save Client";
+                setClientFormMessage("", false);
             }
 
             // Open popup
             openClientForm.addEventListener("click", function () {
+                resetAddClientForm();
                 clientModal.style.display = "flex";
             });
 
             // Close popup using X button
             closeClientForm.addEventListener("click", function () {
                 clientModal.style.display = "none";
+                resetAddClientForm();
             });
 
             // Close popup using Cancel button
             cancelClientForm.addEventListener("click", function () {
                 clientModal.style.display = "none";
+                resetAddClientForm();
             });
 
             // Close popup by clicking outside
             clientModal.addEventListener("click", function (event) {
                 if (event.target === clientModal) {
                     clientModal.style.display = "none";
+                    resetAddClientForm();
                 }
             });
 
-            // Save New client
-            clientForm .addEventListener("submit", async function(event) {
+            // Save New Client & refresh table without reloading page
+            clientForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
                 saveClientButton.disabled = true;
                 setClientFormMessage("Saving client...", false);
 
                 const formData = new FormData(clientForm);
                 const client = Object.fromEntries(formData.entries());
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
 
                 try {
-                    const apiBase = window.location.port === "3000"
-                        ? ""
-                        : "http://localhost:3000";
-
                     const response = await fetch(`${apiBase}/api/clients`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -323,24 +327,21 @@
 
                     if (!response.ok) {
                         setClientFormMessage(data.error || "Unable to save client.", true);
+                        saveClientButton.disabled = false;
                         return;
                     }
 
-                    // createCredentialsLink.href = `./register.html?clientId=${encodeURIComponent(data.id)}`;
-                    // createCredentialsLink.setAttribute("aria-disabled", "false");
-                    // createCredentialsLink.target = "_blank";
-                    clientSaved = true;
-                    saveClientButton.textContent = "Client Saved";
-                    setClientFormMessage("Client saved. You can now create login credentials.", false);
-                    clientForm.querySelectorAll("input").forEach(function(input) {
-                        input.disabled = true;
-                    });
-                    window.loadClients();
+                    setClientFormMessage("Client added successfully!", false);
+                    await window.loadClients();
+
+                    setTimeout(function () {
+                        clientModal.style.display = "none";
+                        resetAddClientForm();
+                    }, 600);
                 } catch (error) {
                     console.error("Client save request failed:", error);
                     setClientFormMessage("Unable to connect to the server. Please try again.", true);
-                } finally {
-                    saveClientButton.disabled = clientSaved;
+                    saveClientButton.disabled = false;
                 }
             });
         </script>
@@ -440,41 +441,40 @@
                 });
             }
 
-            window.loadClients = function() {
+           window.loadClients = function () {
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
 
-                fetch("/api/clients")
-                    .then(function(response) {
-
+                return fetch(`${apiBase}/api/clients`, { cache: "no-store" })
+                    .then(function (response) {
                         if (!response.ok) {
                             throw new Error("HTTP Error: " + response.status);
                         }
-
                         return response.json();
                     })
-                    .then(function(clients) {
-
-                        console.log("Clients received:", clients);
-
+                    .then(function (clients) {
                         if (!Array.isArray(clients)) {
                             throw new Error("API did not return a client array.");
                         }
 
                         renderClients(clients);
+
+                        const searchQuery = searchInput.value.toLowerCase();
+                        if (searchQuery) {
+                            tableBody.querySelectorAll("tr").forEach(function (row) {
+                                row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                            });
+                        }
                     })
-                    .catch(function(error) {
-
+                    .catch(function (error) {
                         console.error("Client loading error:", error);
-
                         tableBody.replaceChildren();
 
                         const row = tableBody.insertRow();
                         const cell = row.insertCell();
-
                         cell.colSpan = columns.length + 1;
                         cell.textContent = "Unable to load clients. Please try again later.";
                     });
             };
-
             window.loadClients();
 
             searchInput.addEventListener("input", function() {
@@ -500,9 +500,15 @@
             editClientFormMessage.style.color = isError ? "#b91c1c" : "#166534";
         }
 
-        window.openEditClientModal = function (client) {
+      window.openEditClientModal = function (client) {
             setEditClientMessage("", false);
-            const recordId = client.SrNo ?? client.id ?? client.ClientID ?? "";
+
+            const recordId = client._rowId ?? client.SrNo ?? client.id ?? client.ID ?? client.ClientID ?? "";
+            editClientForm.dataset.origCompany = client.CompanyName || "";
+            editClientForm.dataset.origContact = client.ContactNo || client.ContactNumber || "";
+
+            const loggedInUser = localStorage.getItem("loggedInUser") ||
+                (document.getElementById("displayUserName") ? document.getElementById("displayUserName").textContent.trim() : "");
 
             // Convert DD-MM-YYYY from MySQL into YYYY-MM-DD for <input type="date">
             let formattedExpiry = "";
@@ -524,8 +530,8 @@
             editClientForm.elements["tssExpiryDate"].value = formattedExpiry;
             editClientForm.elements["tallyNetId"].value = client.TallyNetID || client.TallyNetId || "";
             editClientForm.elements["completeAddress"].value = client.Address || client.CompleteAddress || "";
-            editClientForm.elements["pointOfContact"].value = client.PointofContact || client.PointOfContact || "";
             editClientForm.elements["createdBy"].value = client.CreatedName || "";
+            editClientForm.elements["modifiedBy"].value = loggedInUser;
             editClientForm.elements["status"].value = client.Status || "Active";
 
             editClientModal.style.display = "flex";
@@ -552,25 +558,30 @@
 
             const formData = new FormData(editClientForm);
             const payload = Object.fromEntries(formData.entries());
-            const loggedInUser = localStorage.getItem("loggedInUser");
-            if (!loggedInUser) {
-                setEditClientMessage("Unable to identify the logged-in user. Please sign in again.", true);
-                updateClientBtn.disabled = false;
-                return;
-            }
-            payload.modifiedBy = loggedInUser;
+            payload.origCompanyName = editClientForm.dataset.origCompany || "";
+            payload.origContactNo = editClientForm.dataset.origContact || "";
+            payload.modifiedBy = localStorage.getItem("loggedInUser") || editClientForm.elements["modifiedBy"].value || "";
+
             const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const targetId = payload.clientId ? encodeURIComponent(payload.clientId) : "no-id";
 
             try {
-                const response = await fetch(`${apiBase}/api/clients/${encodeURIComponent(payload.clientId)}`, {
+                const response = await fetch(`${apiBase}/api/clients/${targetId}`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload)
                 });
-                const data = await response.json();
+
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = JSON.parse(rawText);
+                } catch (_) {
+                    data = { error: `Server returned HTTP ${response.status}. Restart node server.js.` };
+                }
 
                 if (!response.ok) {
-                    setEditClientMessage(data.error || "Unable to update client.", true);
+                    setEditClientMessage(data.error || `Update failed (HTTP ${response.status}).`, true);
                     return;
                 }
 
@@ -581,7 +592,7 @@
                 }, 600);
             } catch (error) {
                 console.error("Client update failed:", error);
-                setEditClientMessage("Unable to connect to the server.", true);
+                setEditClientMessage("Cannot reach http://localhost:3000. Run 'node server.js' in your terminal.", true);
             } finally {
                 updateClientBtn.disabled = false;
             }

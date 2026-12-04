@@ -203,23 +203,26 @@ app.get("/api/employees", (req, res) => {
     });
 });
 app.get("/api/clients", (req, res) => {
-    const sql = `
-        SELECT c.*,
-               c.TypeOfClient AS TypeofClient,
-               c.TallyNetId AS TallyNetID
-        FROM ClientMaster c
-    `;
+    db.query("SHOW KEYS FROM ClientMaster WHERE Key_name = 'PRIMARY'", (keyErr, keys) => {
+        const pkCol = (!keyErr && keys.length > 0 && keys[0].Column_name) ? keys[0].Column_name : null;
+        const pkSelect = pkCol ? `, c.\`${pkCol}\` AS _rowId` : "";
+        const sql = `
+            SELECT c.*${pkSelect},
+                   c.TypeOfClient AS TypeofClient,
+                   c.TallyNetId AS TallyNetID
+            FROM ClientMaster c
+        `;
 
-    db.query(sql, (err, results) => {
-        if (err) {
-            console.error("Failed to load client records:", err.message);
-            return res.status(500).json({ error: "Unable to load client records." });
-        }
+        db.query(sql, (err, results) => {
+            if (err) {
+                console.error("Failed to load client records:", err.message);
+                return res.status(500).json({ error: "Unable to load client records." });
+            }
 
-        res.json(results);
+            res.json(results);
+        });
     });
 });
-
 app.post("/api/employees", (req, res) => {
     const body = req.body || {};
     const name = typeof body.empName === "string" ? body.empName.trim() : "";
@@ -426,8 +429,7 @@ app.put("/api/clients/:id", (req, res) => {
     const flavour = (body.flavour || "").trim();
     const tallyNetId = (body.tallyNetId || "").trim();
     const completeAddress = (body.completeAddress || "").trim();
-    const createdBy = (body.createdBy || "").trim();
-    const modifiedBy = typeof body.modifiedBy === "string" ? body.modifiedBy.trim() : "";
+    const modifiedBy = (body.modifiedBy || "").trim();
     const status = body.status || "Active";
 
     function convertDateToDMY(dateValue) {
@@ -443,69 +445,110 @@ app.put("/api/clients/:id", (req, res) => {
     if (!contactNumber) {
         return res.status(400).json({ error: "Contact number is required." });
     }
-    if (!modifiedBy) {
-        return res.status(400).json({ error: "Logged-in user is required to update a client." });
-    }
 
     const tssExpiryDate = convertDateToDMY(body.tssExpiryDate);
 
-    const values = [
-        createdBy,
-        companyName,
-        completeAddress,
-        location,
-        contactPerson,
-        contactNumber,
-        clientType,
-        flavour,
-        serialNumber,
-        tallyNetId,
-        tssExpiryDate,
-        status,
-        modifiedBy,
-        req.params.id
-    ];
+    // Current date in DD-MM-YYYY format (matching CreatedOn)
+    const today = new Date();
+    const modifiedOn =
+        String(today.getDate()).padStart(2, "0") + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        today.getFullYear();
 
-    const buildSql = (pkColumn) => `
-        UPDATE ClientMaster
-        SET CreatedName = ?,
-            CompanyName = ?,
-            Address = ?,
-            Location = ?,
-            ContactPerson = ?,
-            ContactNo = ?,
-            TypeOfClient = ?,
-            Flavour = ?,
-            SerialNo = ?,
-            TallyNetId = ?,
-            TSSExpiryDate = ?,
-            Status = ?,
-            ModifiedBy = ?,
-            ModifiedOn = CURRENT_TIMESTAMP
-        WHERE ${pkColumn} = ?
-    `;
+    db.query("SHOW COLUMNS FROM ClientMaster", (colErr, columns) => {
+        if (colErr) {
+            console.error("Failed to inspect ClientMaster columns:", colErr.message);
+            return res.status(500).json({ error: colErr.message });
+        }
 
-    db.query(buildSql("SrNo"), values, (err, result) => {
-        if (err && err.code === "ER_BAD_FIELD_ERROR") {
-            return db.query(buildSql("id"), values, (fallbackErr, fallbackResult) => {
-                if (fallbackErr) {
-                    console.error("Failed to update client:", fallbackErr.message);
-                    return res.status(500).json({ error: fallbackErr.message });
+        const pkColObj = columns.find((c) => c.Key === "PRI");
+        const pkColumn = pkColObj ? pkColObj.Field : null;
+
+        const modUserColObj = columns.find((c) =>
+            ["modifiedname", "modifiedby", "modifieduser", "updatedby"].includes(c.Field.toLowerCase())
+        );
+        const modDateColObj = columns.find((c) =>
+            ["modifiedon", "modifieddate", "updatedon", "updatedat"].includes(c.Field.toLowerCase())
+        );
+
+        const modUserCol = modUserColObj ? modUserColObj.Field : "ModifiedName";
+        const modDateCol = modDateColObj ? modDateColObj.Field : "ModifiedOn";
+
+        const alterParts = [];
+        if (!modUserColObj) alterParts.push("ADD COLUMN `ModifiedName` VARCHAR(100) NULL");
+        if (!modDateColObj) alterParts.push("ADD COLUMN `ModifiedOn` VARCHAR(20) NULL");
+
+        const runUpdate = () => {
+            const hasId = req.params.id && req.params.id !== "no-id";
+            let whereClause = "WHERE CompanyName <=> ? AND ContactNo <=> ? LIMIT 1";
+            let whereValues = [
+                body.origCompanyName || companyName,
+                body.origContactNo || contactNumber
+            ];
+
+            if (pkColumn && hasId) {
+                whereClause = `WHERE \`${pkColumn}\` = ?`;
+                whereValues = [req.params.id];
+            }
+
+            const sql = `
+                UPDATE ClientMaster
+                SET CompanyName = ?,
+                    Address = ?,
+                    Location = ?,
+                    ContactPerson = ?,
+                    ContactNo = ?,
+                    TypeOfClient = ?,
+                    Flavour = ?,
+                    SerialNo = ?,
+                    TallyNetId = ?,
+                    TSSExpiryDate = ?,
+                    Status = ?,
+                    \`${modUserCol}\` = ?,
+                    \`${modDateCol}\` = ?
+                ${whereClause}
+            `;
+
+            const queryValues = [
+                companyName,
+                completeAddress,
+                location,
+                contactPerson,
+                contactNumber,
+                clientType,
+                flavour,
+                serialNumber,
+                tallyNetId,
+                tssExpiryDate,
+                status,
+                modifiedBy || null,
+                modifiedOn,
+                ...whereValues
+            ];
+
+            db.query(sql, queryValues, (err, result) => {
+                if (err) {
+                    console.error("Failed to update client:", err.message);
+                    return res.status(500).json({ error: err.message });
                 }
-                if (fallbackResult.affectedRows === 0) {
+                if (result.affectedRows === 0) {
                     return res.status(404).json({ error: "Client record not found." });
                 }
                 res.json({ success: true });
             });
+        };
+
+        if (alterParts.length > 0) {
+            db.query(`ALTER TABLE ClientMaster ${alterParts.join(", ")}`, (alterErr) => {
+                if (alterErr) {
+                    console.error("Failed to add modified columns:", alterErr.message);
+                    return res.status(500).json({ error: alterErr.message });
+                }
+                runUpdate();
+            });
+        } else {
+            runUpdate();
         }
-        if (err) {
-            console.error("Failed to update client:", err.message);
-            return res.status(500).json({ error: err.message });
-        }
-        if (result.affectedRows === 0) {
-            return res.status(404).json({ error: "Client record not found." });
-        }
-        res.json({ success: true });
     });
 });
 
