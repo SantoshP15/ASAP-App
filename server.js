@@ -269,6 +269,34 @@ app.get("/api/clients", (req, res) => {
     });
 });
 
+app.get("/api/projects", (req, res) => {
+    const sql = `
+        SELECT
+           
+            p.\`Sr_No\` AS id,
+            p.\`Client_Name\` AS ClientName,
+            p.\`AMC_Start_Date\` AS AMCStartDate,
+            p.\`AMC_End_Date\` AS AMCEndDate,
+            p.\`Tally_Executive_Name\` AS TallyExecutive,
+            p.\`Sales_Team_Person\` AS SalesPerson,
+            p.\`Contact_Person_Name\` AS ContactPerson,
+            p.\`Contact_Number_1\` AS ContactNumber,
+            p.\`AMC_Status\` AS AMCStatus
+        FROM ProjectMaster p
+        
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load project records:", err.message);
+            return res.status(500).json({ error: "Unable to load project records." });
+        }
+        res.json(results);
+    });
+});
+
+
+
 app.get("/api/client-locations", (req, res) => {
     const sql = `
         SELECT DISTINCT TRIM(\`Company Name\`) AS location
@@ -286,7 +314,7 @@ app.get("/api/client-locations", (req, res) => {
     });
 });
 
-
+//  ADD NEW EMPLOYEE – INSERT INTO MYSQL
 app.post("/api/employees", (req, res) => {
     const body = req.body || {};
     const name = typeof body.empName === "string" ? body.empName.trim() : "";
@@ -407,6 +435,85 @@ app.post("/api/clients", (req, res) => {
     });
 });
 
+// ADD NEW PROJECT – INSERT INTO MYSQL
+app.post("/api/projects", (req, res) => {
+    const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
+
+    const clientName = clean(body.clientName);
+    const amcStartDate = clean(body.amcStartDate);
+    const amcEndDate = clean(body.amcEndDate) || null;
+    const amcPartner = clean(body.amcPartner) || null;
+    const tallyExecutive = clean(body.tallyExecutive) || null;
+    const salesPerson = clean(body.salesPerson) || null;
+    const features = clean(body.features) || null;
+    const supportType = clean(body.supportType) || null;
+    const location = clean(body.location) || null;
+    const contactPerson = clean(body.contactPerson) || null;
+    const contactNumber1 = clean(body.contactNumber1) || null;
+    const contactNumber2 = clean(body.contactNumber2) || null;
+    const contactNumber3 = clean(body.contactNumber3) || null;
+    const amcTDLAttachment = clean(body.amcTDLAttachment) || null ;
+    const remark = clean(body.remark) || null;
+    const daysRemaining = clean(body.daysRemaining) || null;
+    const amcStatus = clean(body.amcStatus) || null;
+    const renewalAction = clean(body.renewalAction) || null;
+    const expiryMonth = clean(body.expiryMonth) || null;
+    const dateCheck = clean(body.dateCheck) || null;
+
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    // const today = new Date();
+    // const createdOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+
+    if (!clientName) return res.status(400).json({ error: "Client name is required." });
+    if (!amcStartDate) return res.status(400).json({ error: " AMC start date is required." });
+    if (!isValidDate(amcEndDate)) return res.status(400).json({ error: "Invalid AMC end date. Use YYYY-MM-DD." });
+
+    const sql = `
+    INSERT INTO ProjectMaster (
+        \`Client_Name\`,
+        \`AMC_Start_Date\`,
+        \`AMC_End_Date\`,
+        \`AMC_Partner_Name\`,
+        \`Tally_Executive_Name\`,
+        \`Sales_Team_Person\`,
+        \`Features\`,
+        \`Support_Type\`,
+        \`Location\`,
+        \`Contact_Person_Name\`,
+        \`Contact_Number_1\`,
+        \`Contact_Number_2\`,
+        \`Contact_Number_3\`,
+        \`AMC_TDL_Attach\`,
+        \`Remark\`,
+        \`Days_Remaining\`,
+        \`AMC_Status\`,
+        \`Renewal_Action\`,
+        \`Expiry_Month\`,
+        \`Date_Check\`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    const values = [
+        clientName, amcStartDate, amcEndDate, amcPartner, tallyExecutive, salesPerson, 
+        features, supportType, location, contactPerson,
+        contactNumber1, contactNumber2, contactNumber3, amcTDLAttachment, remark, daysRemaining,
+        amcStatus, renewalAction, expiryMonth, dateCheck
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to save project:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        res.status(201).json({ success: true, message: "Project added successfully.", id: result.insertId });
+    });
+});
+
 // 3. Save Punch-In record
 app.post("/api/attendance/in", (req, res) => {
     const { name, location, date, inTime, remarks } = req.body;
@@ -428,6 +535,8 @@ app.put("/api/attendance/out/:id", (req, res) => {
         res.json({ success: true });
     });
 });
+
+
 // UPDATE CLIENT DETAILS IN ClientMaster
 app.put("/api/clients/:id", (req, res) => {
     const body = req.body || {};
@@ -496,6 +605,89 @@ app.put("/api/clients/:id", (req, res) => {
             return res.status(404).json({ error: "Client record not found or no values changed." });
         }
         res.json({ success: true, message: "Client updated successfully." });
+    });
+});
+
+app.put("/api/projects/:id", (req, res) => {
+    const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
+
+    const clientName = clean(body.clientName);
+    const amcStartDate = clean(body.amcStartDate);
+    const amcEndDate = clean(body.amcEndDate) || null;
+    const amcPartner = clean(body.amcPartner) || null;
+    const tallyExecutive = clean(body.tallyExecutive) || null;
+    const salesPerson = clean(body.salesPerson) || null;
+    const features = clean(body.features) || null;
+    const supportType = clean(body.supportType) || null;
+    const location = clean(body.location) || null;
+    const contactPerson = clean(body.contactPerson) || null;
+    const contactNumber1 = clean(body.contactNumber1) || null;
+    const contactNumber2 = clean(body.contactNumber2) || null;
+    const contactNumber3 = clean(body.contactNumber3) || null;
+    const amcTDLAttachment = clean(body.amcTDLAttachment) || null ;
+    const remark = clean(body.remark) || null;
+    const daysRemaining = clean(body.daysRemaining) || null;
+    const amcStatus = clean(body.amcStatus) || null;
+    const renewalAction = clean(body.renewalAction) || null;
+    const expiryMonth = clean(body.expiryMonth) || null;
+    const dateCheck = clean(body.dateCheck) || null;
+
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    if (!clientName) return res.status(400).json({ error: "Client name is required." });
+    if (!amcStartDate) return res.status(400).json({ error: "AMC start date is required." });
+    if (!isValidDate(amcStartDate)) return res.status(400).json({ error: "Invalid AMC start date. Use YYYY-MM-DD." });
+    if (!isValidDate(amcEndDate)) return res.status(400).json({ error: "Invalid AMC end date. Use YYYY-MM-DD." });
+
+    const today = new Date();
+    const modifiedOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+
+    const sql = `
+    UPDATE ProjectMaster
+    SET
+        \`Client_Name\` = ?,
+        \`AMC_Start_Date\` = ?,
+        \`AMC_End_Date\` = ?,
+        \`AMC_Partner_Name\` = ?,
+        \`Tally_Executive_Name\` = ?,
+        \`Sales_Team_Person\` = ?,
+        \`Features\` = ?,
+        \`Support_Type\` = ?,
+        \`Location\` = ?,
+        \`Contact_Person_Name\` = ?,
+        \`Contact_Number_1\` = ?,
+        \`Contact_Number_2\` = ?,
+        \`Contact_Number_3\` = ?,
+        \`AMC_TDL_Attach\` = ?,
+        \`Remark\` = ?,
+        \`Days_Remaining\` = ?,
+        \`AMC_Status\` = ?,
+        \`Renewal_Action\` = ?,
+        \`Expiry_Month\` = ?,
+        \`Date_Check\` = ?
+    WHERE \`Sr_No\` = ?
+    `;
+    const values = [
+        clientName, amcStartDate, amcEndDate, amcPartner, tallyExecutive, salesPerson, 
+        features, supportType, location, contactPerson,
+        contactNumber1, contactNumber2, contactNumber3, amcTDLAttachment, remark, daysRemaining,
+        amcStatus, renewalAction, expiryMonth, dateCheck, req.params.id
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to update Project:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ error: "Project record not found or no values changed." });
+        }
+        res.json({ success: true, message: "Project updated successfully." });
     });
 });
 

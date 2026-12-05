@@ -132,56 +132,20 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Project ID</th>
-                            <th>Project Name</th>
-                            <th>Project Manager</th>
-                            <th>Start Date</th>
-                            <th>End Date</th>
+                            <th>Client Name</th>
+                            <th>AMC Start Date</th>
+                            <th>AMC End Date</th>
+                            <th>Tally Executive</th>
+                            <th>SalesPerson</th>
+                            <th>Contact Person</th>
+                            <th>Contact Number</th>
+                            <th>AMC Status</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Sample project data -->
                         <tr>
-                            <td>PROJ001</td>    
-                            <td>ROMIL Jewellery</td>
-                            <td>Archana Kamath</td>
-                            <td>2023-04-01</td>
-                            <td>2026-12-31</td>
-                        </tr>
-                        <tr>
-                            <td>PROJ002</td>    
-                            <td>Sheetal Jewellery</td>
-                            <td>Parag Jogi</td>
-                            <td>2025-04-01</td>
-                            <td>2026-12-31</td>
-                        </tr>
-                        <tr>
-                            <td>PROJ003</td>    
-                            <td>ISHNA Wheels</td>
-                            <td>Santosh Patil</td>
-                            <td>2023-01-01</td>
-                            <td>2023-12-31</td>
-                        </tr>
-                        <tr>
-                            <td>PROJ004</td>    
-                            <td>Kenvue Pvt. Ltd.</td>
-                            <td>Palak Shah</td>
-                            <td>2026-01-01</td>
-                            <td>2027-12-31</td>
-                        </tr>
-                        <tr>
-                            <td>PROJ005</td>    
-                            <td>AURA Jewels</td>
-                            <td>Ashish Patel</td>
-                            <td>2026-01-01</td>
-                            <td>2027-12-31</td>
-                        </tr>
-                        <tr>
-                            <td>PROJ006</td>    
-                            <td>BCCB</td>
-                            <td>Parag Jogi</td>
-                            <td>2026-01-01</td>
-                            <td>2027-12-31</td>
+                            <td colspan="9">Loading Projects...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -193,96 +157,305 @@
         </main>   
     </div>
 
-    <!-- 1.  THE MODAL HTML HERE -->
+    <!-- ADD NEW PROJECT BUTTON MODAL -->
     <div id="projectModal" class="modal">
         <div class="modal-content">
             <span class="close-btn" id="closeModal">&times;</span>
             <h2>Add New Project</h2>
             <form id="newProjectForm">
+                <p id="projectFormMessage" role="status" aria-live="polite"></p>
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>Project Identity *</label>
-                        <input type="text" name="projectIdentity" required>
+                        <label>Client Name *</label>
+                        <input type="text" name="clientName" required>
                     </div>
                     <div class="form-group">
-                        <label>Company Name *</label>
-                        <input type="text" name="companyName" required>
+                        <label>AMC Start Date *</label>
+                        <input type="date" name="amcStartDate" required>
                     </div>
                     <div class="form-group">
-                        <label>Project Type </label>
-                        <input type="text" name="projectType">
+                        <label>AMC End Date *</label>
+                        <input type="date" name="amcEndDate" required>
                     </div>
                     <div class="form-group">
-                        <label>Manager </label>
-                        <input type="text" name="manager">
+                        <label>AMC Partner </label>
+                        <input type="text" name="amcPartner">
                     </div>
                     <div class="form-group">
-                        <label>Point of Contact *</label>
-                        <input type="text" name="poc" required>
+                        <label>Tally Executive *</label>
+                        <input type="text" name="tallyExecutive" required>
                     </div>
                     <div class="form-group">
-                        <label>Implementation Executive</label>
-                        <input type="text" name="implementationExec">
+                        <label>Sales Person</label>
+                        <input type="text" name="salesPerson">
                     </div>
                     <div class="form-group">
-                        <label>PL Developer</label>
-                        <input type="text" name="plDeveloper">
+                        <label>Features</label>
+                        <input type="text" name="features">
                     </div>
                     <div class="form-group">
-                        <label>From Date *</label>
-                        <input type="date" name="fromDate" required>
+                        <label>Support Type</label>
+                        <input type="text" name="supportType">
                     </div>
                     <div class="form-group">
-                        <label>To Date *</label>
-                        <input type="date" name="toDate" required>
+                        <label>Location</label>
+                        <input type="text" name="location">
                     </div>
                     <div class="form-group">
-                        <label>No. of Visitors</label>
-                        <input type="number" name="visitors">
+                        <label>Contact Person</label>
+                        <input type="text" name="contactPerson">
                     </div>
                     <div class="form-group">
-                        <label>Amount</label>
-                        <input type="number" name="amount">
+                        <label>Contact Number 1</label>
+                        <input type="number" name="contactNumber1">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number 2</label>
+                        <input type="number" name="contactNumber2">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number 3</label>
+                        <input type="number" name="contactNumber3">
                     </div>
                     <div class="form-group full-width">
-                        <label>AMC Description</label>
-                        <textarea name="amcDescription" rows="3"></textarea>
+                        <label>AMC TDL Attachment</label>
+                        <select name="amcTDLAttachment" id="amcTDLAttachment">
+                            <option value="" selected>-- Select --</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Remark</label>
+                        <input type="text" name="remark">
+                    </div>
+                    <div class="form-group">
+                        <label>Days Remaining</label>
+                        <input type="number" name="daysRemaining">
+                    </div>
+                    <div class="form-group">
+                        <label>AMC Status</label>
+                        <input type="text" name="amcStatus">
+                    </div>
+                    <div class="form-group">
+                        <label>Renewal Action</label>
+                        <input type="text" name="renewalAction">
+                    </div>
+                    <div class="form-group">
+                        <label>Expiry Month</label>
+                        <input type="text" name="expiryMonth">
+                    </div>
+                    <div class="form-group">
+                        <label>Date Check</label>
+                        <input type="text" name="dateCheck">
                     </div>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="submit-btn">Save Project</button>
+                    <button type="button" id="cancelProjectForm">Cancel</button>
+                <button type="submit">Save Project</button>
                 </div>
             </form>
         </div>
     </div>
+     <!-- Edit Project Popup -->
+    <div id="editProjectModal" class="modal">
+        <div class="modal-content">
 
-    <!-- 2. PASTE THE JAVASCRIPT HERE -->
+            <div class="modal-header">
+                <h2>Edit Project Details</h2>
+                <button type="button" id="closeEditProjectForm" class="close-btn">
+                    &times;
+                </button>
+            </div>
+
+            <form id="editProjectForm">
+                <p id="editProjectFormMessage" role="status" aria-live="polite"></p>
+                <input type="hidden" name="projectId">
+                <input type="hidden" name="serialNumber">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Client Name *</label>
+                        <input type="text" name="clientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>AMC Start Date *</label>
+                        <input type="date" name="amcStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>AMC End Date *</label>
+                        <input type="date" name="amcEndDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>AMC Partner </label>
+                        <input type="text" name="amcPartner">
+                    </div>
+                    <div class="form-group">
+                        <label>Tally Executive *</label>
+                        <input type="text" name="tallyExecutive" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Sales Person</label>
+                        <input type="text" name="salesPerson">
+                    </div>
+                    <div class="form-group">
+                        <label>Features</label>
+                        <input type="text" name="features">
+                    </div>
+                    <div class="form-group">
+                        <label>Support Type</label>
+                        <input type="text" name="supportType">
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" name="location">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Person</label>
+                        <input type="text" name="contactPerson">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number 1</label>
+                        <input type="number" name="contactNumber1">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number 2</label>
+                        <input type="number" name="contactNumber2">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number 3</label>
+                        <input type="number" name="contactNumber3">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>AMC TDL Attachment</label>
+                        <select name="amcTDLAttachment" id="amcTDLAttachment">
+                            <option value="" selected>-- Select --</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Remark</label>
+                        <input type="text" name="remark">
+                    </div>
+                    <div class="form-group">
+                        <label>Days Remaining</label>
+                        <input type="number" name="daysRemaining">
+                    </div>
+                    <div class="form-group">
+                        <label>AMC Status</label>
+                        <input type="text" name="amcStatus">
+                    </div>
+                    <div class="form-group">
+                        <label>Renewal Action</label>
+                        <input type="text" name="renewalAction">
+                    </div>
+                    <div class="form-group">
+                        <label>Expiry Month</label>
+                        <input type="text" name="expiryMonth">
+                    </div>
+                    <div class="form-group">
+                        <label>Date Check</label>
+                        <input type="text" name="dateCheck">
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="cancelEditProjectForm">Cancel</button>
+                    <button type="submit" id="updateProjectBtn">Update Project</button>
+                </div>
+            </form>
+        </div>
+    </div> 
+
+    <!-- ADD PROJECT SCRIPT -->
     <script>
-        const modal = document.getElementById("projectModal");
-        const openBtn = document.getElementById("openModalBtn");
-        const closeBtn = document.getElementById("closeModal");
-        const form = document.getElementById("newProjectForm");
+            const projectModal = document.getElementById("projectModal");
+            const openProjectForm = document.getElementById("openModalBtn");
+            const closeProjectForm = document.getElementById("closeModal");
+            const projectFormMessage = document.getElementById("projectFormMessage");
+            const cancelProjectForm = document.getElementById("cancelProjectForm");
+            const projectForm = document.getElementById("newProjectForm");
+            const saveProjectButton = projectForm.querySelector('button[type="submit"]');
 
-        openBtn.addEventListener("click", function() {
-            modal.style.display = "block";
-        });
-
-        closeBtn.addEventListener("click", function() {
-            modal.style.display = "none";
-        });
-
-        window.addEventListener("click", function(event) {
-            if (event.target == modal) {
-                modal.style.display = "none";
+            function setProjectFormMessage(message, isError) {
+                projectFormMessage.textContent = message;
+                projectFormMessage.style.color = isError ? "#b91c1c" : "#166534";
             }
-        });
 
-        form.addEventListener("submit", function(event) {
-            event.preventDefault(); 
-            alert("Project successfully added!");
-            form.reset();
-            modal.style.display = "none";
-        });
+            function resetAddProjectForm() {
+                projectForm.reset();
+                projectForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                    field.disabled = false;
+                });
+                saveProjectButton.disabled = false;
+                saveProjectButton.textContent = "Save Project";
+                setProjectFormMessage("", false);
+            }
+
+            // Open popup
+            openProjectForm.addEventListener("click", function () {
+                resetAddProjectForm();
+                projectModal.style.display = "flex";
+            });
+
+            // Close popup using X button
+            closeProjectForm.addEventListener("click", function () {
+                projectModal.style.display = "none";
+                resetAddProjectForm();
+            });
+
+            // Close popup using Cancel button
+            cancelProjectForm.addEventListener("click", function () {
+                projectModal.style.display = "none";
+                resetAddProjectForm();
+            });
+
+            // Close popup by clicking outside
+            projectModal.addEventListener("click", function (event) {
+                if (event.target === projectModal) {
+                    projectModal.style.display = "none";
+                    resetAddProjectForm();
+                }
+            });
+
+            // Save New Project & refresh table without reloading page
+            projectForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                saveProjectButton.disabled = true;
+                setProjectFormMessage("Saving project...", false);
+
+                const formData = new FormData(projectForm);
+                const project = Object.fromEntries(formData.entries());
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                try {
+                    const response = await fetch(`${apiBase}/api/projects`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(project)
+                    });
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        setProjectFormMessage(data.error || "Unable to save project.", true);
+                        saveProjectButton.disabled = false;
+                        return;
+                    }
+
+                    setProjectFormMessage("Project added successfully!", false);
+                    await window.loadProjects();
+
+                    setTimeout(function () {
+                        projectModal.style.display = "none";
+                        resetAddProjectForm();
+                    }, 600);
+                } catch (error) {
+                    console.error("Project save request failed:", error);
+                    setProjectFormMessage("Unable to connect to the server. Please try again.", true);
+                    saveProjectButton.disabled = false;
+                }
+            });
     </script>
 
     <!-- USERNAME DISPLAY SCRIPT -->
@@ -332,6 +505,220 @@
                     }
                 });
             });
+        });
+    </script>
+    <script>
+        // console.log("Client JavaScript is loaded!");
+        // alert("Client JavaScript is working!");
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const tableBody = document.querySelector(".project-table tbody");
+            const columns = [
+                "ClientName",
+                "AMCStartDate",
+                "AMCEndDate",
+                "TallyExecutive",
+                "SalesPerson",
+                "ContactPerson",
+                "ContactNumber",
+                "AMCStatus"
+            ];
+            const dateColumns = new Set(["AMCStartDate", "AMCEndDate"]);
+
+            function displayValue(value, column) {
+                if (value === null || value === undefined) return "";
+                const text = String(value);
+                return dateColumns.has(column) ? text.slice(0, 10) : text;
+            }
+
+            function renderProjects(projects) {
+                tableBody.replaceChildren();
+
+                if (projects.length === 0) {
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = columns.length;
+                    cell.textContent = "No projects found.";
+                    return;
+                }
+
+                projects.forEach(function(project) {
+                    const row = tableBody.insertRow();
+                    columns.forEach(function(column) {
+                        const cell = row.insertCell();
+                        cell.textContent = displayValue(project[column], column);
+                    });
+                const  actionCell = row.insertCell();
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-btn";
+                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                editButton.addEventListener("click", function() {
+                    window.openEditProjectModal(project);
+                });
+
+                actionCell.appendChild(editButton);
+                });
+            }
+
+           window.loadProjects = function () {
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                return fetch(`${apiBase}/api/projects`, { cache: "no-store" })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error("HTTP Error: " + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(function (projects) {
+                        if (!Array.isArray(projects)) {
+                            throw new Error("API did not return a project array.");
+                        }
+
+                        renderProjects(projects);
+
+                        const searchQuery = searchInput.value.toLowerCase();
+                        if (searchQuery) {
+                            tableBody.querySelectorAll("tr").forEach(function (row) {
+                                row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                            });
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error("Project loading error:", error);
+                        tableBody.replaceChildren();
+
+                        const row = tableBody.insertRow();
+                        const cell = row.insertCell();
+                        cell.colSpan = columns.length + 1;
+                        cell.textContent = "Unable to load projects. Please try again later.";
+                    });
+            };
+            window.loadProjects();
+
+            searchInput.addEventListener("input", function() {
+                const searchQuery = searchInput.value.toLowerCase();
+                tableBody.querySelectorAll("tr").forEach(function(row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                });
+            });
+        });
+    </script>
+
+    <!-- EDIT PROJECT SCRIPT -->
+    <script>
+        const editProjectModal = document.getElementById("editProjectModal");
+        const closeEditProjectForm = document.getElementById("closeEditProjectForm");
+        const cancelEditProjectForm = document.getElementById("cancelEditProjectForm");
+        const editProjectForm = document.getElementById("editProjectForm");
+        const editProjectFormMessage = document.getElementById("editProjectFormMessage");
+        const updateProjectBtn = document.getElementById("updateProjectBtn");
+
+        function setEditProjectMessage(message, isError) {
+            editProjectFormMessage.textContent = message;
+            editProjectFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+        }
+
+      window.openEditProjectModal = function (project) {
+            setEditProjectMessage("", false);
+
+            const recordId = project._rowId ?? project.SrNo ?? project.id ?? project.ID ?? project.ProjectID ?? "";
+            editProjectForm.dataset.origCompany = project.CompanyName || "";
+            editProjectForm.dataset.origContact = project.ContactNo1 || project.ContactNo || project.ContactNumber || "";
+
+            const loggedInUser = localStorage.getItem("loggedInUser") ||
+                (document.getElementById("displayUserName") ? document.getElementById("displayUserName").textContent.trim() : "");
+
+            // Convert DD-MM-YYYY from MySQL into YYYY-MM-DD for <input type="date">
+            let formattedExpiry = "";
+            if (project.TSSExpiryDate) {
+                const rawDate = String(project.TSSExpiryDate).slice(0, 10);
+                formattedExpiry = /^\d{2}-\d{2}-\d{4}$/.test(rawDate)
+                    ? rawDate.split("-").reverse().join("-")
+                    : rawDate;
+            }
+
+            editProjectForm.elements["projectId"].value = recordId;
+            editProjectForm.elements["companyName"].value = project.CompanyName || "";
+            editProjectForm.elements["contactNumber"].value = project.ContactNo1 || project.ContactNo || project.ContactNumber || "";
+            editProjectForm.elements["contactNo2"].value = project.ContactNo2 || "";
+            editProjectForm.elements["asapExecutive"].value = project.ASAPExecutive || "";
+            editProjectForm.elements["serialNumber"].value = project.SerialNo || project.SerialNumber || "";
+            editProjectForm.elements["location"].value = project.Location || "";
+            editProjectForm.elements["contactPerson"].value = project.ContactPerson || "";
+            editProjectForm.elements["clientType"].value = project.TypeofClient || project.TypeOfClient || "";
+            editProjectForm.elements["flavour"].value = project.Flavour || "";
+            editProjectForm.elements["tssExpiryDate"].value = formattedExpiry;
+            editProjectForm.elements["tallyNetId"].value = project.TallyNetID || project.TallyNetId || "";
+            editProjectForm.elements["completeAddress"].value = project.Address || project.CompleteAddress || "";
+            editProjectForm.elements["createdBy"].value = project.CreatedName || "";
+            editProjectForm.elements["modifiedBy"].value = loggedInUser;
+            editProjectForm.elements["status"].value = project.Status || "Active";
+
+            editProjectModal.style.display = "flex";
+        };
+
+        closeEditProjectForm.addEventListener("click", function () {
+            editProjectModal.style.display = "none";
+        });
+
+        cancelEditProjectForm.addEventListener("click", function () {
+            editProjectModal.style.display = "none";
+        });
+
+        editProjectModal.addEventListener("click", function (event) {
+            if (event.target === editProjectModal) {
+                editProjectModal.style.display = "none";
+            }
+        });
+
+        editProjectForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            updateProjectBtn.disabled = true;
+            setEditProjectMessage("Updating project...", false);
+
+            const formData = new FormData(editProjectForm);
+            const payload = Object.fromEntries(formData.entries());
+            payload.origCompanyName = editProjectForm.dataset.origCompany || "";
+            payload.origContactNo = editProjectForm.dataset.origContact || "";
+            payload.modifiedBy = localStorage.getItem("loggedInUser") || editProjectForm.elements["modifiedBy"].value || "";
+
+            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const targetId = payload.projectId ? encodeURIComponent(payload.projectId) : "no-id";
+
+            try {
+                const response = await fetch(`${apiBase}/api/projects/${targetId}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = JSON.parse(rawText);
+                } catch (_) {
+                    data = { error: `Server returned HTTP ${response.status}. Restart node server.js.` };
+                }
+
+                if (!response.ok) {
+                    setEditProjectMessage(data.error || `Update failed (HTTP ${response.status}).`, true);
+                    return;
+                }
+
+                setEditProjectMessage("Project updated successfully!", false);
+                window.loadProjects();
+                setTimeout(function () {
+                    editProjectModal.style.display = "none";
+                }, 600);
+            } catch (error) {
+                console.error("Project update failed:", error);
+                setEditProjectMessage("Cannot reach http://localhost:3000. Run 'node server.js' in your terminal.", true);
+            } finally {
+                updateProjectBtn.disabled = false;
+            }
         });
     </script>
 </body>

@@ -76,13 +76,6 @@
                         <div class="form-group">
                             <label>Location <span style="color:#ef4444;">*</span></label>
 
-                            <input
-                                type="text"
-                                id="locationSearch"
-                                placeholder="Search location..."
-                                autocomplete="off"
-                            >
-
                             <select name="location" id="locationSelect" required>
                                 <option value="" disabled selected>
                                     Select location
@@ -191,7 +184,6 @@
             const dateField = document.querySelector('input[name="attendance_date"]');
             const inTimeField = document.querySelector('input[name="in_time"]');
             const outTimeField = document.querySelector('input[name="out_time"]');
-            const locationSearchField = document.getElementById("locationSearch");
             const locationField = document.getElementById("locationSelect");
             const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
             let clientLocations = [];
@@ -324,13 +316,6 @@
 
 
             function renderClientDropdown() {
-
-                const searchText = locationSearchField.value
-                    .trim()
-                    .toLowerCase();
-
-                const selectedValue = locationField.value;
-
                 locationField.innerHTML = "";
 
                 const placeholder = document.createElement("option");
@@ -338,67 +323,23 @@
                 placeholder.textContent = "Select location";
                 placeholder.disabled = true;
                 placeholder.selected = true;
-
                 locationField.appendChild(placeholder);
 
-                const filteredLocations = clientLocations.filter(location =>
-                    location.toLowerCase().includes(searchText)
-                );
-
-                // Preserve current selection while searching
-                if (
-                    selectedValue &&
-                    !filteredLocations.includes(selectedValue) &&
-                    clientLocations.includes(selectedValue)
-                ) {
-                    const selectedOption = document.createElement("option");
-                    selectedOption.value = selectedValue;
-                    selectedOption.textContent = selectedValue;
-                    locationField.appendChild(selectedOption);
-                }
-
-                filteredLocations.forEach(location => {
-
+                clientLocations.forEach(location => {
                     const option = document.createElement("option");
-
                     option.value = location;
                     option.textContent = location;
-
                     locationField.appendChild(option);
-
                 });
-
-                if (filteredLocations.length === 0) {
-
-                    const noResult = document.createElement("option");
-
-                    noResult.value = "";
-                    noResult.textContent = "No locations found";
-                    noResult.disabled = true;
-
-                    locationField.appendChild(noResult);
-                }
-
-                if (selectedValue) {
-                    locationField.value = selectedValue;
-                }
             }
 
-            // Search while typing
-            locationSearchField.addEventListener("input", function() {
-                renderClientDropdown();
-            });
-
-
-
-            function restoreTodayAttendance(record, rowElement) {
+function restoreTodayAttendance(record, rowElement) {
                 currentRecordId = record.id;
                 currentRow = rowElement;
 
                 if (locationField && record.location) {
                     locationField.value = record.location;
                     locationField.disabled = true;
-                    locationSearchField.disabled = true;
                     locationField.classList.add("locked-input");
                 }
 
@@ -527,7 +468,6 @@
                 markOutBtn.disabled = false;
                 if (locationField) {
                     locationField.disabled = true;
-                    locationSearchField.disabled = true;
                     locationField.classList.add("locked-input");
                 }
 
@@ -562,8 +502,6 @@
                         locationField.disabled = false;
                         locationField.classList.remove("locked-input");
                     }
-                    locationSearchField.disabled = false;
-                    locationSearchField.classList.remove("locked-input");
                     return;
                 }
 
