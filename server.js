@@ -158,7 +158,7 @@ function initializeAttendanceTable(callback) {
     db.query(createAttendanceTableSql, callback);
 }
 
-// Login verification against SQL users table
+// ==============================Login verification against SQL users table
 app.post("/api/login", (req, res) => {
     const username = (req.body.username || "").trim();
     const password = typeof req.body.password === "string" ? req.body.password : "";
@@ -199,7 +199,7 @@ app.post("/api/login", (req, res) => {
     });
 });
 
-// 2. Get attendance records (Admin gets all, employee gets their own)
+// ==============================Get attendance records (Admin gets all, employee gets their own)
 app.get("/api/attendance", (req, res) => {
     const { name, role } = req.query;
 
@@ -272,18 +272,28 @@ app.get("/api/clients", (req, res) => {
 app.get("/api/projects", (req, res) => {
     const sql = `
         SELECT
-           
             p.\`Sr_No\` AS id,
             p.\`Client_Name\` AS ClientName,
             p.\`AMC_Start_Date\` AS AMCStartDate,
             p.\`AMC_End_Date\` AS AMCEndDate,
+            p.\`AMC_Partner_Name\` AS AMCPartner,
             p.\`Tally_Executive_Name\` AS TallyExecutive,
             p.\`Sales_Team_Person\` AS SalesPerson,
+            p.\`Features\` AS Features,
+            p.\`Support_Type\` AS SupportType,
+            p.\`Location\` AS Location,
             p.\`Contact_Person_Name\` AS ContactPerson,
             p.\`Contact_Number_1\` AS ContactNumber,
-            p.\`AMC_Status\` AS AMCStatus
+            p.\`Contact_Number_2\` AS ContactNumber2,
+            p.\`Contact_Number_3\` AS ContactNumber3,
+            p.\`AMC_TDL_Attach\` AS AMCTDLAttachment,
+            p.\`Remark\` AS Remark,
+            p.\`Days_Remaining\` AS DaysRemaining,
+            p.\`AMC_Status\` AS AMCStatus,
+            p.\`Renewal_Action\` AS RenewalAction,
+            p.\`Expiry_Month\` AS ExpiryMonth,
+            p.\`Date_Check\` AS DateCheck
         FROM ProjectMaster p
-        
     `;
 
     db.query(sql, (err, results) => {
@@ -295,7 +305,31 @@ app.get("/api/projects", (req, res) => {
     });
 });
 
+app.get("/api/scope", (req, res) => {
+    const sql = `
+    SELECT
+        w.id AS _rowId,
+        w.id AS id,
+        p.\`Client_Name\` AS ClientName,
+        w.\`Report_Dashboard\` AS Report,
+        w.\`Client_POC\` AS \`Client POC\`,
+        w.\`Created_By\` AS CreatedName,
+        w.\`Created_On\` AS CreatedOn,
+        w.\`Sign_Off_Date\` AS SignOffDate
+    FROM WorkScopeMaster w
+    LEFT JOIN ProjectMaster p
+        ON w.\`Project_Identity\` = p.\`Sr_No\`
+    ORDER BY w.id DESC
+    `;
 
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load work scope records:", err.message);
+            return res.status(500).json({ error: "Unable to load work scope records." });
+        }
+        res.json(results);
+    });
+});
 
 app.get("/api/client-locations", (req, res) => {
     const sql = `
@@ -511,6 +545,74 @@ app.post("/api/projects", (req, res) => {
             return res.status(500).json({ error: err.message });
         }
         res.status(201).json({ success: true, message: "Project added successfully.", id: result.insertId });
+    });
+});
+
+// ADD NEW WORK SCOPE – INSERT INTO MYSQL
+app.post("/api/scope", (req, res) => {
+    const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
+
+    const companyName = clean(body.companyName);
+    const reportDashboard = clean(body.reportDashboard);
+    const projectIdentity = clean(body.projectIdentity) || null;
+    const clientPoc = clean(body.clientPoc) || null;
+    const timeLine = clean(body.timeLine) || null;
+    const maxScreens = clean(body.maxScreens) || null;
+    const shareWith = clean(body.shareWith) || null;
+    const noOfRefresh = clean(body.noOfRefresh) || null;
+    const refreshTime = clean(body.refreshTime) || null;
+    const createdBy = clean(body.createdBy) || null;
+    // const createdOn = clean(body.createdOn) || null;
+    const modifiedBy = clean(body.modifiedBy) || null;
+    const modifiedOn = clean(body.modifiedOn) || "Active";
+    const signOffBy = clean(body.signOffBy) || null;
+    const signOffDate = clean(body.signOffDate) || null;
+
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    const today = new Date();
+    const createdOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+
+    if (!companyName) return res.status(400).json({ error: "Company name is required." });
+    // if (!contactNumber) return res.status(400).json({ error: "Contact number is required." });
+    if (!isValidDate(signOffDate)) return res.status(400).json({ error: "Invalid sign-off date. Use YYYY-MM-DD." });
+
+    const sql = `
+    INSERT INTO WorkScopeMaster (
+        \`Client_Name\`,
+        \`Report_Dashboard\`,
+        \`Project_Identity\`,
+        \`Client_POC\`,
+        \`Time_Line\`,
+        \`Max_Screens\`,
+        \`Share_With\`,
+        \`No_Of_Refresh\`,
+        \`Refresh_Time\`,
+        \`Created_By\`,
+        \`Created_On\`,
+        \`Modified_By\`,
+        \`Modified_On\`,
+        \`Sign_Off_By\`,
+        \`Sign_Off_Date\`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    const values = [
+        companyName, reportDashboard, projectIdentity, clientPoc, timeLine, maxScreens,
+        shareWith, noOfRefresh, refreshTime, createdBy, createdOn, modifiedBy, modifiedOn,
+        signOffBy, signOffDate
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to save work scope:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        res.status(201).json({ success: true, message: "Work scope added successfully.", id: result.insertId });
     });
 });
 

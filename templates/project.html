@@ -217,10 +217,10 @@
                         <label>Contact Number 3</label>
                         <input type="number" name="contactNumber3">
                     </div>
-                    <div class="form-group full-width">
+                    <div class="form-group">
                         <label>AMC TDL Attachment</label>
                         <select name="amcTDLAttachment" id="amcTDLAttachment">
-                            <option value="" selected>-- Select --</option>
+                            <option value="">-- Select --</option>
                             <option value="Yes">Yes</option>
                             <option value="No">No</option>
                         </select>
@@ -507,6 +507,8 @@
             });
         });
     </script>
+
+    <!-- DISPLAY PROJECT MASTER SCRIPT -->
     <script>
         // console.log("Client JavaScript is loaded!");
         // alert("Client JavaScript is working!");
@@ -624,38 +626,39 @@
       window.openEditProjectModal = function (project) {
             setEditProjectMessage("", false);
 
-            const recordId = project._rowId ?? project.SrNo ?? project.id ?? project.ID ?? project.ProjectID ?? "";
-            editProjectForm.dataset.origCompany = project.CompanyName || "";
-            editProjectForm.dataset.origContact = project.ContactNo1 || project.ContactNo || project.ContactNumber || "";
+            const recordId = project.id ?? project.SrNo ?? project.ProjectID ?? "";
 
-            const loggedInUser = localStorage.getItem("loggedInUser") ||
-                (document.getElementById("displayUserName") ? document.getElementById("displayUserName").textContent.trim() : "");
-
-            // Convert DD-MM-YYYY from MySQL into YYYY-MM-DD for <input type="date">
-            let formattedExpiry = "";
-            if (project.TSSExpiryDate) {
-                const rawDate = String(project.TSSExpiryDate).slice(0, 10);
-                formattedExpiry = /^\d{2}-\d{2}-\d{4}$/.test(rawDate)
-                    ? rawDate.split("-").reverse().join("-")
-                    : rawDate;
+            function formatDate(value) {
+                if (!value) return "";
+                const rawDate = String(value).slice(0, 10);
+                if (/^\d{2}-\d{2}-\d{4}$/.test(rawDate)) {
+                    return rawDate.split("-").reverse().join("-");
+                }
+                return /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : "";
             }
 
             editProjectForm.elements["projectId"].value = recordId;
-            editProjectForm.elements["companyName"].value = project.CompanyName || "";
-            editProjectForm.elements["contactNumber"].value = project.ContactNo1 || project.ContactNo || project.ContactNumber || "";
-            editProjectForm.elements["contactNo2"].value = project.ContactNo2 || "";
-            editProjectForm.elements["asapExecutive"].value = project.ASAPExecutive || "";
-            editProjectForm.elements["serialNumber"].value = project.SerialNo || project.SerialNumber || "";
+            editProjectForm.elements["serialNumber"].value = recordId;
+            editProjectForm.elements["clientName"].value = project.ClientName || "";
+            editProjectForm.elements["amcStartDate"].value = formatDate(project.AMCStartDate);
+            editProjectForm.elements["amcEndDate"].value = formatDate(project.AMCEndDate);
+            editProjectForm.elements["amcPartner"].value = project.AMCPartner || "";
+            editProjectForm.elements["tallyExecutive"].value = project.TallyExecutive || "";
+            editProjectForm.elements["salesPerson"].value = project.SalesPerson || "";
+            editProjectForm.elements["features"].value = project.Features || "";
+            editProjectForm.elements["supportType"].value = project.SupportType || "";
             editProjectForm.elements["location"].value = project.Location || "";
             editProjectForm.elements["contactPerson"].value = project.ContactPerson || "";
-            editProjectForm.elements["clientType"].value = project.TypeofClient || project.TypeOfClient || "";
-            editProjectForm.elements["flavour"].value = project.Flavour || "";
-            editProjectForm.elements["tssExpiryDate"].value = formattedExpiry;
-            editProjectForm.elements["tallyNetId"].value = project.TallyNetID || project.TallyNetId || "";
-            editProjectForm.elements["completeAddress"].value = project.Address || project.CompleteAddress || "";
-            editProjectForm.elements["createdBy"].value = project.CreatedName || "";
-            editProjectForm.elements["modifiedBy"].value = loggedInUser;
-            editProjectForm.elements["status"].value = project.Status || "Active";
+            editProjectForm.elements["contactNumber1"].value = project.ContactNumber || "";
+            editProjectForm.elements["contactNumber2"].value = project.ContactNumber2 || "";
+            editProjectForm.elements["contactNumber3"].value = project.ContactNumber3 || "";
+            editProjectForm.elements["amcTDLAttachment"].value = project.AMCTDLAttachment || "";
+            editProjectForm.elements["remark"].value = project.Remark || "";
+            editProjectForm.elements["daysRemaining"].value = project.DaysRemaining || "";
+            editProjectForm.elements["amcStatus"].value = project.AMCStatus || "";
+            editProjectForm.elements["renewalAction"].value = project.RenewalAction || "";
+            editProjectForm.elements["expiryMonth"].value = project.ExpiryMonth || "";
+            editProjectForm.elements["dateCheck"].value = project.DateCheck || "";
 
             editProjectModal.style.display = "flex";
         };
@@ -681,9 +684,6 @@
 
             const formData = new FormData(editProjectForm);
             const payload = Object.fromEntries(formData.entries());
-            payload.origCompanyName = editProjectForm.dataset.origCompany || "";
-            payload.origContactNo = editProjectForm.dataset.origContact || "";
-            payload.modifiedBy = localStorage.getItem("loggedInUser") || editProjectForm.elements["modifiedBy"].value || "";
 
             const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
             const targetId = payload.projectId ? encodeURIComponent(payload.projectId) : "no-id";

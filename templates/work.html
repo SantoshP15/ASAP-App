@@ -131,55 +131,18 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>Company Name</th>
+                                <th>Client Name</th>
                                 <th>Report</th>
                                 <th>Client POC</th>
                                 <th>Created By</th>
                                 <th>Created On</th>
+                                <th>Sign Off Date</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td>ROMIL Jewellery</td>
-                                <td>Sales Summary Report</td>
-                                <td>Archana Kamath</td>
-                                <td>Santosh Patil</td>
-                                <td>2026-10-01</td>
-                            </tr>
-                            <tr>
-                                <td>Sheetal Jewellery</td>
-                                <td>Inventory Stock Report</td>
-                                <td>Parag Jogi</td>
-                                <td>Aditya Singh</td>
-                                <td>2026-10-05</td>
-                            </tr>
-                            <tr>
-                                <td>ISHNA Wheels</td>
-                                <td>Purchase Analysis Report</td>
-                                <td>Santosh Patil</td>
-                                <td>Palak Shah</td>
-                                <td>2026-10-08</td>
-                            </tr>
-                            <tr>
-                                <td>Kenvue Pvt. Ltd.</td>
-                                <td>Monthly Revenue Report</td>
-                                <td>Palak Shah</td>
-                                <td>Ashish Patel</td>
-                                <td>2026-10-12</td>
-                            </tr>
-                            <tr>
-                                <td>AURA Jewels</td>
-                                <td>Customer Outstanding Report</td>
-                                <td>Ashish Patel</td>
-                                <td>Parag Jogi</td>
-                                <td>2026-10-15</td>
-                            </tr>
-                            <tr>
-                                <td>BCCB</td>
-                                <td>Expense Summary Report</td>
-                                <td>Parag Jogi</td>
-                                <td>Santosh Patil</td>
-                                <td>2026-10-20</td>
+                                <td colspan="7">Loading Scope...</td>
                             </tr>
                         </tbody>
 
@@ -189,12 +152,13 @@
         </main>
     </div>
 
-    <!-- WORK SCOPE MODAL POPUP -->
+    <!-- ADD NEW WORK MODAL -->
     <div id="workModal" class="modal">
         <div class="modal-content">
             <span class="close-btn" id="closeWorkModal">&times;</span>
             <h2>Add New Work</h2>
             <form id="newWorkForm">
+                <p id="workFormMessage" role="status" aria-live="polite"></p>
                 <div class="form-grid">
                     <!-- Required Fields -->
                     <div class="form-group">
@@ -265,40 +229,14 @@
                     </div>
                 </div>
                 <div class="form-actions">
+                    <button type="button" id="cancelWorkform">Cancel</button>
                     <button type="submit" class="submit-btn">Save Work Scope</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- JAVASCRIPT FOR WORK MODAL -->
-    <script>
-        const workModal = document.getElementById("workModal");
-        const openWorkBtn = document.getElementById("openWorkModalBtn");
-        const closeWorkBtn = document.getElementById("closeWorkModal");
-        const workForm = document.getElementById("newWorkForm");
 
-        openWorkBtn.addEventListener("click", function() {
-            workModal.style.display = "block";
-        });
-
-        closeWorkBtn.addEventListener("click", function() {
-            workModal.style.display = "none";
-        });
-
-        window.addEventListener("click", function(event) {
-            if (event.target == workModal) {
-                workModal.style.display = "none";
-            }
-        });
-
-        workForm.addEventListener("submit", function(event) {
-            event.preventDefault(); 
-            alert("Work details successfully added!");
-            workForm.reset();
-            workModal.style.display = "none";
-        });
-    </script>
 
     <!-- USERNAME DISPLAY SCRIPT -->
     <script>
@@ -349,6 +287,190 @@
             });
         });
     </script>
+
+
+    <!-- DISPLAY WORK SCOPE DATA SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const tableBody = document.querySelector(".project-table tbody");
+            const columns = [
+                "ClientName", "Report", "Client POC", "CreatedName",
+                "CreatedOn", "SignOffDate"
+            ];
+            const dateColumns = new Set(["CreatedOn", "SignOffDate"]);
+
+            function displayValue(value, column) {
+                if (value === null || value === undefined) return "";
+                const text = String(value);
+                return dateColumns.has(column) ? text.slice(0, 10) : text;
+            }
+
+            function renderWorkScopes(workScopes) {
+                tableBody.replaceChildren();
+
+                if (workScopes.length === 0) {
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = columns.length;
+                    cell.textContent = "No work scopes found.";
+                    return;
+                }
+
+                workScopes.forEach(function(workScope) {
+                    const row = tableBody.insertRow();
+                    columns.forEach(function(column) {
+                        const cell = row.insertCell();
+                        cell.textContent = displayValue(workScope[column], column);
+                    });
+                const  actionCell = row.insertCell();
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-btn";
+                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                editButton.addEventListener("click", function() {
+                    window.openEditWorkScopeModal(workScope);
+                });
+
+                actionCell.appendChild(editButton);
+                });
+            }
+
+           window.loadWorkScopes = function () {
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                return fetch(`${apiBase}/api/scope`, { cache: "no-store" })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error("HTTP Error: " + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(function (workScopes) {
+                        if (!Array.isArray(workScopes)) {
+                            throw new Error("API did not return a work scope array.");
+                        }
+
+                        renderWorkScopes(workScopes);
+
+                        const searchQuery = searchInput.value.toLowerCase();
+                        if (searchQuery) {
+                            tableBody.querySelectorAll("tr").forEach(function (row) {
+                                row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                            });
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error("Work scope loading error:", error);
+                        tableBody.replaceChildren();
+
+                        const row = tableBody.insertRow();
+                        const cell = row.insertCell();
+                        cell.colSpan = columns.length + 1;
+                        cell.textContent = "Unable to load work scopes. Please try again later.";
+                    });
+            };
+            window.loadWorkScopes();
+
+            searchInput.addEventListener("input", function() {
+                const searchQuery = searchInput.value.toLowerCase();
+                tableBody.querySelectorAll("tr").forEach(function(row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                });
+            });
+        });
+    </script>
+
+    <!-- ADD NEW SCOPE MODAL SCRIPT -->
+        <script>
+            const WorkModal = document.getElementById("workModal");
+            const openWorkForm = document.getElementById("openWorkModalBtn");
+            const closeWorkForm = document.getElementById("closeWorkModal");
+            const workFormMessage = document.getElementById("workFormMessage");
+            const cancelWorkForm = document.getElementById("cancelWorkform");
+            const workForm = document.getElementById("newWorkForm");
+            const saveWorkButton = workForm.querySelector('button[type="submit"]');
+
+            function setWorkFormMessage(message, isError) {
+                workFormMessage.textContent = message;
+                workFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+            }
+
+            function resetAddWorkForm() {
+                workForm.reset();
+                workForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                    field.disabled = false;
+                });
+                saveWorkButton.disabled = false;
+                saveWorkButton.textContent = "Save Work Scope";
+                setWorkFormMessage("", false);
+            }
+
+            // Open popup
+            openWorkForm.addEventListener("click", function () {
+                resetAddWorkForm();
+                WorkModal.style.display = "flex";
+            });
+
+            // Close popup using X button
+            closeWorkForm.addEventListener("click", function () {
+                WorkModal.style.display = "none";
+                resetAddWorkForm();
+            });
+
+            // Close popup using Cancel button
+            cancelWorkForm.addEventListener("click", function () {
+                WorkModal.style.display = "none";
+                resetAddWorkForm();
+            });
+
+            // Close popup by clicking outside
+            WorkModal.addEventListener("click", function (event) {
+                if (event.target === WorkModal) {
+                    WorkModal.style.display = "none";
+                    resetAddWorkForm();
+                }
+            });
+
+            // Save New Client & refresh table without reloading page
+            workForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                saveWorkButton.disabled = true;
+                setWorkFormMessage("Saving work scope...", false);
+
+                const formData = new FormData(workForm);
+                const client = Object.fromEntries(formData.entries());
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                try {
+                    const response = await fetch(`${apiBase}/api/scope`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(client)
+                    });
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        setWorkFormMessage(data.error || "Unable to save work scope.", true);
+                        saveWorkButton.disabled = false;
+                        return;
+                    }
+
+                    setWorkFormMessage("Work scope added successfully!", false);
+                    await window.loadClients();
+
+                    setTimeout(function () {
+                        WorkModal.style.display = "none";
+                        resetAddWorkForm();
+                    }, 600);
+                } catch (error) {
+                    console.error("Work save request failed:", error);
+                    setWorkFormMessage("Unable to connect to the server. Please try again.", true);
+                    saveWorkButton.disabled = false;
+                }
+            });
+        </script>
 </body>
 
 </html>

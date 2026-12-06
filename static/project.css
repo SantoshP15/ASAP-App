@@ -1,4 +1,8 @@
 
+/* =========================
+   GLOBAL RESET
+========================= */
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -11,6 +15,15 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
 }
+
+.dashboard {
+    min-height: 100vh;
+}
+
+/* =========================
+   EDIT BUTTON
+========================= */
+
 .edit-btn {
     display: inline-block;
     background-color: #FFBF00;
@@ -29,29 +42,22 @@ body {
     transform: translateY(-2px);
 }
 
-
-.dashboard {
-    min-height: 100vh;
-}
-
-
+/* =========================
+   HEADER
+========================= */
 
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     position: fixed;
     top: 0;
     left: 0;
-
     width: 100%;
     height: 75px;
-
     padding: 0 25px;
     background-color: #154ea3;
     color: #ffffff;
-
     z-index: 1000;
 }
 
@@ -73,23 +79,23 @@ body {
     font-weight: 500;
 }
 
+/* =========================
+   NAVBAR
+========================= */
 
 .navbar {
     position: fixed;
     top: 75px;
     left: 0;
-
     width: 230px;
     height: calc(100vh - 75px);
-
     padding: 20px 15px;
     background-color: #154ea3;
-
     overflow-y: hidden;
 }
+
 .navbar::-webkit-scrollbar {
     display: none;
-    width: 0;
 }
 
 .navbar ul {
@@ -106,14 +112,11 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-
     padding: 6px 15px;
-
     color: #ffffff;
     text-decoration: none;
     font-size: 14px;
     border-radius: 6px;
-
     transition: background-color 0.2s ease;
 }
 
@@ -126,6 +129,11 @@ body {
 .navbar li a.active {
     background-color: #2867bd;
 }
+
+/* =========================
+   MAIN CONTENT
+========================= */
+
 .content {
     display: flex;
     flex-direction: column;
@@ -136,35 +144,48 @@ body {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     min-height: 100vh;
 }
-.title{
+
+/* =========================
+   TITLE SECTION
+========================= */
+
+.title {
     display: flex;
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     justify-content: space-between;
 }
-.title h1{
-    
+
+.title h1 {
     font-size: 24px;
     font-weight: 800;
     color: #0a1746;
 }
-.title p{
+
+.title p {
     font-size: 14px;
     color: #154ea3;
     margin-top: 5px;
 }
-.title .Date h2{
+
+.title .Date h2 {
     font-size: 16px;
     font-weight: 600;
     color: #154ea3;
 }
-.title .Date p{
+
+.title .Date p {
     font-size: 14px;
     color: #154ea3;
     margin-top: 5px;
 }
-.client-btn{
+
+/* =========================
+   ADD PROJECT BUTTON
+========================= */
+
+.client-btn {
     display: flex;
     width: 180px;
     height: 45px;
@@ -177,18 +198,27 @@ body {
     font-size: 14px;
     border: none;
     border-radius: 6px;
+    cursor: pointer;
 }
+
 .client-btn:hover {
     background-color: #0f3b7a;
 }
+
 .client-btn[aria-disabled="true"] {
     opacity: 0.55;
     cursor: not-allowed;
 }
+
 .client-btn i {
     width: 18px;
     text-align: center;
 }
+
+/* =========================
+   PROJECT TABLE
+========================= */
+
 .project-table {
     width: 100%;
     margin-top: 20px;
@@ -197,14 +227,12 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     overflow-x: auto;
 }
-.table-box{
+
+.table-box {
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
-/* =========================
-   TABLE
-========================= */
 
 .project-table table {
     width: 100%;
@@ -213,7 +241,6 @@ body {
     text-align: left;
 }
 
-/* Table Header */
 .project-table thead {
     background-color: #154ea3;
     color: #ffffff;
@@ -226,7 +253,6 @@ body {
     white-space: nowrap;
 }
 
-/* Table Body */
 .project-table td {
     padding: 14px 18px;
     font-size: 12px;
@@ -235,43 +261,32 @@ body {
     white-space: nowrap;
 }
 
-/* Alternate Row Background */
 .project-table tbody tr:nth-child(even) {
     background-color: #f8fafc;
 }
 
-/* Hover Effect */
 .project-table tbody tr:hover {
     background-color: #eef4ff;
     transition: background-color 0.2s ease;
 }
 
-/* Remove Last Row Border */
 .project-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-
-@media (max-width: 768px) {
-    .project-table th,
-    .project-table td {
-        padding: 12px;
-        font-size: 12px;
-    }
-}
-
 /* =========================
-   MODAL POPUP STYLES
+   MODAL
 ========================= */
+
 .modal {
-    display: none; 
+    display: none;
     position: fixed;
     z-index: 2000;
     left: 0;
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.5); 
+    background-color: rgba(0, 0, 0, 0.5);
 }
 
 .modal-content {
@@ -308,49 +323,121 @@ body {
     font-size: 20px;
 }
 
+/* =========================
+   FORM GRID
+========================= */
+
 .form-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
+    align-items: start;
+    width: 100%;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    min-width: 0;
 }
 
 .form-group.full-width {
-    grid-column: span 2;
+    grid-column: 1 / -1;
 }
+
+/* Labels */
 
 .form-group label {
     font-size: 13px;
-    color: #000000; /* Pure black */
-    font-weight:  normal; /* Makes the text thicker */
+    color: #000000;
+    font-weight: normal;
     margin-bottom: 6px;
 }
 
-.form-group input, 
+/* Inputs, Selects and Textareas */
+
+.form-group input,
+.form-group select,
 .form-group textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 40px;
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     color: #334155;
+    background-color: #ffffff;
 }
 
-.form-group input:focus, 
+/* Dropdown */
+
+.form-group select {
+    cursor: pointer;
+}
+
+/* =============================AMC TDL Attachment Dropdown */
+
+#amcTDLAttachment {
+    width: 100% ;
+    max-width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    cursor: pointer;
+    appearance: auto;
+    -webkit-appearance: auto;
+}
+
+/* Focus Effects */
+
+.form-group input:focus,
+.form-group select:focus,
 .form-group textarea:focus {
     outline: none;
     border-color: #154ea3;
     box-shadow: 0 0 0 2px rgba(21, 78, 163, 0.1);
 }
 
+/* ========================= FORM ACTIONS ========================= */
+
 .form-actions {
     margin-top: 25px;
     display: flex;
     justify-content: flex-end;
+    gap: 12px;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.form-buttons button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.form-buttons button[type="button"] {
+    background-color: #ddd;
+    color: #333;
+}
+
+.form-buttons button[type="submit"] {
+    background-color: #154ea3;
+    color: white;
+}
+
+.form-buttons button[type="submit"]:hover {
+    background-color: #0f3b7a;
 }
 
 .submit-btn {
@@ -369,11 +456,44 @@ body {
     background-color: #0f3b7a;
 }
 
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
 @media (max-width: 768px) {
+
+    .project-table th,
+    .project-table td {
+        padding: 12px;
+        font-size: 12px;
+    }
+
     .form-grid {
         grid-template-columns: 1fr;
     }
+
     .form-group.full-width {
-        grid-column: span 1;
+        grid-column: 1 / -1;
+    }
+
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .content {
+        margin-left: 0;
+        padding: 90px 15px 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full-width {
+        grid-column: auto;
     }
 }
