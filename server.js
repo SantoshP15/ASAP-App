@@ -201,23 +201,18 @@ app.post("/api/login", (req, res) => {
 
 // ==============================Get attendance records (Admin gets all, employee gets their own)
 app.get("/api/attendance", (req, res) => {
-    const cleanRole = String(req.query.role || "").trim().toLowerCase();
-    const cleanName = String(req.query.name || "").trim();
+    const { name, role } = req.query;
 
-    if (cleanRole === "admin" || cleanName.toLowerCase() === "admin") {
+    if (role === "admin") {
         db.query("SELECT * FROM attendance_records ORDER BY id ASC", (err, results) => {
             if (err) return res.status(500).json({ error: err.message });
             res.json(results);
         });
     } else {
-        db.query(
-            "SELECT * FROM attendance_records WHERE LOWER(TRIM(name)) = LOWER(?) ORDER BY id ASC",
-            [cleanName],
-            (err, results) => {
-                if (err) return res.status(500).json({ error: err.message });
-                res.json(results);
-            }
-        );
+        db.query("SELECT * FROM attendance_records WHERE LOWER(name) = LOWER(?) ORDER BY id ASC", [name], (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results);
+        });
     }
 });
 
@@ -239,6 +234,7 @@ app.get("/api/employees", (req, res) => {
         res.json(results);
     });
 });
+
 app.get("/api/clients", (req, res) => {
     const sql = `
         SELECT
@@ -1002,6 +998,26 @@ app.post("/api/register", (req, res) => {
     });
 });
 
+app.get("/api/scope/projects", (req, res) => {
+
+    const sql = `
+        SELECT
+            CONCAT(Prefix, '-', Sr_No) AS ProjectIdentity,
+            Client_Name
+        FROM ProjectMaster
+        ORDER BY Sr_No ASC
+    `;
+
+    db.query(sql, (err, results) => {
+
+        if (err) {
+            console.error("Failed to fetch projects:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+
+        res.json(results);
+    });
+});
 
 
 db.getConnection((connectionErr, connection) => {

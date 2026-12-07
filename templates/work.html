@@ -17,7 +17,6 @@
 <body>
     <div class="dashboard">
 
-
         <nav class="navbar">
             <ul class="nav-links">
                 <li>
@@ -162,17 +161,20 @@
                 <div class="form-grid">
                     <!-- Required Fields -->
                     <div class="form-group">
+                        <label>Project Identity *</label>
+                        <select id="projectIdentity" name="projectIdentity"  required>
+                            <option value="">Select Project</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label>Company Name *</label>
-                        <input type="text" name="companyName" required>
+                        <input type="text" name="companyName" id="companyName" disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
                     </div>
                     <div class="form-group">
                         <label>Report/Dashboard *</label>
                         <input type="text" name="reportDashboard" required>
                     </div>
-                    <div class="form-group">
-                        <label>Project Identity *</label>
-                        <input type="text" name="projectIdentity" required>
-                    </div>
+                    
                     <div class="form-group">
                         <label>Client POC *</label>
                         <input type="text" name="clientPoc" required>
@@ -286,6 +288,51 @@
                 });
             });
         });
+        async function loadProjectIdentities() {
+
+            try {
+                const response = await fetch("/api/scope/projects");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load project identities");
+                }
+
+                const projects = await response.json();
+
+                const dropdown = document.getElementById("projectIdentity");
+                const companyName = document.getElementById("companyName");
+
+                dropdown.innerHTML =
+                    '<option value="">Select Project Identity</option>';
+
+                projects.forEach(project => {
+
+                    const option = document.createElement("option");
+
+                    option.value = project.ProjectIdentity;
+                    option.textContent = project.ProjectIdentity;
+
+                    // Store associated company name
+                    option.dataset.client = project.Client_Name;
+
+                    dropdown.appendChild(option);
+                });
+
+                // Autofill company name on selection
+                dropdown.addEventListener("change", function () {
+
+                    const selectedOption = this.options[this.selectedIndex];
+
+                    companyName.value = selectedOption.dataset.client || "";
+
+                });
+
+            } catch (error) {
+                console.error("Error loading projects:", error);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadProjectIdentities);
     </script>
 
 
