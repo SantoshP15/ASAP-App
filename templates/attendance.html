@@ -197,7 +197,8 @@
                 return;
             }
 
-                const isAdmin = localStorage.getItem("userRole") === "admin";
+                const userRole = (localStorage.getItem("userRole") || localStorage.getItem("role") || "").trim().toLowerCase();
+            const isAdmin = userRole === "admin" || loggedInUser.trim().toLowerCase() === "admin";
                 
             
 
@@ -366,7 +367,9 @@ function restoreTodayAttendance(record, rowElement) {
                 const role = isAdmin ? "admin" : "employee";
                 let savedRecords;
                 try {
-                    const res = await fetch(`${apiBase}/api/attendance?role=${role}&name=${encodeURIComponent(loggedInUser)}`);
+                   const res = await fetch(`${apiBase}/api/attendance?role=${role}&name=${encodeURIComponent(loggedInUser)}`, {
+                        cache: "no-store"
+                    });
                     if (!res.ok) {
                         throw new Error(`Attendance request failed (HTTP ${res.status}).`);
                     }

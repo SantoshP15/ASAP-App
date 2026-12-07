@@ -201,18 +201,23 @@ app.post("/api/login", (req, res) => {
 
 // ==============================Get attendance records (Admin gets all, employee gets their own)
 app.get("/api/attendance", (req, res) => {
-    const { name, role } = req.query;
+    const cleanRole = String(req.query.role || "").trim().toLowerCase();
+    const cleanName = String(req.query.name || "").trim();
 
-    if (role === "admin") {
+    if (cleanRole === "admin" || cleanName.toLowerCase() === "admin") {
         db.query("SELECT * FROM attendance_records ORDER BY id ASC", (err, results) => {
             if (err) return res.status(500).json({ error: err.message });
             res.json(results);
         });
     } else {
-        db.query("SELECT * FROM attendance_records WHERE LOWER(name) = LOWER(?) ORDER BY id ASC", [name], (err, results) => {
-            if (err) return res.status(500).json({ error: err.message });
-            res.json(results);
-        });
+        db.query(
+            "SELECT * FROM attendance_records WHERE LOWER(TRIM(name)) = LOWER(?) ORDER BY id ASC",
+            [cleanName],
+            (err, results) => {
+                if (err) return res.status(500).json({ error: err.message });
+                res.json(results);
+            }
+        );
     }
 });
 
