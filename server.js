@@ -617,6 +617,58 @@ app.post("/api/scope", (req, res) => {
     });
 });
 
+app.post("/api/leave", (req, res) => {
+    const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
+
+    const employeename = clean(body.employeename);
+    const email = clean(body.email);
+
+    const leaveType = clean(body.leaveType) || null;
+    const fromDate = clean(body.fromDate) || null;
+    const toDate = clean(body.toDate) || null;
+    const reason = clean(body.reason) || null;
+
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    const today = new Date();
+    const applicationDate = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+
+    if (!employeename) return res.status(400).json({ error: "Employee name is required." });
+    // if (!contactNumber) return res.status(400).json({ error: "Contact number is required." });
+
+    const sql = `
+    INSERT INTO LeaveApplications (
+        \`Prefix\`,
+        \`Name\`,
+        \`Email\`,
+        \`ApplicationDate\`,
+        \`LeaveType\`,
+        \`FromDate\`,
+        \`ToDate\`,
+        \`Reason\`,
+        \`Approved By\`,
+        \`Status\`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    const values = [
+        'LEV', employeename, email, applicationDate, leaveType, fromDate, toDate, reason, null, 'Pending'
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to apply leave:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        res.status(201).json({ success: true, message: "Leave application submitted .", id: result.insertId });
+    });
+});
+
+
 // 3. Save Punch-In record
 app.post("/api/attendance/in", (req, res) => {
     const { name, location, date, inTime, remarks } = req.body;
@@ -1012,6 +1064,23 @@ app.get("/api/scope/projects", (req, res) => {
 
         if (err) {
             console.error("Failed to fetch projects:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+
+        res.json(results);
+    });
+});
+
+app.get("/api/employeeslist", (req, res) => {
+
+    const sql = `
+        select \`name\` from employeemaster;
+    `;
+
+    db.query(sql, (err, results) => {
+
+        if (err) {
+            console.error("Failed to fetch employees:", err.message);
             return res.status(500).json({ error: err.message });
         }
 

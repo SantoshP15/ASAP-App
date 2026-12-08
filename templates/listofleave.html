@@ -195,7 +195,7 @@
             </div>  
         </main>   
         </div>
-        <!-- APPLY LEAVE MODAL POPUP -->
+    <!-- APPLY LEAVE MODAL POPUP -->
     <div id="leaveModal" class="modal">
         <div class="modal-content">
             <span class="close-btn" id="closeLeaveModal">&times;</span>
@@ -206,18 +206,14 @@
                     <!-- Name Dropdown -->
                     <div class="form-group">
                         <label>Name</label>
-                        <select name="employeeName" required style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
-                            <option value="">Select Name...</option>
-                            <option value="Shubh">Shubh</option>
-                            <option value="Mihir">Mihir</option>
-                            <option value="Ashish">Ashish</option>
-                            <option value="Santosh">Santosh</option>
+                        <select id="employeename" name="employeename"  required>
+                            <option value="">Select Name</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label>Email</label>
-                        <input type="email" name="email" required>
+                        <input type="email" name="email">
                     </div>
 
                     <!-- Application Date (Auto-filled and locked) -->
@@ -255,15 +251,20 @@
                     </div>
                 </div>
                 
+                <p id="leaveFormMessage"></p>
+
                 <div class="form-actions">
-                    <button type="submit" class="submit-btn">Submit Leave Application</button>
+                    <button type="button" id="cancelLeaveForm">Cancel</button>
+                    <button type="submit" id="saveLeaveButton" class="submit-btn">
+                        Save Leave Application
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- JAVASCRIPT FOR LEAVE MODAL -->
-    <script>
+    <!-- <script>
         const leaveModal = document.getElementById("leaveModal");
         const openLeaveBtn = document.getElementById("openLeaveModalBtn");
         const closeLeaveBtn = document.getElementById("closeLeaveModal");
@@ -301,7 +302,7 @@
             leaveForm.reset();
             leaveModal.style.display = "none";
         });
-    </script>
+    </script> -->
 
     <!-- USERNAME DISPLAY SCRIPT -->
     <script>
@@ -351,6 +352,155 @@
                 });
             });
         });
+    </script>
+
+    <script>
+        async function loadEmployees() {
+
+            try {
+                const response = await fetch("/api/employeeslist");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load employees");
+                }
+
+                const employees = await response.json();
+
+                const dropdown = document.getElementById("employeename");
+                const companyName = document.getElementById("companyName");
+
+                dropdown.innerHTML =
+                    '<option value="">Select Employee</option>';
+
+                employees.forEach(employee => {
+
+                    const option = document.createElement("option");
+
+                    option.value = employee.name;
+                    option.textContent = employee.name;
+
+                    // Store associated company name
+                    option.dataset.client = employee.Client_Name;
+
+                    dropdown.appendChild(option);
+                });
+
+                // Autofill company name on selection
+                dropdown.addEventListener("change", function () {
+
+                    const selectedOption = this.options[this.selectedIndex];
+
+                    companyName.value = selectedOption.dataset.client || "";
+
+                });
+
+            } catch (error) {
+                console.error("Error loading employees:", error);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadEmployees);
+    </script>
+
+
+    <!-- ADD LEAVE MODAL POPUP -->
+    <script>
+            const leaveModal = document.getElementById("leaveModal");
+            const openLeaveBtn = document.getElementById("openLeaveModalBtn");
+            const closeLeaveBtn = document.getElementById("closeLeaveModal");
+            const leaveForm = document.getElementById("newLeaveForm");
+            const applicationDateField = document.getElementById("applicationDate");
+            
+
+            function setLeaveFormMessage(message, isError) {
+                leaveFormMessage.textContent = message;
+                leaveFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+            }
+
+            function setTodayDate() {
+                const today = new Date();
+
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+
+                applicationDateField.value = `${yyyy}-${mm}-${dd}`;
+            }
+
+            function resetAddLeaveForm() {
+                leaveForm.reset();
+                leaveForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                    field.disabled = false;
+                });
+                saveLeaveButton.disabled = false;
+                saveLeaveButton.textContent = "Save Leave Application";
+                setLeaveFormMessage("", false);
+            }
+
+            // Open popup
+            openLeaveBtn.addEventListener("click", function () {
+                resetAddLeaveForm();
+                setTodayDate();
+                leaveModal.style.display = "flex";
+            });
+
+            // Close popup using X button
+            closeLeaveBtn.addEventListener("click", function () {
+                leaveModal.style.display = "none";
+                resetAddLeaveForm();
+            });
+
+            // Close popup using Cancel button
+            cancelLeaveForm.addEventListener("click", function () {
+                leaveModal.style.display = "none";
+                resetAddLeaveForm();
+            });
+
+            // Close popup by clicking outside
+            leaveModal.addEventListener("click", function (event) {
+                if (event.target === leaveModal) {
+                    leaveModal.style.display = "none";
+                    resetAddLeaveForm();
+                }
+            });
+
+            // Save New Client & refresh table without reloading page
+            leaveForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                saveLeaveButton.disabled = true;
+                setLeaveFormMessage("Saving leave application...", false);
+
+                const formData = new FormData(leaveForm);
+                const client = Object.fromEntries(formData.entries());
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                try {
+                    const response = await fetch(`${apiBase}/api/leave`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(client)
+                    });
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        setLeaveFormMessage(data.error || "Unable to save leave application.", true);
+                        saveLeaveButton.disabled = false;
+                        return;
+                    }
+
+                    setLeaveFormMessage("Leave application added successfully!", false);
+                    // await loadLeaves(); // Refresh the leaves table
+
+                    setTimeout(function () {
+                        leaveModal.style.display = "none";
+                        resetAddLeaveForm();
+                    }, 600);
+                } catch (error) {
+                    console.error("Leave save request failed:", error);
+                    setLeaveFormMessage("Unable to connect to the server. Please try again.", true);
+                    saveLeaveButton.disabled = false;
+                }
+            });
     </script>
 </body>
 </html>
