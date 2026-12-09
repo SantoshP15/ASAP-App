@@ -18,91 +18,7 @@
     <div class="dashboard">
 
 
-        <nav class="navbar">
-            <ul class="nav-links">
-                <li>
-                    <a href="./dashboard.html">
-                        <i class="fa-solid fa-house"></i>
-                        Dashboard
-                    </a>
-                </li>
-
-                <li>
-                    <a href="./attendance.html">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Attendance
-                    </a>
-                </li>
-                <li>
-                    <a href="./client.html">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Client Master
-                    </a>
-                </li>
-                <li>
-                    <a href="project.html">
-                        <i class="fa-solid fa-user"></i>
-                        Project Master
-                    </a>
-                </li>
-
-                <li>
-                    <a href="./database.html">
-                        <i class="fa-solid fa-database"></i>
-                        Database Credentials
-                    </a>
-                </li>
-                <li>
-                    <a href="./employees.html">
-                        <i class="fa-solid fa-users"></i>
-                        ASAP Employees
-                    </a>
-                </li>
-                <li>
-                    <a href="./work.html">
-                        <i class="fa-solid fa-briefcase"></i>
-                        Work Scope
-                    </a>
-                </li>
-                <li>
-                    <a href="./tasks.html">
-                        <i class="fa-solid fa-list-check"></i>
-                        Daily Tasks
-                    </a>
-                </li>
-                
-                <li>
-                    <a href="./service.html">
-                        <i class="fa-solid fa-headset"></i>
-                        Tally Service Tracker
-                    </a>
-                </li>
-                <li>
-                    <a href="./expense.html">
-                        <i class="fa-solid fa-envelope"></i>
-                        Expense
-                    </a>
-                </li>
-                <li>
-                    <a href="./enquiry.html">
-                        <i class="fa-solid fa-envelope"></i>
-                        Service Enquiries
-                    </a>
-                </li>
-                <li>
-                    <a href="./support.html">
-                        <i class="fa-solid fa-life-ring"></i>
-                        Support Emails
-                    </a>
-                </li>
-                <li>
-                    <a href="./listofleave.html">
-                        <i class="fa-solid fa-calendar-xmark"></i>
-                        List of Leaves
-                    </a>
-                </li>
-            </ul>
-        </nav>
+        <div id="navbar-container"></div>
 
 
         <header class="header">
@@ -394,7 +310,7 @@
         });
 
         // Open Change Password Page with Employee Details
-changePwdBtn.addEventListener("click", function() {
+    changePwdBtn.addEventListener("click", function() {
     if (!currentEditingEmployee) return;
     const params = new URLSearchParams({
         employeeCode: currentEditingEmployee.EmployeeCode || "",
@@ -443,8 +359,8 @@ changePwdBtn.addEventListener("click", function() {
     </script>
 
     <script>
-        console.log("Employee JavaScript is loaded!");
-        alert("Employee JavaScript is working!");
+        // console.log("Employee JavaScript is loaded!");
+        // alert("Employee JavaScript is working!");
         document.addEventListener("DOMContentLoaded", function() {
             const searchInput = document.getElementById("searchInput");
             const tableBody = document.querySelector(".project-table tbody");
@@ -533,6 +449,7 @@ changePwdBtn.addEventListener("click", function() {
             });
         });
     </script>
+    <script src="../static/js/navbar.js"></script>
 </body>
 
 </html>

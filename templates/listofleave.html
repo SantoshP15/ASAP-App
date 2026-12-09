@@ -8,6 +8,7 @@
 
     <!-- Dashboard CSS -->
     <link rel="stylesheet" href="../static/project.css">
+    <link rel="stylesheet" href="../static/css/listofleave.css">
 
     <!-- Font Awesome -->
     <link rel="stylesheet"
@@ -16,93 +17,7 @@
 <body>
     <div class="dashboard">
 
-        
-        <nav class="navbar">
-            <ul class="nav-links">
-                <li>
-                    <a href="./dashboard.html">
-                        <i class="fa-solid fa-house"></i>
-                        Dashboard
-                    </a>
-                </li>
-
-                <li>
-                    <a href="./attendance.html">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Attendance
-                    </a>
-                </li>
-                <li>
-                    <a href="./client.html">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Client Master
-                    </a>
-                </li>
-                <li>
-                    <a href="project.html">
-                        <i class="fa-solid fa-user"></i>
-                        Project Master
-                    </a>
-                </li>
-
-                <li>
-                    <a href="./database.html">
-                        <i class="fa-solid fa-database"></i>
-                        Database Credentials
-                    </a>
-                </li>
-                <li>
-                    <a href="./employees.html">
-                        <i class="fa-solid fa-users"></i>
-                        ASAP Employees
-                    </a>
-                </li>
-                <li>
-                    <a href="./work.html">
-                        <i class="fa-solid fa-briefcase"></i>
-                        Work Scope
-                    </a>
-                </li>
-                <li>
-                    <a href="./tasks.html">
-                        <i class="fa-solid fa-tasks"></i>
-                        Daily Tasks
-                    </a>
-                </li>
-                <li>
-                    <a href="./service.html">
-                        <i class="fa-solid fa-headset"></i>
-                        Tally Service Tracker
-                    </a>
-                </li>
-                <li>
-                    <a href="./expense.html">
-                        <i class="fa-solid fa-envelope"></i>
-                        Expense
-                    </a>
-                </li>
-                <li>
-                    <a href="./enquiry.html">
-                        <i class="fa-solid fa-headset"></i>
-                        Service Enquiries
-                    </a>
-                </li>
-                <li>
-                    <a href="./support.html">
-                        <i class="fa-solid fa-life-ring"></i>
-                        Support Emails
-                    </a>
-                </li>
-                <li>
-                    <a href="./listofleave.html">
-                        <i class="fa-solid fa-calendar-xmark"></i>
-                        List of Leaves
-                    </a>
-                </li>
-            </ul>
-        </nav>
-
-        
+        <div id="navbar-container"></div>
         <header class="header">
             <h1>ASAP ADVIISORS</h1>
             <!-- <p>Employee Dashboard</p> -->
@@ -154,7 +69,7 @@
     <!-- APPLY LEAVE MODAL POPUP -->
     <div id="leaveModal" class="modal">
         <div class="modal-content">
-            <span class="close-btn" id="closeLeaveModal">&times;</span>
+            <span class="close-btn" id="closeLeaveModal" hidden>&times;</span>
             <h2>Apply Leave</h2>
             <form id="newLeaveForm">
                 <div class="form-grid">
@@ -283,7 +198,7 @@
 
                 <div class="form-buttons">
                     <button type="button" id="rejectLeaveBtn" class="reject-btn">
-                        <i class="fa-solid fa-xmark"></i> Reject
+                        Reject
                     </button>
 
                     <button type="button" id="approveLeaveBtn" class="approve-btn">
@@ -786,5 +701,6 @@
         });
 
     </script>
+    <script src="../static/js/navbar.js"></script>
 </body>
 </html>

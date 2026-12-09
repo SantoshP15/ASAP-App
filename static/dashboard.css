@@ -59,24 +59,25 @@ body {
 
 
 
+/* =========================
+   NAVBAR
+========================= */
+
 .navbar {
     position: fixed;
     top: 75px;
     left: 0;
-
     width: 230px;
     height: calc(100vh - 75px);
-
     padding: 20px 15px;
     background-color: #154ea3;
-
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow-y: hidden;
 }
+
 .navbar::-webkit-scrollbar {
     display: none;
-    width: 0;
 }
+
 .navbar ul {
     list-style: none;
     margin: 0;
@@ -91,14 +92,11 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-
-    padding: 12px 15px;
-
+    padding: 6px 15px;
     color: #ffffff;
     text-decoration: none;
     font-size: 14px;
     border-radius: 6px;
-
     transition: background-color 0.2s ease;
 }
 
@@ -111,7 +109,6 @@ body {
 .navbar li a.active {
     background-color: #2867bd;
 }
-
 .content {
     display: flex;
     flex-direction: column;

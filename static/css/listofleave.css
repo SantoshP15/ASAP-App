@@ -1,0 +1,56 @@
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.approve-btn,
+.reject-btn,
+#cancelGrantLeaveForm,
+#cancelLeaveForm {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.approve-btn {
+    background: #137035 !important;
+    color: white !important;
+}
+
+.approve-btn:hover {
+    background: #166433 !important;
+    transform: translateY(-2px);
+}
+
+.reject-btn {
+    background: #dc2626 !important;
+    color: white !important;
+}
+
+.reject-btn:hover {
+    background: #b91c1c !important;
+    transform: translateY(-2px);
+}
+
+#cancelGrantLeaveForm {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+#cancelGrantLeaveForm:hover,
+#cancelLeaveForm:hover {
+    background: #cbd5e1;
+}
+
+.approve-btn:disabled,
+.reject-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
