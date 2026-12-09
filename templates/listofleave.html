@@ -132,62 +132,18 @@
                 <table>
                     <thead>
                         <tr>
+                            <th>Name</th>
                             <th>Application Date</th>
                             <th>From</th>
                             <th>To</th>
-                            <th>No. of Days</th>
                             <th>Application Status</th>
                             <th>Approved By.</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>2026-10-01</td>
-                            <td>2026-10-05</td>
-                            <td>2026-10-06</td>
-                            <td>2</td>
-                            <td>Approved</td>
-                            <td>Archana Kamath</td>
-                        </tr>
-                        <tr>
-                            <td>2026-10-05</td>
-                            <td>2026-10-08</td>
-                            <td>2026-10-10</td>
-                            <td>3</td>
-                            <td>Pending</td>
-                            <td>-</td>
-                        </tr>
-                        <tr>
-                            <td>2026-10-08</td>
-                            <td>2026-10-12</td>
-                            <td>2026-10-12</td>
-                            <td>1</td>
-                            <td>Approved</td>
-                            <td>Palak Shah</td>
-                        </tr>
-                        <tr>
-                            <td>2026-10-12</td>
-                            <td>2026-10-15</td>
-                            <td>2026-10-17</td>
-                            <td>3</td>
-                            <td>Rejected</td>
-                            <td>Ashish Patel</td>
-                        </tr>
-                        <tr>
-                            <td>2026-10-15</td>
-                            <td>2026-10-20</td>
-                            <td>2026-10-21</td>
-                            <td>2</td>
-                            <td>Approved</td>
-                            <td>Parag Jogi</td>
-                        </tr>
-                        <tr>
-                            <td>2026-10-20</td>
-                            <td>2026-10-25</td>
-                            <td>2026-10-26</td>
-                            <td>2</td>
-                            <td>Pending</td>
-                            <td>-</td>
+                            <td colspan="7">Loading leaves...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -262,7 +218,86 @@
             </form>
         </div>
     </div>
+    <div id="grantleavemodal" class="modal">
+        <div class="modal-content">
 
+            <div class="modal-header">
+                <h2>Leave Application Details</h2>
+                <!-- <button type="button" id="closeLeaveForm" class="close-btn">
+                    &times;
+                </button> -->
+            </div>
+
+            <form id="grantLeaveForm">
+
+                <input type="text" name="leaveId" hidden>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Employee Name</label>
+                        <input type="text" name="employeename" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Application Date</label>
+                        <input type="date" name="applicationDate" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Leave Type</label>
+                        <input type="text" name="leaveType" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>From Date</label>
+                        <input type="date" name="fromDate" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>To Date</label>
+                        <input type="date" name="toDate" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Reason</label>
+                        <textarea name="reason" rows="3" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status</label>
+                        <input type="text" name="status" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Approved By</label>
+                        <input type="text" name="approvedBy" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="rejectLeaveBtn" class="reject-btn">
+                        <i class="fa-solid fa-xmark"></i> Reject
+                    </button>
+
+                    <button type="button" id="approveLeaveBtn" class="approve-btn">
+                        <i class="fa-solid fa-check"></i> Approve
+                    </button>
+
+                    <button type="button" id="cancelGrantLeaveForm">
+                        Close
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
     <!-- JAVASCRIPT FOR LEAVE MODAL -->
     <!-- <script>
         const leaveModal = document.getElementById("leaveModal");
@@ -410,6 +445,9 @@
             const closeLeaveBtn = document.getElementById("closeLeaveModal");
             const leaveForm = document.getElementById("newLeaveForm");
             const applicationDateField = document.getElementById("applicationDate");
+            const leaveFormMessage = document.getElementById("leaveFormMessage");
+            const saveLeaveButton = document.getElementById("saveLeaveButton");
+            const cancelLeaveForm = document.getElementById("cancelLeaveForm");
             
 
             function setLeaveFormMessage(message, isError) {
@@ -501,6 +539,252 @@
                     saveLeaveButton.disabled = false;
                 }
             });
+    </script>
+
+    <!-- DISPLAY LEAVES TABLE DATA FROM API -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const tableBody = document.querySelector(".project-table tbody");
+            const columns = [
+                "Name","ApplicationDate","FromDate","ToDate","Status","ApprovedBy"
+            ];
+            const dateColumns = new Set(["ApplicationDate","FromDate","ToDate"]);
+
+            function displayValue(value, column) {
+                if (value === null || value === undefined) return "";
+                const text = String(value);
+                return dateColumns.has(column) ? text.slice(0, 10) : text;
+            }
+
+            function renderleaves(leaves) {
+                tableBody.replaceChildren();
+
+                if (leaves.length === 0) {
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = columns.length;
+                    cell.textContent = "No leave applications found.";
+                    return;
+                }
+
+                leaves.forEach(function(leave) {
+                    const row = tableBody.insertRow();
+                    columns.forEach(function(column) {
+                        const cell = row.insertCell();
+                        cell.textContent = displayValue(leave[column], column);
+                    });
+                const  actionCell = row.insertCell();
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-btn";
+                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                editButton.addEventListener("click", function() {
+                    window.openGrantLeaveModal(leave);
+                });
+
+                actionCell.appendChild(editButton);
+                });
+            }
+
+           window.loadleaves = function () {
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                return fetch(`${apiBase}/api/getleave`, { cache: "no-store" })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error("HTTP Error: " + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(function (leaves) {
+                        if (!Array.isArray(leaves)) {
+                            throw new Error("API did not return a leave array.");
+                        }
+
+                        renderleaves(leaves);
+
+                        const searchQuery = searchInput.value.toLowerCase();
+                        if (searchQuery) {
+                            tableBody.querySelectorAll("tr").forEach(function (row) {
+                                row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                            });
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error("Leave application loading error:", error);
+                        tableBody.replaceChildren();
+
+                        const row = tableBody.insertRow();
+                        const cell = row.insertCell();
+                        cell.colSpan = columns.length + 1;
+                        cell.textContent = "Unable to load leave applications. Please try again later.";
+                    });
+            };
+            window.loadleaves();
+
+            searchInput.addEventListener("input", function() {
+                const searchQuery = searchInput.value.toLowerCase();
+                tableBody.querySelectorAll("tr").forEach(function(row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                });
+            });
+        });
+    </script>
+
+    <!-- TAKE DECISION MODAL POPUP -->
+    <script>
+        const grantleavemodal = document.getElementById("grantleavemodal");
+        const closeLeaveForm = document.getElementById("closeLeaveForm");
+        const cancelGrantLeaveForm = document.getElementById("cancelGrantLeaveForm");
+        const grantLeaveForm = document.getElementById("grantLeaveForm");
+
+        // Format date for HTML date input
+        function formatDate(value) {
+
+            if (!value) return "";
+
+            const rawDate = String(value).slice(0, 10);
+
+            if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+                return rawDate;
+            }
+
+            return "";
+        }
+
+        // Open modal when Edit is clicked
+        window.openGrantLeaveModal = function (leave) {
+
+            grantLeaveForm.reset();
+
+            grantLeaveForm.elements["leaveId"].value = leave.LeaveCode || "";
+
+            grantLeaveForm.elements["employeename"].value = leave.Name || "";
+            grantLeaveForm.elements["email"].value = leave.Email || "";
+
+            grantLeaveForm.elements["applicationDate"].value =
+                formatDate(leave.ApplicationDate);
+
+            grantLeaveForm.elements["leaveType"].value = leave.LeaveType || "";
+
+            grantLeaveForm.elements["fromDate"].value =
+                formatDate(leave.FromDate);
+
+            grantLeaveForm.elements["toDate"].value =
+                formatDate(leave.ToDate);
+
+            grantLeaveForm.elements["reason"].value = leave.Reason || "";
+
+            grantLeaveForm.elements["status"].value = leave.Status || "";
+
+            grantLeaveForm.elements["approvedBy"].value = leave.ApprovedBy || "";
+
+            grantleavemodal.style.display = "flex";
+        };
+
+        // Close modal
+        // closeLeaveForm.addEventListener("click", function () {
+        //     grantleavemodal.style.display = "none";
+        // });
+
+        cancelGrantLeaveForm.addEventListener("click", function () {
+            grantleavemodal.style.display = "none";
+        });
+
+        // Close when clicking outside
+        grantleavemodal.addEventListener("click", function (event) {
+            if (event.target === grantleavemodal) {
+                grantleavemodal.style.display = "none";
+            }
+        });
+    </script>
+
+    <script>
+
+        const approveLeaveBtn = document.getElementById("approveLeaveBtn");
+        const rejectLeaveBtn = document.getElementById("rejectLeaveBtn");
+        async function updateLeaveDecision(status) {
+
+        const leaveId = grantLeaveForm.elements["leaveId"].value;
+
+        // Fetch logged-in user's name
+        const approvedBy = localStorage.getItem("loggedInUser");
+
+        if (!leaveId) {
+            alert("Leave application ID is missing.");
+            return;
+        }
+
+        if (!approvedBy) {
+            alert("Logged-in user not found.");
+            return;
+        }
+
+        const confirmation = confirm(
+            `Are you sure you want to ${status.toLowerCase()} this leave application?`
+        );
+
+        if (!confirmation) return;
+
+        approveLeaveBtn.disabled = true;
+        rejectLeaveBtn.disabled = true;
+
+        try {
+
+            const apiBase = window.location.port === "3000"
+                ? ""
+                : "http://localhost:3000";
+
+            const response = await fetch(
+                `${apiBase}/api/leaves/${encodeURIComponent(leaveId)}/decision`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        status: status,
+                        approvedBy: approvedBy
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to update leave status.");
+            }
+
+            alert(data.message);
+
+            grantleavemodal.style.display = "none";
+
+            await window.loadleaves();
+
+        } catch (error) {
+
+            console.error("Leave decision error:", error);
+            alert(error.message);
+
+        } finally {
+
+            approveLeaveBtn.disabled = false;
+            rejectLeaveBtn.disabled = false;
+
+        }
+    }
+
+    
+        approveLeaveBtn.addEventListener("click", function () {
+            updateLeaveDecision("Approved");
+        });
+
+        rejectLeaveBtn.addEventListener("click", function () {
+            updateLeaveDecision("Rejected");
+        });
+
     </script>
 </body>
 </html>

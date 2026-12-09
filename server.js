@@ -332,6 +332,30 @@ app.get("/api/scope", (req, res) => {
     });
 });
 
+app.get("/api/getleave", (req, res) => {
+    const sql = `
+    SELECT
+        CONCAT(l.Prefix, '-', l.id) AS LeaveCode,
+        l.\`Name\` AS Name,
+        l.\`ApplicationDate\` AS ApplicationDate,
+        l.\`FromDate\` AS FromDate,
+        l.\`ToDate\` AS ToDate,
+        l.\`Status\` AS Status,
+        l.\`Approved_By\` AS ApprovedBy,
+        l.\`LeaveType\` AS LeaveType,
+        l.\`Reason\` AS Reason
+    FROM LeaveApplications l
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load leave application records:", err.message);
+            return res.status(500).json({ error: "Unable to load leave application records." });
+        }
+        res.json(results);
+    });
+});
+
 app.get("/api/client-locations", (req, res) => {
     const sql = `
         SELECT DISTINCT TRIM(\`Company Name\`) AS location
@@ -651,9 +675,9 @@ app.post("/api/leave", (req, res) => {
         \`FromDate\`,
         \`ToDate\`,
         \`Reason\`,
-        \`Approved By\`,
+        \`Approved_By\`,
         \`Status\`
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
     const values = [
         'LEV', employeename, email, applicationDate, leaveType, fromDate, toDate, reason, null, 'Pending'
@@ -843,6 +867,58 @@ app.put("/api/projects/:id", (req, res) => {
             return res.status(404).json({ error: "Project record not found or no values changed." });
         }
         res.json({ success: true, message: "Project updated successfully." });
+    });
+});
+
+
+app.put("/api/leaves/:id/decision", (req, res) => {
+
+    const leaveId = req.params.id;
+    const { status, approvedBy } = req.body;
+
+    if (!["Approved", "Rejected"].includes(status)) {
+        return res.status(400).json({
+            error: "Invalid leave status."
+        });
+    }
+
+    if (!approvedBy || !approvedBy.trim()) {
+        return res.status(400).json({
+            error: "Approver name is required."
+        });
+    }
+
+    const sql = `
+        UPDATE LeaveApplications as l
+        SET
+            l.Status = ?,
+            l.Approved_By = ?
+        WHERE CONCAT(l.Prefix, '-', l.id) = ?
+    `;
+
+    db.query(sql, [status, approvedBy.trim(), leaveId], (err, result) => {
+
+        if (err) {
+            console.error("Leave decision error:", err);
+
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: "Leave application not found."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: `Leave ${status.toLowerCase()} successfully.`,
+            status: status,
+            approvedBy: approvedBy.trim()
+        });
+
     });
 });
 
