@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASAP Advisors - Sign In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="../static/login4.css">
+</head>
+<body>
+
+    <div class="login-container">
+
+        <!-- LEFT HALF: Blue Theme + Login Card -->
+        <div class="left-panel">
+            <div class="top-wave"></div>
+            <div class="login-card">
+                <h2>Sign In</h2>
+
+                <form id="loginForm">
+                    <!-- Username Field -->
+                    <div class="input-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Enter username" required>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <div class="password-box">
+                            <input type="password" id="password" name="password" placeholder="Enter password" required>
+                            <i class="fa-solid fa-eye" id="toggle-eye"></i>
+                        </div>
+                    </div>
+
+                    <p id="loginError" class="error-msg"></p>
+
+                    <!-- Orange Button -->
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <i class="fa-solid fa-circle-arrow-right"></i> Login
+                    </button>
+                </form>
+
+                <div class="card-links">
+                    <p>New user? <a href="./register.html">Sign up here</a></p>
+                    <p>Forgot password? <a href="./forgot_password.html">Reset it here</a></p>
+                </div>
+            </div>
+
+            <!-- Decorative bottom layers wave (Mobile Only) -->
+            <div class="mobile-waves">
+                <div class="wave wave-green"></div>
+                <div class="wave wave-blue"></div>
+                <div class="wave wave-yellow"></div>
+                <div class="wave wave-orange"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT HALF: Logo + Rainbow Waves -->
+        <div class="right-panel">
+            <img src="../static/ASAP Advisors New Logo 5.jpg" alt="ASAP Advisors Logo" class="brand-logo">
+            <div class="waves-container">
+                <div class="wave wave-green"></div>
+                <div class="wave wave-blue"></div>
+                <div class="wave wave-yellow"></div>
+                <div class="wave wave-orange"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const errorBox = document.getElementById("loginError");
+        const usernameInput = document.getElementById("username");
+        const passwordInput = document.getElementById("password");
+        const toggleEye = document.getElementById("toggle-eye");
+        const loginBtn = document.getElementById("loginBtn");
+
+        // 1. Show / Hide Password Eye Toggle
+        toggleEye.addEventListener("click", () => {
+            const isPassword = passwordInput.type === "password";
+            passwordInput.type = isPassword ? "text" : "password";
+            toggleEye.classList.toggle("fa-eye");
+            toggleEye.classList.toggle("fa-eye-slash");
+        });
+
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.style.display = "block";
+        }
+
+        // 2. Hide error message as soon as the user types
+        [usernameInput, passwordInput].forEach(input => {
+            input.addEventListener("input", () => {
+                errorBox.style.display = "none";
+            });
+        });
+
+        // 3. Submit credentials to MySQL (/api/login)
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const enteredUser = usernameInput.value.trim();
+            const enteredPass = passwordInput.value;
+
+            if (!enteredUser || !enteredPass) {
+                showError("Please enter both username and password.");
+                return;
+            }
+
+            loginBtn.disabled = true;
+
+            try {
+                const res = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: enteredUser,
+                        password: enteredPass
+                    })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showError(data.error || "Invalid username or password. Please try again.");
+                    passwordInput.value = "";
+                    return;
+                }
+
+                errorBox.style.display = "none";
+                localStorage.setItem("lastLogin", new Date().toISOString());
+                localStorage.setItem("userRole", data.role);
+                localStorage.setItem("loggedInUser", data.displayName);
+
+                window.location.href = "./attendance.html";
+            } catch (err) {
+                console.error("Login request failed:", err);
+                showError("Unable to connect to the server. Please try again.");
+            } finally {
+                loginBtn.disabled = false;
+            }
+        });
+    </script>
+
+</body>
+</html>

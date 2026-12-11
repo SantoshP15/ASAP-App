@@ -22,11 +22,14 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/static", express.static(path.join(__dirname, "static")));
+ app.get(["/login.html", "/templates/login.html"], (req, res) => {
+    res.redirect("/login4.html");
+});
 app.use("/templates", express.static(path.join(__dirname, "templates")));
 app.use(express.static(path.join(__dirname, "templates")));
 
 app.get("/", (req, res) => {
-    res.redirect("/login.html");
+    res.redirect("/login4.html");
 });
 
 function hashPassword(password) {
@@ -171,7 +174,7 @@ app.post("/api/login", (req, res) => {
         SELECT u.id, u.username, u.password, u.role, u.display_name,
                e.Name AS employee_name
         FROM users u
-        LEFT JOIN EmployeeMaster e ON e.UserId = u.id
+        LEFT JOIN employeemaster e ON e.UserId = u.id
         WHERE LOWER(u.username) = LOWER(?)
         LIMIT 1
     `;
