@@ -538,6 +538,7 @@ app.post("/api/projects", (req, res) => {
 
     const sql = `
     INSERT INTO ProjectMaster (
+        \`Prefix\`, 
         \`Client_Name\`,
         \`AMC_Start_Date\`,
         \`AMC_End_Date\`,
@@ -558,10 +559,10 @@ app.post("/api/projects", (req, res) => {
         \`Renewal_Action\`,
         \`Expiry_Month\`,
         \`Date_Check\`
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
     const values = [
-        clientName, amcStartDate, amcEndDate, amcPartner, tallyExecutive, salesPerson, 
+        'PROJ', clientName, amcStartDate, amcEndDate, amcPartner, tallyExecutive, salesPerson,
         features, supportType, location, contactPerson,
         contactNumber1, contactNumber2, contactNumber3, amcTDLAttachment, remark, daysRemaining,
         amcStatus, renewalAction, expiryMonth, dateCheck
@@ -855,7 +856,7 @@ app.put("/api/projects/:id", (req, res) => {
     WHERE \`Sr_No\` = ?
     `;
     const values = [
-        clientName, amcStartDate, amcEndDate, amcPartner, tallyExecutive, salesPerson, 
+         clientName, amcStartDate, amcEndDate, amcPartner, tallyExecutive, salesPerson, 
         features, supportType, location, contactPerson,
         contactNumber1, contactNumber2, contactNumber3, amcTDLAttachment, remark, daysRemaining,
         amcStatus, renewalAction, expiryMonth, dateCheck, req.params.id

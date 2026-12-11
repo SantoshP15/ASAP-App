@@ -54,3 +54,93 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.filters {
+    display: flex;
+    gap: 10px;
+}
+.reject-button {
+    background-color: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 8px 12px;
+}
+.reject-button:hover {
+    background-color: #b91c1c;
+    transform: translateY(-2px);
+}   
+.pending-button {
+    background-color: #f59e0b;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 8px 12px;
+}
+.pending-button:hover {
+    background-color: #d97706;
+    transform: translateY(-2px);
+}   
+.approve-button {
+    background-color: #10b981;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 8px 12px;
+}
+.approve-button:hover {
+    background-color: #059669;
+    transform: translateY(-2px);
+}
+.filters button {
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+/* Rejected */
+.filters button:nth-child(1) {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+/* Pending */
+.filters button:nth-child(2) {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+/* Approved */
+.filters button:nth-child(3) {
+    background: #DCFCE7;
+    color: #16A34A;
+}
+
+/* Selected button */
+.filters button:nth-child(3).active {
+    background: #3f9126;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.filters button:nth-child(2).active {
+    background: #ebc940;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.filters button:nth-child(1).active {
+    background: #dd3131;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+

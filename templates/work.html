@@ -364,7 +364,9 @@
             function resetAddWorkForm() {
                 workForm.reset();
                 workForm.querySelectorAll("input, select, textarea").forEach(function (field) {
-                    field.disabled = false;
+                     if (field.id !== "companyName") {
+                        field.disabled = false;
+                     }
                 });
                 saveWorkButton.disabled = false;
                 saveWorkButton.textContent = "Save Work Scope";

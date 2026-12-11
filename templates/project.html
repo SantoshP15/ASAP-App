@@ -80,9 +80,16 @@
                 <p id="projectFormMessage" role="status" aria-live="polite"></p>
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>Client Name *</label>
-                        <input type="text" name="clientName" required>
-                    </div>
+                            <label>Client <span style="color:#ef4444;">*</span></label>
+
+                            <select name="clientName" id="locationSelect" required>
+                                <option value="" disabled selected>
+                                    Select client
+                                </option>
+                            </select>
+
+                            <small id="locationError" class="field-error"></small>
+                        </div>
                     <div class="form-group">
                         <label>AMC Start Date *</label>
                         <input type="date" name="amcStartDate" required>
@@ -289,9 +296,11 @@
             const closeProjectForm = document.getElementById("closeModal");
             const projectFormMessage = document.getElementById("projectFormMessage");
             const cancelProjectForm = document.getElementById("cancelProjectForm");
+            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
             const projectForm = document.getElementById("newProjectForm");
             const saveProjectButton = projectForm.querySelector('button[type="submit"]');
-
+            const clientField = document.getElementById("locationSelect");
+            let clientLocations = [];
             function setProjectFormMessage(message, isError) {
                 projectFormMessage.textContent = message;
                 projectFormMessage.style.color = isError ? "#b91c1c" : "#166534";
@@ -305,6 +314,61 @@
                 saveProjectButton.disabled = false;
                 saveProjectButton.textContent = "Save Project";
                 setProjectFormMessage("", false);
+            }
+            async function loadClientLocations() {
+
+                try {   
+                    
+                    const response = await fetch(
+                        `${apiBase}/api/client-locations`,
+                        { cache: "no-store" }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Unable to fetch client locations");
+                    }
+
+                    const locations = await response.json();
+                    console.log("Client API Response:", locations);
+                    if (!Array.isArray(locations)) {
+                        throw new Error("Client locations response is not an array.");
+                    }
+
+                    clientLocations = [
+                        ...new Set(
+                            locations
+                                .filter(location => typeof location === "string")
+                                .map(location => location.trim())
+                                .filter(Boolean)
+                        )
+                    ].sort((a, b) => a.localeCompare(b));
+
+                    renderClientDropdown();
+
+                } catch (error) {
+                    console.error("Client location loading error:", error);
+                    clientField.innerHTML =
+                        '<option value="">Unable to load locations</option>';
+                }
+            }
+            loadClientLocations();
+
+            function renderClientDropdown() {
+                clientField.innerHTML = "";
+
+                const placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = "Select location";
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                clientField.appendChild(placeholder);
+
+                clientLocations.forEach(location => {
+                    const option = document.createElement("option");
+                    option.value = location;
+                    option.textContent = location;
+                    clientField.appendChild(option);
+                });
             }
 
             // Open popup
@@ -344,12 +408,15 @@
                 const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
 
                 try {
+                    console.log("Project Payload:", project);
                     const response = await fetch(`${apiBase}/api/projects`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(project)
                     });
                     const data = await response.json();
+
+                    console.log("Server Response:", data);
 
                     if (!response.ok) {
                         setProjectFormMessage(data.error || "Unable to save project.", true);
@@ -429,6 +496,7 @@
         document.addEventListener("DOMContentLoaded", function() {
             const searchInput = document.getElementById("searchInput");
             const tableBody = document.querySelector(".project-table tbody");
+            
             const columns = [
                 "ClientName",
                 "AMCStartDate",
@@ -446,6 +514,7 @@
                 const text = String(value);
                 return dateColumns.has(column) ? text.slice(0, 10) : text;
             }
+            
 
             function renderProjects(projects) {
                 tableBody.replaceChildren();
@@ -477,6 +546,7 @@
                 actionCell.appendChild(editButton);
                 });
             }
+           
 
            window.loadProjects = function () {
                 const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";

@@ -39,9 +39,16 @@
                 
             </div>
             <div class="table-box">
-                <div class="search-container">
-                    <input type="text" placeholder="Search projects..." id="searchInput">
-                    <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+               <div class="table-header">
+                    <div class="search-container">
+                        <input type="text" placeholder="Search projects..." id="searchInput">
+                        <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                    <div class="filters">
+                        <button class="reject-button">Rejected</button>
+                        <button class="pending-button">Pending</button>
+                        <button class="approve-button">Approved</button>   
+                    </div>
                 </div>
             <div class="project-table">
                 <table>
@@ -52,7 +59,7 @@
                             <th>From</th>
                             <th>To</th>
                             <th>Application Status</th>
-                            <th>Approved By.</th>
+                            <th>Reviewed By.</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -458,93 +465,161 @@
 
     <!-- DISPLAY LEAVES TABLE DATA FROM API -->
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        
+        document.addEventListener("DOMContentLoaded", function () {
+
             const searchInput = document.getElementById("searchInput");
             const tableBody = document.querySelector(".project-table tbody");
+
+            const filterButtons = document.querySelectorAll(".filters button");
+
             const columns = [
-                "Name","ApplicationDate","FromDate","ToDate","Status","ApprovedBy"
+                "Name", "ApplicationDate", "FromDate",
+                "ToDate", "Status", "ApprovedBy"
             ];
-            const dateColumns = new Set(["ApplicationDate","FromDate","ToDate"]);
+
+            const dateColumns = new Set([
+                "ApplicationDate", "FromDate", "ToDate"
+            ]);
+
+            let allLeaves = [];
+            let activeStatus = "";
 
             function displayValue(value, column) {
                 if (value === null || value === undefined) return "";
+
                 const text = String(value);
+
                 return dateColumns.has(column) ? text.slice(0, 10) : text;
             }
 
-            function renderleaves(leaves) {
+            // Render table based on status and search
+            function renderleaves() {
+
                 tableBody.replaceChildren();
 
-                if (leaves.length === 0) {
+                const searchQuery = searchInput.value.toLowerCase();
+
+                const filteredLeaves = allLeaves.filter(function (leave) {
+
+                    const status = String(leave.Status || "").trim().toLowerCase();
+
+                    const matchesStatus = !activeStatus ||
+                        status === activeStatus.toLowerCase();
+
+                    const matchesSearch = Object.values(leave)
+                        .some(value =>
+                            String(value ?? "").toLowerCase().includes(searchQuery)
+                        );
+
+                    return matchesStatus && matchesSearch;
+                });
+
+                if (filteredLeaves.length === 0) {
                     const row = tableBody.insertRow();
                     const cell = row.insertCell();
-                    cell.colSpan = columns.length;
+
+                    cell.colSpan = 7;
                     cell.textContent = "No leave applications found.";
                     return;
                 }
 
-                leaves.forEach(function(leave) {
+                filteredLeaves.forEach(function (leave) {
+
                     const row = tableBody.insertRow();
-                    columns.forEach(function(column) {
+
+                    columns.forEach(function (column) {
                         const cell = row.insertCell();
                         cell.textContent = displayValue(leave[column], column);
                     });
-                const  actionCell = row.insertCell();
 
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "edit-btn";
-                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                editButton.addEventListener("click", function() {
-                    window.openGrantLeaveModal(leave);
-                });
+                    const actionCell = row.insertCell();
 
-                actionCell.appendChild(editButton);
+                    const editButton = document.createElement("button");
+                    editButton.type = "button";
+                    editButton.className = "edit-btn";
+                    editButton.innerHTML =
+                        '<i class="fa-solid fa-pen-to-square"></i> Edit';
+
+                    editButton.addEventListener("click", function () {
+                        window.openGrantLeaveModal(leave);
+                    });
+
+                    actionCell.appendChild(editButton);
                 });
             }
 
-           window.loadleaves = function () {
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            // Load leaves from API
+            window.loadleaves = async function () {
 
-                return fetch(`${apiBase}/api/getleave`, { cache: "no-store" })
-                    .then(function (response) {
-                        if (!response.ok) {
-                            throw new Error("HTTP Error: " + response.status);
-                        }
-                        return response.json();
-                    })
-                    .then(function (leaves) {
-                        if (!Array.isArray(leaves)) {
-                            throw new Error("API did not return a leave array.");
-                        }
+                const apiBase = window.location.port === "3000"
+                    ? ""
+                    : "http://localhost:3000";
 
-                        renderleaves(leaves);
+                try {
 
-                        const searchQuery = searchInput.value.toLowerCase();
-                        if (searchQuery) {
-                            tableBody.querySelectorAll("tr").forEach(function (row) {
-                                row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
-                            });
-                        }
-                    })
-                    .catch(function (error) {
-                        console.error("Leave application loading error:", error);
-                        tableBody.replaceChildren();
+                    const response = await fetch(
+                        `${apiBase}/api/getleave`,
+                        { cache: "no-store" }
+                    );
 
-                        const row = tableBody.insertRow();
-                        const cell = row.insertCell();
-                        cell.colSpan = columns.length + 1;
-                        cell.textContent = "Unable to load leave applications. Please try again later.";
-                    });
+                    if (!response.ok) {
+                        throw new Error("HTTP Error: " + response.status);
+                    }
+
+                    const leaves = await response.json();
+
+                    if (!Array.isArray(leaves)) {
+                        throw new Error("API did not return a leave array.");
+                    }
+
+                    allLeaves = leaves;
+                    renderleaves();
+
+                } catch (error) {
+
+                    console.error("Leave application loading error:", error);
+
+                    tableBody.replaceChildren();
+
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+
+                    cell.colSpan = 7;
+                    cell.textContent = "Unable to load leave applications.";
+
+                }
             };
+
+            // Search functionality
+            searchInput.addEventListener("input", renderleaves);
+
+            // Status filter buttons
+            filterButtons.forEach(function (button) {
+
+                button.addEventListener("click", function () {
+
+                    const selectedStatus = button.textContent.trim();
+
+                    // Clicking the same filter again resets it
+                    activeStatus =
+                        activeStatus === selectedStatus ? "" : selectedStatus;
+
+                    // Update active button styling
+                    filterButtons.forEach(btn => btn.classList.remove("active"));
+
+                    if (activeStatus) {
+                        button.classList.add("active");
+                    }
+
+                    renderleaves();
+                });
+
+            });
+
+            // Initial load
             window.loadleaves();
 
-            searchInput.addEventListener("input", function() {
-                const searchQuery = searchInput.value.toLowerCase();
-                tableBody.querySelectorAll("tr").forEach(function(row) {
-                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
-                });
-            });
         });
     </script>
 
