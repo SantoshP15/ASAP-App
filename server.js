@@ -314,7 +314,7 @@ app.get("/api/scope", (req, res) => {
     SELECT
         w.id AS _rowId,
         w.id AS id,
-        p.\`Client_Name\` AS ClientName,
+        w.\`Client_Name\` AS ClientName,
         w.\`Report_Dashboard\` AS Report,
         w.\`Client_POC\` AS \`Client POC\`,
         w.\`Created_By\` AS CreatedName,
@@ -322,7 +322,7 @@ app.get("/api/scope", (req, res) => {
         w.\`Sign_Off_Date\` AS SignOffDate
     FROM WorkScopeMaster w
     LEFT JOIN ProjectMaster p
-        ON w.\`Project_Identity\` = p.\`Sr_No\`
+        ON w.\`Project_Identity\` = CONCAT(p.Prefix, '-', p.Sr_No)
     ORDER BY w.id DESC
     `;
 
@@ -346,7 +346,8 @@ app.get("/api/getleave", (req, res) => {
         l.\`Status\` AS Status,
         l.\`Approved_By\` AS ApprovedBy,
         l.\`LeaveType\` AS LeaveType,
-        l.\`Reason\` AS Reason
+        l.\`Reason\` AS Reason,
+        l.\`Rejection_Reason\` AS RejectionReason
     FROM LeaveApplications l
     `;
 
@@ -354,6 +355,28 @@ app.get("/api/getleave", (req, res) => {
         if (err) {
             console.error("Failed to load leave application records:", err.message);
             return res.status(500).json({ error: "Unable to load leave application records." });
+        }
+        res.json(results);
+    });
+});
+
+app.get("/api/getexpenses", (req, res) => {
+    const sql = `
+    SELECT
+        CONCAT(e.Prefix, '-', e.id) AS ExpenseCode,
+        e.Name AS Name,
+        e.Date AS Date,
+        e.Company_Name AS CompanyName,
+        e.Expense_Type AS ExpenseType,
+        e.Expense_Amount AS ExpenseAmount,
+        e.Expense_Towards AS ExpenseTowards
+    FROM ExpenseMaster e
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load expense records:", err.message);
+            return res.status(500).json({ error: "Unable to load expense records." });
         }
         res.json(results);
     });
@@ -896,11 +919,12 @@ app.put("/api/leaves/:id/decision", (req, res) => {
         UPDATE LeaveApplications as l
         SET
             l.Status = ?,
-            l.Approved_By = ?
+            l.Approved_By = ?,
+            l.Rejection_Reason = CASE WHEN ? = 'Rejected' THEN ? ELSE NULL END
         WHERE CONCAT(l.Prefix, '-', l.id) = ?
     `;
 
-    db.query(sql, [status, approvedBy.trim(), leaveId], (err, result) => {
+    db.query(sql, [status, approvedBy.trim(), status, req.body.rejectionReason, leaveId], (err, result) => {
 
         if (err) {
             console.error("Leave decision error:", err);
@@ -920,7 +944,8 @@ app.put("/api/leaves/:id/decision", (req, res) => {
             success: true,
             message: `Leave ${status.toLowerCase()} successfully.`,
             status: status,
-            approvedBy: approvedBy.trim()
+            approvedBy: approvedBy.trim(),
+            rejectionReason: status === "Rejected" ? req.body.rejectionReason : null
         });
 
     });

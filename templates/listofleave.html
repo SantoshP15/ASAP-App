@@ -41,7 +41,7 @@
             <div class="table-box">
                <div class="table-header">
                     <div class="search-container">
-                        <input type="text" placeholder="Search projects..." id="searchInput">
+                        <input type="text" placeholder="Search leaves..." id="searchInput">
                         <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
                     <div class="filters">
@@ -134,7 +134,7 @@
                 <div class="form-actions">
                     <button type="button" id="cancelLeaveForm">Cancel</button>
                     <button type="submit" id="saveLeaveButton" class="submit-btn">
-                        Save Leave Application
+                        Apply for Leave
                     </button>
                 </div>
             </form>
@@ -201,11 +201,15 @@
                         <input type="text" name="approvedBy" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
                     </div>
 
+                    <div class="form-group">
+                        <label>Rejection Reason</label>
+                        <input type="text" name="rejectionReason">
+                    </div>
                 </div>
 
                 <div class="form-buttons">
                     <button type="button" id="rejectLeaveBtn" class="reject-btn">
-                        Reject
+                        <i class="fa-solid fa-times"></i> Reject
                     </button>
 
                     <button type="button" id="approveLeaveBtn" class="approve-btn">
@@ -393,7 +397,7 @@
                     field.disabled = false;
                 });
                 saveLeaveButton.disabled = false;
-                saveLeaveButton.textContent = "Save Leave Application";
+                saveLeaveButton.textContent = "Apply for Leave";
                 setLeaveFormMessage("", false);
             }
 
@@ -539,7 +543,7 @@
                     editButton.type = "button";
                     editButton.className = "edit-btn";
                     editButton.innerHTML =
-                        '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                        '<i class="fa-solid fa-eye"></i> Review';
 
                     editButton.addEventListener("click", function () {
                         window.openGrantLeaveModal(leave);
@@ -669,6 +673,8 @@
 
             grantLeaveForm.elements["status"].value = leave.Status || "";
 
+            grantLeaveForm.elements["rejectionReason"].value = leave.RejectionReason || "";
+
             grantLeaveForm.elements["approvedBy"].value = leave.ApprovedBy || "";
 
             grantleavemodal.style.display = "flex";
@@ -736,7 +742,10 @@
                     },
                     body: JSON.stringify({
                         status: status,
-                        approvedBy: approvedBy
+                        approvedBy: approvedBy,
+                        rejectionReason: status === "Rejected"
+                            ? grantLeaveForm.elements["rejectionReason"].value.trim()
+                            : null
                     })
                 }
             );

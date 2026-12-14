@@ -18,90 +18,7 @@
     <div class="dashboard">
 
 
-        <nav class="navbar">
-            <ul class="nav-links">
-                <li>
-                    <a href="./dashboard.html">
-                        <i class="fa-solid fa-house"></i>
-                        Dashboard
-                    </a>
-                </li>
-
-                <li>
-                    <a href="./attendance.html">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Attendance
-                    </a>
-                </li>
-                <li>
-                    <a href="./client.html">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Client Master
-                    </a>
-                </li>
-                <li>
-                    <a href="project.html">
-                        <i class="fa-solid fa-user"></i>
-                        Project Master
-                    </a>
-                </li>
-
-                <li>
-                    <a href="./database.html">
-                        <i class="fa-solid fa-database"></i>
-                        Database Credentials
-                    </a>
-                </li>
-                <li>
-                    <a href="./employees.html">
-                        <i class="fa-solid fa-users"></i>
-                        ASAP Employees
-                    </a>
-                </li>
-                <li>
-                    <a href="./work.html">
-                        <i class="fa-solid fa-briefcase"></i>
-                        Work Scope
-                    </a>
-                </li>
-                <li>
-                    <a href="./tasks.html">
-                        <i class="fa-solid fa-tasks"></i>
-                        Daily Tasks
-                    </a>
-                </li>
-                <li>
-                    <a href="./service.html">
-                        <i class="fa-solid fa-headset"></i>
-                        Tally Service Tracker
-                    </a>
-                </li>
-                <li>
-                    <a href="./expense.html">
-                        <i class="fa-solid fa-envelope"></i>
-                        Expense
-                    </a>
-                </li>
-                <li>
-                    <a href="./enquiry.html">
-                        <i class="fa-solid fa-headset"></i>
-                        Service Enquiries
-                    </a>
-                </li>
-                <li>
-                    <a href="./support.html">
-                        <i class="fa-solid fa-life-ring"></i>
-                        Support Emails
-                    </a>
-                </li>
-                <li>
-                    <a href="./listofleave.html">
-                        <i class="fa-solid fa-calendar-xmark"></i>
-                        List of Leaves
-                    </a>
-                </li>
-            </ul>
-        </nav>
+        <div id="navbar-container"></div>
 
 
         <header class="header">
@@ -134,40 +51,13 @@
                                 <th>Date</th>
                                 <th>Client Name</th>
                                 <th>Amount</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Sample project data -->
                             <tr>
-                                <td>2026-12-31</td>
-                                <td>ROMIL Jewellery</td>
-                                <td>306</td>
-                            </tr>
-                            <tr>
-                                <td>2026-07-01</td>
-                                <td>BCCB</td>
-                                <td>244</td>
-                            </tr>
-                            <tr>
-                                <td>2026-10-10</td>
-                                <td>Sheetal Jewellery</td>
-                                <td>144</td>
-                            </tr>
-                            <tr>
-                                <td>2026-01-01</td>
-                                <td>Kenvue Pvt. Ltd.</td>
-                                <td>102</td>
-                            </tr>
-                            <tr>
-                                <td>2026-07-22</td>
-                                <td>AURA Jewels</td>
-                                <td>53</td>
-                            </tr>
-                            <tr>
-                                <td>2025-06-17</td>
-                                <td>ROMIL Jewellery</td>
-                                <td>110</td>
-                            </tr>
+                            <td colspan="4">Loading Expenses...</td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
@@ -181,18 +71,26 @@
             <span class="close-btn" id="closeExpenseModal">&times;</span>
             <h2>Add New Expense</h2>
             <form id="newExpenseForm">
+                    <p id="expenseFormMessage" role="status" aria-live="polite"></p>
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Name</label>
-                        <input type="text" name="expenseName">
+                        <input type="text" name="empName" id="empName" readonly  style="background-color: #f0f0f0; color: #555;">
                     </div>
                     <div class="form-group">
                         <label>Date</label>
                         <input type="date" name="expenseDate">
                     </div>
                     <div class="form-group">
-                        <label>Company Name *</label>
-                        <input type="text" name="companyName" required>
+                        <label>Client <span style="color:#ef4444;">*</span></label>
+
+                            <select name="clientName" id="locationSelect" required>
+                                <option value="" disabled selected>
+                                    Select client
+                                </option>
+                            </select>
+
+                            <small id="locationError" class="field-error"></small>
                     </div>
                     
                     <!-- Expense Type Dropdown -->
@@ -227,38 +125,166 @@
         </div>
     </div>
 
-    <!-- JAVASCRIPT FOR EXPENSE MODAL -->
+
+    <!-- ADD EXPENSE MODAL SCRIPT -->
     <script>
-        const expenseModal = document.getElementById("expenseModal");
-        const openExpenseBtn = document.getElementById("openExpenseModalBtn");
-        const closeExpenseBtn = document.getElementById("closeExpenseModal");
-        const expenseForm = document.getElementById("newExpenseForm");
+            const expenseModal = document.getElementById("expenseModal");
+            const openExpenseForm = document.getElementById("openExpenseModalBtn");
+            const closeExpenseForm = document.getElementById("closeExpenseModal");
+            const expenseFormMessage = document.getElementById("expenseFormMessage");
+            const cancelExpenseForm = document.getElementById("cancelExpenseForm");
+            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const expenseForm = document.getElementById("newExpenseForm");
+            const saveExpenseButton = expenseForm.querySelector('button[type="submit"]');
+            const clientField = document.getElementById("locationSelect");
+            const empNameInput = document.querySelector('input[name="empName"]');
+            const loggedInUser = localStorage.getItem("loggedInUser");
 
-        // Open Modal
-        openExpenseBtn.addEventListener("click", function() {
-            expenseModal.style.display = "block";
-        });
-
-        // Close Modal via X button
-        closeExpenseBtn.addEventListener("click", function() {
-            expenseModal.style.display = "none";
-        });
-
-        // Close Modal by clicking outside
-        window.addEventListener("click", function(event) {
-            if (event.target == expenseModal) {
-                expenseModal.style.display = "none";
+            if (empNameInput && loggedInUser) {
+                empNameInput.value = loggedInUser;
             }
-        });
+            let clientLocations = [];
+            function setExpenseFormMessage(message, isError) {
+                expenseFormMessage.textContent = message;
+                expenseFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+            }
 
-        // Handle Form Submission
-        expenseForm.addEventListener("submit", function(event) {
-            event.preventDefault(); 
-            alert("Expense successfully added!");
-            expenseForm.reset();
-            expenseModal.style.display = "none";
-        });
+            
+            function resetAddExpenseForm() {
+                expenseForm.reset();
+                empNameInput.value = localStorage.getItem("loggedInUser") || "";
+                expenseForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                    field.disabled = false;
+                });
+                saveExpenseButton.disabled = false;
+                saveExpenseButton.textContent = "Save Expense";
+                setExpenseFormMessage("", false);
+            }
+            async function loadClientLocations() {
+
+                try {   
+                    
+                    const response = await fetch(
+                        `${apiBase}/api/client-locations`,
+                        { cache: "no-store" }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Unable to fetch client locations");
+                    }
+
+                    const locations = await response.json();
+                    console.log("Client API Response:", locations);
+                    if (!Array.isArray(locations)) {
+                        throw new Error("Client locations response is not an array.");
+                    }
+
+                    clientLocations = [
+                        ...new Set(
+                            locations
+                                .filter(location => typeof location === "string")
+                                .map(location => location.trim())
+                                .filter(Boolean)
+                        )
+                    ].sort((a, b) => a.localeCompare(b));
+
+                    renderClientDropdown();
+
+                } catch (error) {
+                    console.error("Client location loading error:", error);
+                    clientField.innerHTML =
+                        '<option value="">Unable to load locations</option>';
+                }
+            }
+            loadClientLocations();
+
+            function renderClientDropdown() {
+                clientField.innerHTML = "";
+
+                const placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = "Select location";
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                clientField.appendChild(placeholder);
+
+                clientLocations.forEach(location => {
+                    const option = document.createElement("option");
+                    option.value = location;
+                    option.textContent = location;
+                    clientField.appendChild(option);
+                });
+            }
+
+            // Open popup
+            openExpenseForm.addEventListener("click", function () {
+                resetAddExpenseForm();
+                expenseModal.style.display = "flex";
+            });
+
+            // Close popup using X button
+            closeExpenseForm.addEventListener("click", function () {
+                expenseModal.style.display = "none";
+                resetAddExpenseForm();
+            });
+
+            // Close popup using Cancel button
+            cancelExpenseForm.addEventListener("click", function () {
+                expenseModal.style.display = "none";
+                resetAddExpenseForm();
+            });
+
+            // Close popup by clicking outside
+            expenseModal.addEventListener("click", function (event) {
+                if (event.target === expenseModal) {
+                    expenseModal.style.display = "none";
+                    resetAddExpenseForm();
+                }
+            });
+
+            // Save New Expense & refresh table without reloading page
+            expenseForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                saveExpenseButton.disabled = true;
+                setExpenseFormMessage("Saving expense...", false);
+
+                const formData = new FormData(expenseForm);
+                const expense = Object.fromEntries(formData.entries());
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                
+
+                try {
+                    console.log("Expense Payload:", expense);
+                    const response = await fetch(`${apiBase}/api/getexpenses`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(expense)
+                    });
+                    const data = await response.json();
+
+                    console.log("Server Response:", data);
+
+                    if (!response.ok) {
+                        setExpenseFormMessage(data.error || "Unable to save expense.", true);
+                        saveExpenseButton.disabled = false;
+                        return;
+                    }
+
+                    setExpenseFormMessage("Expense added successfully!", false);
+                    await window.loadExpenses();
+
+                    setTimeout(function () {
+                        expenseModal.style.display = "none";
+                        resetAddExpenseForm();
+                    }, 600);
+                } catch (error) {
+                    console.error("Expense save request failed:", error);
+                    setExpenseFormMessage("Unable to connect to the server. Please try again.", true);
+                    saveExpenseButton.disabled = false;
+                }
+            });
     </script>
+
 
     <!-- USERNAME DISPLAY SCRIPT -->
     <script>
@@ -309,6 +335,104 @@
             });
         });
     </script>
+
+    <!-- DISPLAY EXPENSES SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const tableBody = document.querySelector(".project-table tbody");
+            
+            const columns = [
+                "Date",
+                "CompanyName",
+                "ExpenseAmount"
+            ];
+            const dateColumns = new Set(["Date"]);
+
+            function displayValue(value, column) {
+                if (value === null || value === undefined) return "";
+                const text = String(value);
+                return dateColumns.has(column) ? text.slice(0, 10) : text;
+            }
+            
+
+            function renderexpenses(expenses) {
+                tableBody.replaceChildren();
+
+                if (expenses.length === 0) {
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = columns.length;
+                    cell.textContent = "No expenses found.";
+                    return;
+                }
+
+                expenses.forEach(function(expense) {
+                    const row = tableBody.insertRow();
+                    columns.forEach(function(column) {
+                        const cell = row.insertCell();
+                        cell.textContent = displayValue(expense[column], column);
+                    });
+                const  actionCell = row.insertCell();
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-btn";
+                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                editButton.addEventListener("click", function() {
+                    window.openEditProjectModal(project);
+                });
+
+                actionCell.appendChild(editButton);
+                });
+            }
+           
+
+           window.loadExpenses = function () {
+                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                return fetch(`${apiBase}/api/getexpenses`, { cache: "no-store" })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error("HTTP Error: " + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(function (expenses) {
+                        if (!Array.isArray(expenses)) {
+                            throw new Error("API did not return an expense array.");
+                        }
+
+                        renderexpenses(expenses);
+
+                        const searchQuery = searchInput.value.toLowerCase();
+                        if (searchQuery) {
+                            tableBody.querySelectorAll("tr").forEach(function (row) {
+                                row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                            });
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error("Expense loading error:", error);
+                        tableBody.replaceChildren();
+
+                        const row = tableBody.insertRow();
+                        const cell = row.insertCell();
+                        cell.colSpan = columns.length + 1;
+                        cell.textContent = "Unable to load expenses. Please try again later.";
+                    });
+            };
+            window.loadExpenses();
+
+            searchInput.addEventListener("input", function() {
+                const searchQuery = searchInput.value.toLowerCase();
+                tableBody.querySelectorAll("tr").forEach(function(row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                });
+            });
+        });
+    </script>
+    <script src="../static/js/navbar.js"></script>
 </body>
 
 </html>
