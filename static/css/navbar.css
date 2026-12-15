@@ -1,0 +1,169 @@
+/* =========================
+   PRIORITY LEFT NAVBAR & SIDEBAR TOGGLE (OVERRIDES PAGE CSS)
+========================= */
+
+.header h1 {
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+.sidebar-emoji-btn {
+    position: fixed !important;
+    bottom: 14px !important;
+    left: 13px !important;
+    width: 38px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: #154ea3 !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    outline: none !important;
+    z-index: 1001 !important;
+    transition: background-color 0.25s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.sidebar-emoji-btn:hover {
+    background-color: #2867bd !important;
+}
+
+.sidebar-emoji-btn:focus {
+    outline: none !important;
+}
+
+.sidebar-emoji-btn:active {
+    transform: scale(0.92) !important;
+}
+
+.navbar {
+    position: fixed !important;
+    top: 75px !important;
+    left: 0 !important;
+    width: 230px !important;
+    height: calc(100vh - 75px) !important;
+    padding: 14px 13px 50px !important;
+    background-color: #154ea3 !important;
+    overflow-y: hidden !important;
+    overflow-x: hidden !important;
+    transform: none !important;
+    transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1), padding 0.45s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    will-change: width;
+    z-index: 999 !important;
+}
+
+.navbar::-webkit-scrollbar {
+    display: none !important;
+}
+
+.navbar ul {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.navbar li {
+    margin: 5px 0 !important;
+}
+
+.navbar li:first-child {
+    margin-top: 0 !important;
+}
+
+.navbar li a {
+    width: 100% !important;
+    height: 28px !important;
+    padding: 0 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+    border-radius: 6px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    line-height: 1 !important;
+    transition: background-color 0.2s ease !important;
+}
+
+.navbar li a i {
+    font-size: 15px !important;
+    width: 18px !important;
+    text-align: center !important;
+    flex-shrink: 0 !important;
+}
+
+.navbar li a:hover,
+.navbar li a.active {
+    background-color: #2867bd !important;
+}
+
+/* Smooth Word Fade & Glide */
+.navbar li a .nav-label {
+    display: inline-block !important;
+    white-space: nowrap !important;
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+    transition: opacity 0.3s ease 0.12s, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.08s !important;
+}
+
+/* Collapsed Icon-Only Rail State */
+body.sidebar-hidden .navbar {
+    width: 64px !important;
+    padding: 14px 13px 50px !important;
+    transform: none !important;
+}
+
+body.sidebar-hidden .navbar li a .nav-label {
+    opacity: 0 !important;
+    transform: translateX(-10px) !important;
+    pointer-events: none !important;
+    transition: opacity 0.18s ease 0s, transform 0.25s ease 0s !important;
+}
+
+/* Main Content Alignment & Smooth Expansion */
+.content {
+    margin-left: 230px !important;
+    transition: margin-left 0.45s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    will-change: margin-left;
+}
+
+body.sidebar-hidden .content {
+    margin-left: 64px !important;
+}
+
+/* =========================
+   RESPONSIVE SIDEBAR
+========================= */
+@media (max-width: 768px) {
+    .navbar {
+        width: 180px !important;
+        padding: 14px 10px 50px !important;
+    }
+
+    .navbar li a {
+        height: 28px !important;
+        padding: 0 10px !important;
+        gap: 8px !important;
+        font-size: 13px !important;
+    }
+
+    .content {
+        margin-left: 180px !important;
+    }
+
+    body.sidebar-hidden .navbar {
+        width: 64px !important;
+        padding: 14px 13px 50px !important;
+    }
+
+    body.sidebar-hidden .content {
+        margin-left: 64px !important;
+    }
+}
