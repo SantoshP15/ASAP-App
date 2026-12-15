@@ -120,12 +120,80 @@
                 
                 <div class="form-actions">
                     <button type="submit" class="submit-btn">Save Expense</button>
+                    <button type="button" id="cancelExpenseForm">Cancel</button>
                 </div>
             </form>
         </div>
     </div>
 
+    <div id="editExpenseModal" class="modal">
+        <div class="modal-content">
 
+            <div class="modal-header">
+                <h2>Edit Expense Details</h2>
+                <button type="button" id="closeEditExpenseForm" class="close-btn">
+                    &times;
+                </button>
+            </div>
+
+            <form id="editExpenseForm">
+                <p id="editExpenseFormMessage" role="status" aria-live="polite"></p>
+                <input type="hidden" name="expenseId" id="expenseId">
+                <input type="hidden" name="serialNumber">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" name="empName" id="empName" readonly  style="background-color: #f0f0f0; color: #555;">
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="expenseDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Client <span style="color:#ef4444;">*</span></label>
+
+                            <select name="clientName" id="editClientSelect" required>
+                                <option value="" disabled selected>
+                                    Select client
+                                </option>
+                            </select>
+
+                            <small id="locationError" class="field-error"></small>
+                    </div>
+                    
+                    <!-- Expense Type Dropdown -->
+                    <div class="form-group">
+                        <label>Expense Type</label>
+                        <select name="expenseType" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                            <option value="">Select Type...</option>
+                            <option value="Conveyance">Conveyance</option>
+                            <option value="Outstation Expense">Outstation Expense</option>
+                            <option value="Railway Pass">Railway Pass</option>
+                            <option value="Refreshment">Refreshment</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Expense Amount</label>
+                        <input type="number" name="expenseAmount" step="0.01">
+                    </div>
+                    
+                    <!-- Expense Towards (Full Width) -->
+                    <div class="form-group full-width">
+                        <label>Expense Towards</label>
+                        <textarea name="expenseTowards" rows="3" placeholder="Enter details about the expense..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="cancelEditExpenseForm">Cancel</button>
+                    <button type="submit" id="updateExpenseBtn">Update Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
     <!-- ADD EXPENSE MODAL SCRIPT -->
     <script>
             const expenseModal = document.getElementById("expenseModal");
@@ -137,6 +205,7 @@
             const expenseForm = document.getElementById("newExpenseForm");
             const saveExpenseButton = expenseForm.querySelector('button[type="submit"]');
             const clientField = document.getElementById("locationSelect");
+            const editClientField = document.getElementById("editClientSelect");
             const empNameInput = document.querySelector('input[name="empName"]');
             const loggedInUser = localStorage.getItem("loggedInUser");
 
@@ -199,23 +268,30 @@
             loadClientLocations();
 
             function renderClientDropdown() {
-                clientField.innerHTML = "";
 
-                const placeholder = document.createElement("option");
-                placeholder.value = "";
-                placeholder.textContent = "Select location";
-                placeholder.disabled = true;
-                placeholder.selected = true;
-                clientField.appendChild(placeholder);
+                const dropdowns = [clientField, editClientField];
 
-                clientLocations.forEach(location => {
-                    const option = document.createElement("option");
-                    option.value = location;
-                    option.textContent = location;
-                    clientField.appendChild(option);
+                dropdowns.forEach(dropdown => {
+
+                    if (!dropdown) return;
+
+                    dropdown.innerHTML = "";
+
+                    const placeholder = document.createElement("option");
+                    placeholder.value = "";
+                    placeholder.textContent = "Select client";
+                    dropdown.appendChild(placeholder);
+
+                    clientLocations.forEach(location => {
+
+                        const option = document.createElement("option");
+                        option.value = location;
+                        option.textContent = location;
+
+                        dropdown.appendChild(option);
+                    });
                 });
             }
-
             // Open popup
             openExpenseForm.addEventListener("click", function () {
                 resetAddExpenseForm();
@@ -255,7 +331,7 @@
 
                 try {
                     console.log("Expense Payload:", expense);
-                    const response = await fetch(`${apiBase}/api/getexpenses`, {
+                    const response = await fetch(`${apiBase}/api/expenses`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(expense)
@@ -380,7 +456,7 @@
                 editButton.className = "edit-btn";
                 editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
                 editButton.addEventListener("click", function() {
-                    window.openEditProjectModal(project);
+                    window.openEditExpenseModal(expense);
                 });
 
                 actionCell.appendChild(editButton);
@@ -391,7 +467,14 @@
            window.loadExpenses = function () {
                 const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
 
-                return fetch(`${apiBase}/api/getexpenses`, { cache: "no-store" })
+                const loggedInUser = localStorage.getItem("loggedInUser");
+                const loggedInRole = localStorage.getItem("userRole");
+                if (!loggedInUser) {
+                    console.error("Logged-in username not found.");
+                    return;
+                }
+
+                return fetch(`${apiBase}/api/getexpenses?name=${encodeURIComponent(loggedInUser)}&role=${encodeURIComponent(loggedInRole)}`, { cache: "no-store" })
                     .then(function (response) {
                         if (!response.ok) {
                             throw new Error("HTTP Error: " + response.status);
@@ -430,6 +513,111 @@
                     row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
                 });
             });
+        });
+    </script>
+
+    <!-- EDIT EXPENSE MODAL SCRIPT -->
+    <script>
+        const editExpenseModal = document.getElementById("editExpenseModal");
+        const closeEditExpenseForm = document.getElementById("closeEditExpenseForm");
+        const cancelEditExpenseForm = document.getElementById("cancelEditExpenseForm");
+        const editExpenseForm = document.getElementById("editExpenseForm");
+        const editExpenseFormMessage = document.getElementById("editExpenseFormMessage");
+        const updateExpenseBtn = document.getElementById("updateExpenseBtn");
+
+        function setEditExpenseMessage(message, isError) {
+            editExpenseFormMessage.textContent = message;
+            editExpenseFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+        }
+
+            window.openEditExpenseModal = function (expense) {
+            setEditExpenseMessage("", false);
+
+            const recordId = expense.id ?? expense.SrNo ?? expense.ExpenseID ?? "";
+
+            function formatDate(value) {
+                if (!value) return "";
+                const rawDate = String(value).slice(0, 10);
+                if (/^\d{2}-\d{2}-\d{4}$/.test(rawDate)) {
+                    return rawDate.split("-").reverse().join("-");
+                }
+                return /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : "";
+            }
+
+            editExpenseForm.elements["expenseId"].value = recordId;
+            editExpenseForm.elements["empName"].value = expense.Name || "";
+            editExpenseForm.elements["clientName"].value = expense.CompanyName || "";
+            editExpenseForm.elements["expenseDate"].value = formatDate(expense.Date);
+            editExpenseForm.elements["expenseAmount"].value = expense.ExpenseAmount || "";
+            editExpenseForm.elements["expenseType"].value = expense.ExpenseType || "";
+            editExpenseForm.elements["expenseTowards"].value = expense.ExpenseTowards || "";
+            
+
+            editExpenseModal.style.display = "flex";
+        };
+
+        closeEditExpenseForm.addEventListener("click", function () {
+            editExpenseModal.style.display = "none";
+        });
+
+        cancelEditExpenseForm.addEventListener("click", function () {
+            editExpenseModal.style.display = "none";
+        });
+
+        editExpenseModal.addEventListener("click", function (event) {
+            if (event.target === editExpenseModal) {
+                editExpenseModal.style.display = "none";
+            }
+        });
+
+        editExpenseForm .addEventListener("submit", async function (event) {
+            event.preventDefault();
+            updateExpenseBtn.disabled = true;
+            setEditExpenseMessage("Updating expense...", false);
+
+            const formData = new FormData(editExpenseForm);
+            const payload = Object.fromEntries(formData.entries());
+
+            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const targetId = payload.expenseId;
+
+            if (!targetId || !Number.isInteger(Number(targetId)) || Number(targetId) <= 0) {
+                setEditExpenseMessage("Invalid expense ID. Cannot update record.", true);
+                updateExpenseBtn.disabled = false;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiBase}/api/expenses/${encodeURIComponent(targetId)}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = JSON.parse(rawText);
+                } catch (_) {
+                    data = { error: `Server returned HTTP ${response.status}. Restart node server.js.` };
+                }
+
+                if (!response.ok) {
+                    setEditExpenseMessage(data.error || `Update failed (HTTP ${response.status}).`, true);
+                    return;
+                }
+
+                setEditExpenseMessage("Expense updated successfully!", false);
+                window.loadExpenses();
+                setTimeout(function () {
+                    editExpenseModal.style.display = "none";
+                }, 600);
+            } catch (error) {
+                console.error("Expense update failed:", error);
+                setEditExpenseMessage("Cannot reach http://localhost:3000. Run 'node server.js' in your terminal.", true);
+            } finally {
+                updateExpenseBtn.disabled = false;
+            }
         });
     </script>
     <script src="../static/js/navbar.js"></script>

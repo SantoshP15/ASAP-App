@@ -361,23 +361,48 @@ app.get("/api/getleave", (req, res) => {
 });
 
 app.get("/api/getexpenses", (req, res) => {
-    const sql = `
-    SELECT
-        CONCAT(e.Prefix, '-', e.id) AS ExpenseCode,
-        e.Name AS Name,
-        e.Date AS Date,
-        e.Company_Name AS CompanyName,
-        e.Expense_Type AS ExpenseType,
-        e.Expense_Amount AS ExpenseAmount,
-        e.Expense_Towards AS ExpenseTowards
-    FROM ExpenseMaster e
+
+    const { name, role } = req.query;
+
+    let sql = `
+        SELECT
+            e.id as id,
+            CONCAT(e.Prefix, '-', e.id) AS ExpenseCode,
+            e.Name AS Name,
+            e.Date AS Date,
+            e.Company_Name AS CompanyName,
+            e.Expense_Type AS ExpenseType,
+            e.Expense_Amount AS ExpenseAmount,
+            e.Expense_Towards AS ExpenseTowards
+        FROM ExpenseMaster e
     `;
 
-    db.query(sql, (err, results) => {
+    const values = [];
+
+    // Admin can view all expenses
+    if (role && role.toLowerCase() !== "admin") {
+        sql += ` WHERE LOWER(TRIM(e.Name)) = LOWER(TRIM(?))`;
+        values.push(name);
+    } else if (!role || role.toLowerCase() !== "admin") {
+        return res.status(400).json({
+            error: "Employee name and role are required."
+        });
+    }
+
+    sql += ` ORDER BY e.id ASC`;
+
+    console.log("Fetching expenses for:", name, "with role:", role);
+
+    db.query(sql, values, (err, results) => {
+
         if (err) {
             console.error("Failed to load expense records:", err.message);
-            return res.status(500).json({ error: "Unable to load expense records." });
+
+            return res.status(500).json({
+                error: "Unable to load expense records."
+            });
         }
+
         res.json(results);
     });
 });
@@ -597,6 +622,54 @@ app.post("/api/projects", (req, res) => {
             return res.status(500).json({ error: err.message });
         }
         res.status(201).json({ success: true, message: "Project added successfully.", id: result.insertId });
+    });
+});
+
+app.post("/api/expenses", (req, res) => {
+    const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
+
+    const empName = clean(body.empName);
+    const expenseDate = clean(body.expenseDate);
+    const clientName = clean(body.clientName) || null;
+    const expenseType = clean(body.expenseType) || null;
+    const expenseAmount = clean(body.expenseAmount) || null;
+    const expenseTowards = clean(body.expenseTowards) || null;
+
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    // const today = new Date();
+    // const createdOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+
+    if (!empName) return res.status(400).json({ error: "Employee name is required." });
+    if (!expenseDate) return res.status(400).json({ error: "Expense date is required." });
+    if (!isValidDate(expenseDate)) return res.status(400).json({ error: "Invalid expense date. Use YYYY-MM-DD." });
+
+    const sql = `
+    INSERT INTO ExpenseMaster (
+        \`Prefix\`,
+        \`Name\`,
+        \`Date\`,
+        \`Company_Name\`,
+        \`Expense_Type\`,
+        \`Expense_Amount\`,
+        \`Expense_Towards\`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
+    const values = [
+        'EXP', empName, expenseDate, clientName, expenseType, expenseAmount, expenseTowards
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to save expense:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        res.status(201).json({ success: true, message: "Expense added successfully.", id: result.insertId });
     });
 });
 
@@ -894,6 +967,57 @@ app.put("/api/projects/:id", (req, res) => {
             return res.status(404).json({ error: "Project record not found or no values changed." });
         }
         res.json({ success: true, message: "Project updated successfully." });
+    });
+});
+
+// UPDATE EXPENSE DETAILS IN ExpenseMaster
+app.put("/api/expenses/:id", (req, res) => {
+    const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
+
+    const empName = clean(body.empName);
+    const clientName = clean(body.clientName);
+    const expenseDate = clean(body.expenseDate) || null;
+    const expenseAmount = clean(body.expenseAmount) || null;
+    const expenseType = clean(body.expenseType) || null;
+    const expenseTowards = clean(body.expenseTowards) || null;
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    if (!clientName) return res.status(400).json({ error: "Client name is required." });
+    if (!expenseDate) return res.status(400).json({ error: "Expense date is required." });
+    if (!isValidDate(expenseDate)) return res.status(400).json({ error: "Invalid expense date. Use YYYY-MM-DD." });
+    if (!expenseAmount) return res.status(400).json({ error: "Expense amount is required." });
+
+    const today = new Date();
+    const modifiedOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+
+    const sql = `
+    UPDATE ExpenseMaster
+    SET
+        \`Company_Name\` = ?,
+        \`Date\` = ?,
+        \`Expense_Amount\` = ?,
+        \`Expense_Type\` = ?,
+        \`Expense_Towards\` = ?
+    WHERE \`id\` = ?
+    `;
+    const values = [
+         clientName, expenseDate, expenseAmount, expenseType, expenseTowards, req.params.id
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to update Expense:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ error: "Expense record not found or no values changed." });
+        }
+        res.json({ success: true, message: "Expense updated successfully." });
     });
 });
 
