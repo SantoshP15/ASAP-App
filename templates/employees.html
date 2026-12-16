@@ -245,7 +245,7 @@
             const employee = Object.fromEntries(formData.entries());
 
             try {
-                const response = await fetch("http://localhost:3000/api/employees", {
+                const response = await fetch("/api/employees", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(employee)

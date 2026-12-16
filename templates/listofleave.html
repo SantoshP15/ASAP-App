@@ -439,7 +439,8 @@
 
                 const formData = new FormData(leaveForm);
                 const client = Object.fromEntries(formData.entries());
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                const apiBase = "" ;
+                // window.location.port === "3000" ? "" : "http://localhost:3000";
 
                 try {
                     const response = await fetch(`${apiBase}/api/leave`, {
@@ -559,9 +560,7 @@
             // Load leaves from API
             window.loadleaves = async function () {
 
-                const apiBase = window.location.port === "3000"
-                    ? ""
-                    : "http://localhost:3000";
+                const apiBase = "" ;
 
                 try {
 
@@ -732,9 +731,7 @@
 
         try {
 
-            const apiBase = window.location.port === "3000"
-                ? ""
-                : "http://localhost:3000";
+            const apiBase = "" ;
 
             const response = await fetch(
                 `${apiBase}/api/leaves/${encodeURIComponent(leaveId)}/decision`,

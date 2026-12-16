@@ -9,6 +9,7 @@
 
     <!-- Dashboard CSS -->
     <link rel="stylesheet" href="../static/project.css">
+    <link rel="stylesheet" href="../static/css/navbar.css">
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -18,91 +19,9 @@
     <div class="dashboard">
 
 
-        <nav class="navbar">
-            <ul class="nav-links">
-                <li>
-                    <a href="./dashboard.html">
-                        <i class="fa-solid fa-house"></i>
-                        Dashboard
-                    </a>
-                </li>
+        <div id="navbar-container"></div>
+            <button type="button" id="toggleSidebarBtn" class="sidebar-emoji-btn" title="Hide Sidebar" aria-label="Toggle Sidebar">&#9664;</button> 
 
-                <li>
-                    <a href="./attendance.html">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Attendance
-                    </a>
-                </li>
-                <li>
-                    <a href="./client.html">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        Client Master
-                    </a>
-                </li>
-                <li>
-                    <a href="project.html">
-                        <i class="fa-solid fa-user"></i>
-                        Project Master
-                    </a>
-                </li>
-
-                <li>
-                    <a href="./database.html">
-                        <i class="fa-solid fa-database"></i>
-                        Database Credentials
-                    </a>
-                </li>
-                <li>
-                    <a href="./employees.html">
-                        <i class="fa-solid fa-users"></i>
-                        ASAP Employees
-                    </a>
-                </li>
-
-                <li>
-                    <a href="./work.html">
-                        <i class="fa-solid fa-briefcase"></i>
-                        Work Scope
-                    </a>
-                </li>
-                <li>
-                    <a href="./tasks.html">
-                        <i class="fa-solid fa-tasks"></i>
-                        Daily Tasks
-                    </a>
-                </li>
-                <li>
-                    <a href="./service.html">
-                        <i class="fa-solid fa-headset"></i>
-                        Tally Service Tracker
-                    </a>
-                </li>
-                <li>
-                    <a href="./expense.html">
-                        <i class="fa-solid fa-envelope"></i>
-                        Expense
-                    </a>
-                </li>
-                <li>
-                    <a href="./enquiry.html">
-                        <i class="fa-solid fa-headset"></i>
-                        Service Enquiries
-                    </a>
-                </li>
-                <li>
-                    <a href="./support.html">
-                        <i class="fa-solid fa-life-ring"></i>
-                        Support Emails
-                    </a>
-                </li>
-                <li>
-                    <a href="./listofleave.html">
-                        <i class="fa-solid fa-calendar-xmark"></i>
-                        List of Leaves
-                    </a>
-                </li>
-            </ul>
-        </nav>
 
 
         <header class="header">
@@ -125,63 +44,24 @@
             </div>
             <div class="table-box">
                 <div class="search-container">
-                    <input type="text" placeholder="Search projects..." id="searchInput">
+                    <input type="text" placeholder="Search service reports..." id="searchInput">
                     <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
                 <div class="project-table">
                     <table>
                         <thead>
                             <tr>
-                                <th>Service Report ID</th>
+                                <th>Service Report No.</th>
                                 <th>Date</th>
                                 <th>Employee</th>
                                 <th>Client Name</th>
                                 <th>Description</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Sample project data -->
                             <tr>
-                                <td>TASK-001</td>
-                                <td>2026-12-31</td>
-                                <td>Palak Shah</td>
-                                <td>ROMIL Jewellery</td>
-                                <td>Add a filter of Size in Customer Profile</td>
-                            </tr>
-                            <tr>
-                                <td>TASK-002</td>
-                                <td>2026-07-01</td>
-                                <td>Parag Jogi</td>
-                                <td>BCCB</td>
-                                <td>Create a Documentation of BVLN</td>
-                            </tr>
-                            <tr>
-                                <td>TASK-003</td>
-                                <td>2026-10-10</td>
-                                <td>Santosh Patil</td>
-                                <td>Sheetal Jewellery</td>
-                                <td>Add MetalGroupName column in view_SalesDetails</td>
-                            </tr>
-                            <tr>
-                                <td>TASK-004</td>
-                                <td>2026-01-01</td>
-                                <td>Palak Shah</td>
-                                <td>Kenvue Pvt. Ltd.</td>
-                                <td>Update Passwords </td>
-                            </tr>
-                            <tr>
-                                <td>TASK-005</td>
-                                <td>2026-07-22</td>
-                                <td>Ashish Patel</td>
-                                <td>AURA Jewels</td>
-                                <td>Match the Material Reuirement Report</td>
-                            </tr>
-                            <tr>
-                                <td>TASK-006</td>
-                                <td>2025-06-17</td>
-                                <td>Siddhi Tarate</td>
-                                <td>ROMIL Jewellery</td>
-                                <td>Format Page of Customer Profile</td>
+                                <td colspan="6">Loading Service Reports...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -195,27 +75,32 @@
             <span class="close-btn" id="closeServiceModal">&times;</span>
             <h2>Add New Service Report</h2>
             <form id="newServiceForm">
+            <p id="serviceFormMessage" role="status" aria-live="polite"></p>
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Service Report No.</label>
-                        <input type="text" name="serviceReportNo">
+                        <input type="text" name="serviceReportNo"
+                        id="serviceReportNo"
+                        readonly
+                        style="background-color: #f1f5f9; cursor: not-allowed;">
                     </div>
                     
                     <!-- Required Dropdown for Client Name -->
                     <div class="form-group">
                         <label>Client Name *</label>
-                        <select name="clientName" required style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
-                            <option value="">Select Client...</option>
-                            <option value="Ramesh">Ramesh</option>
-                            <option value="Suresh">Suresh</option>
-                            <option value="Nilesh">Nilesh</option>
-                        </select>
+                        <select name="clientName" id="locationSelect" required>
+                                <option value="" disabled selected>
+                                    Select Client
+                                </option>
+                            </select>
+
+                            <small id="locationError" class="field-error"></small>
                     </div>
 
                     <div class="form-group">
                         <label>Type of Client</label>
                         <input type="text" name="typeOfClient">
-                    </div>
+                    </div>  
                     <div class="form-group">
                         <label>Contact Person</label>
                         <input type="text" name="contactPerson">
@@ -265,7 +150,7 @@
 
                     <!-- Email Fields -->
                     <div class="form-group">
-                        <label>Email TO</label>
+                        <label>Email to</label>
                         <input type="email" name="emailTo" placeholder="Enter Email TO">
                     </div>
                     <div class="form-group">
@@ -274,44 +159,13 @@
                     </div>
                 </div>
                 <div class="form-actions">
+                    <button type="button" id="cancelServiceForm">Cancel</button>
                     <button type="submit" class="submit-btn">Save Service Report</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- JAVASCRIPT FOR SERVICE REPORT MODAL -->
-    <script>
-        const serviceModal = document.getElementById("serviceModal");
-        const openServiceBtn = document.getElementById("openServiceModalBtn");
-        const closeServiceBtn = document.getElementById("closeServiceModal");
-        const serviceForm = document.getElementById("newServiceForm");
-
-        // Open Modal
-        openServiceBtn.addEventListener("click", function() {
-            serviceModal.style.display = "block";
-        });
-
-        // Close Modal via X button
-        closeServiceBtn.addEventListener("click", function() {
-            serviceModal.style.display = "none";
-        });
-
-        // Close Modal by clicking outside
-        window.addEventListener("click", function(event) {
-            if (event.target == serviceModal) {
-                serviceModal.style.display = "none";
-            }
-        });
-
-        // Handle Form Submission
-        serviceForm.addEventListener("submit", function(event) {
-            event.preventDefault(); 
-            alert("Service Report successfully added!");
-            serviceForm.reset();
-            serviceModal.style.display = "none";
-        });
-    </script>
 
     <!-- USERNAME DISPLAY SCRIPT -->
     <script>
@@ -362,6 +216,277 @@
             });
         });
     </script>
+
+    <!-- DISPLAY SERVICE REPORTS SCRIPT -->
+    <script>
+        // console.log("Employee JavaScript is loaded!");
+        // alert("Employee JavaScript is working!");
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const tableBody = document.querySelector(".project-table tbody");
+            const columns = ["ServiceReportNo", "ReportDate", "TallyExecutive", "ClientName", "Description"];
+            const dateColumns = new Set(["ReportDate"]);
+
+            function displayValue(value, column) {
+                if (value === null || value === undefined) return "";
+                const text = String(value);
+                return dateColumns.has(column) ? text.slice(0, 10) : text;
+            }
+
+            function renderServiceReports(serviceReports) {
+                tableBody.replaceChildren();
+
+                if (serviceReports.length === 0) {
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = columns.length + 1;
+                    cell.textContent = "No service reports found.";
+                    return;
+                }
+
+                serviceReports.forEach(function(serviceReport   ) {
+                    const row = tableBody.insertRow();
+                    columns.forEach(function(column) {
+                        const cell = row.insertCell();
+                        cell.textContent = displayValue(serviceReport[column], column);
+                    });
+                const  actionCell = row.insertCell();
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-btn";
+                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                editButton.addEventListener("click", function() {
+                    window.openEditServiceReportModal(serviceReport);
+                });
+
+                actionCell.appendChild(editButton);
+                });
+            }
+
+            window.loadServiceReports = function() {
+
+                fetch("/api/servicereports")
+                    .then(function(response) {
+
+                        if (!response.ok) {
+                            throw new Error("HTTP Error: " + response.status);
+                        }
+
+                        return response.json();
+                    })
+                    .then(function(serviceReports) {
+
+                        console.log("Service reports received:", serviceReports );
+
+                        if (!Array.isArray(serviceReports)) {
+                            throw new Error("API did not return a service report array.");
+                        }
+
+                        renderServiceReports(serviceReports);
+                    })
+                    .catch(function(error) {
+
+                        console.error("Service report loading error:", error);
+
+                        tableBody.replaceChildren();
+
+                        const row = tableBody.insertRow();
+                        const cell = row.insertCell();
+
+                        cell.colSpan = columns.length + 1;
+                        cell.textContent = "Unable to load service reports. Please try again later.";
+                    });
+            };
+
+            window.loadServiceReports();
+
+            searchInput.addEventListener("input", function() {
+                const searchQuery = searchInput.value.toLowerCase();
+                tableBody.querySelectorAll("tr").forEach(function(row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                });
+            });
+        });
+    </script>
+
+
+    <!-- ADD SERVICE REPORT SCRIPT -->
+    <script>
+            const serviceModal = document.getElementById("serviceModal");
+            const openServiceForm = document.getElementById("openServiceModalBtn");
+            const closeServiceForm = document.getElementById("closeServiceModal");
+            const serviceFormMessage = document.getElementById("serviceFormMessage");
+            const cancelServiceForm = document.getElementById("cancelServiceForm");
+            const apiBase = "" ;
+            // window.location.port === "3000" ? "" : "http://localhost:3000";
+            const serviceForm = document.getElementById("newServiceForm");
+            const saveServiceButton = serviceForm.querySelector('button[type="submit"]');
+            const clientField = document.getElementById("locationSelect");
+            let clientLocations = [];
+            function setServiceFormMessage(message, isError) {
+                serviceFormMessage.textContent = message;
+                serviceFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+            }
+
+            function resetAddServiceForm() {
+                serviceForm.reset();
+                serviceForm .querySelectorAll("input, select, textarea").forEach(function (field) {
+                    field.disabled = false;
+                });
+                saveServiceButton.disabled = false;
+                saveServiceButton.textContent = "Save Service Report";
+                setServiceFormMessage("", false);
+            }
+            async function loadNextServiceReportNumber() {
+                const reportNumberField = serviceForm.elements["serviceReportNo"];
+
+                try {
+                    const response = await fetch("/api/next-servicereport-number");
+
+                    if (!response.ok) {
+                        throw new Error("Unable to generate report number");
+                    }
+
+                    const data = await response.json();
+
+                    reportNumberField.value = data.serviceReportNo;
+
+                } catch (error) {
+                    console.error("Service report number error:", error);
+                    setServiceFormMessage(
+                        "Unable to generate service report number.",
+                        true
+                    );
+                }
+            }
+            async function loadClientLocations() {
+
+                try {   
+                    
+                    const response = await fetch(
+                        `${apiBase}/api/client-locations`,
+                        { cache: "no-store" }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Unable to fetch client locations");
+                    }
+
+                    const locations = await response.json();
+                    console.log("Client API Response:", locations);
+                    if (!Array.isArray(locations)) {
+                        throw new Error("Client locations response is not an array.");
+                    }
+
+                    clientLocations = [
+                        ...new Set(
+                            locations
+                                .filter(location => typeof location === "string")
+                                .map(location => location.trim())
+                                .filter(Boolean)
+                        )
+                    ].sort((a, b) => a.localeCompare(b));
+
+                    renderClientDropdown();
+
+                } catch (error) {
+                    console.error("Client location loading error:", error);
+                    clientField.innerHTML =
+                        '<option value="">Unable to load locations</option>';
+                }
+            }
+            loadClientLocations();
+
+            function renderClientDropdown() {
+                clientField.innerHTML = "";
+
+                const placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = "Select location";
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                clientField.appendChild(placeholder);
+
+                clientLocations.forEach(location => {
+                    const option = document.createElement("option");
+                    option.value = location;
+                    option.textContent = location;
+                    clientField.appendChild(option);
+                });
+            }
+
+            // Open popup
+            openServiceForm.addEventListener("click", async function () {
+                resetAddServiceForm();
+                serviceModal.style.display = "flex";
+
+                await loadNextServiceReportNumber();
+            });
+
+            // Close popup using X button
+            closeServiceForm.addEventListener("click", function () {
+                serviceModal.style.display = "none";
+                resetAddServiceForm();
+            });
+
+            // Close popup using Cancel button
+            cancelServiceForm.addEventListener("click", function () {
+                serviceModal.style.display = "none";
+                resetAddServiceForm();
+            });
+
+            // Close popup by clicking outside
+            serviceModal.addEventListener("click", function (event) {
+                if (event.target === serviceModal) {
+                    serviceModal.style.display = "none";
+                    resetAddServiceForm();
+                }
+            });
+
+            // Save New Service Report & refresh table without reloading page
+            serviceForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                saveServiceButton.disabled = true;
+                setServiceFormMessage("Saving service report...", false);
+
+                const formData = new FormData(serviceForm);
+                const service = Object.fromEntries(formData.entries());
+                const apiBase = "";
+                // window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                try {
+                    console.log("Service Payload:", service);
+                    const response = await fetch(`${apiBase}/api/services`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(service)
+                    });
+                    const data = await response.json();
+
+                    console.log("Server Response:", data);
+
+                    if (!response.ok) {
+                        setServiceFormMessage(data.error || "Unable to save service report.", true);
+                        saveServiceButton.disabled = false;
+                        return;
+                    }
+
+                    setServiceFormMessage("Service report added successfully!", false);
+                    await window.loadServices();
+
+                    setTimeout(function () {
+                        serviceModal.style.display = "none";
+                        resetAddServiceForm();
+                    }, 600);
+                } catch (error) {
+                    console.error("Service save request failed:", error);
+                    setServiceFormMessage("Unable to connect to the server. Please try again.", true);
+                    saveServiceButton.disabled = false;
+                }
+            });
+    </script>
+    <script src="../static/js/navbar.js"></script>
 </body>
 
 </html>

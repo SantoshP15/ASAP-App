@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
+const port = process.env.PORT || 5000;
 
 const requiredDbConfig = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
 const missingDbConfig = requiredDbConfig.filter(
@@ -22,9 +23,9 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/static", express.static(path.join(__dirname, "static")));
- app.get(["/login.html", "/templates/login.html"], (req, res) => {
-    res.redirect("/login4.html");
-});
+//  app.get(["/login.html", "/templates/login.html"], (req, res) => {
+//     res.redirect("/login4.html");
+// });
 app.use("/templates", express.static(path.join(__dirname, "templates")));
 app.use(express.static(path.join(__dirname, "templates")));
 
@@ -235,6 +236,55 @@ app.get("/api/employees", (req, res) => {
         }
 
         res.json(results);
+    });
+});
+
+app.get("/api/servicereports", (req, res) => {
+    const sql = `
+        SELECT
+            s.id AS id,
+            CONCAT(s.Prefix, '-', s.id) AS ServiceReportID,
+            s.ServiceReportNo,
+            s.ReportDate,
+            s.TallyExecutive,
+            s.ClientName,
+            s.Description
+        FROM ServiceReportMaster s
+        ORDER BY s.id ASC
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load service reports:", err);
+            return res.status(500).json({
+                error: "Unable to load service reports."
+            });
+        }
+
+        res.json(results);
+    });
+});
+app.get("/api/next-servicereport-number", (req, res) => {
+    const sql = `
+        SELECT COALESCE(
+            MAX(CAST(SUBSTRING_INDEX(ServiceReportNo, '-', -1) AS UNSIGNED)),
+            0
+        ) + 1 AS nextNumber
+        FROM ServiceReportMaster
+        WHERE ServiceReportNo REGEXP '^SERV-[0-9]+$'
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Error generating service report number:", err);
+            return res.status(500).json({
+                error: "Unable to generate service report number."
+            });
+        }
+
+        res.json({
+            serviceReportNo: `SERV-${results[0].nextNumber}`
+        });
     });
 });
 
@@ -1338,8 +1388,8 @@ db.getConnection((connectionErr, connection) => {
                 return db.end();
             }
 
-            app.listen(3000, () => {
-                console.log("Server running on http://localhost:3000");
+            app.listen(port, () => {
+                console.log(`Server running on http://localhost:${port}`);
             });
         });
     });

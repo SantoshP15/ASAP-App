@@ -9,6 +9,7 @@
 
     <!-- Dashboard CSS -->
     <link rel="stylesheet" href="../static/project.css">
+    <link rel="stylesheet" href="../static/css/navbar.css">
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -18,7 +19,7 @@
     <div class="dashboard">
 
         <div id="navbar-container"></div>
-    
+         <button type="button" id="toggleSidebarBtn" class="sidebar-emoji-btn" title="Hide Sidebar" aria-label="Toggle Sidebar">&#9664;</button> 
 
         <header class="header">
             <h1>ASAP ADVIISORS</h1>
@@ -302,7 +303,7 @@
             }
 
            window.loadWorkScopes = function () {
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                const apiBase = "" ;
 
                 return fetch(`${apiBase}/api/scope`, { cache: "no-store" })
                     .then(function (response) {
@@ -407,7 +408,7 @@
 
                 const formData = new FormData(workForm);
                 const client = Object.fromEntries(formData.entries());
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                const apiBase = "" ;
 
                 try {
                     const response = await fetch(`${apiBase}/api/scope`, {

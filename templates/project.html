@@ -299,7 +299,8 @@
             const closeProjectForm = document.getElementById("closeModal");
             const projectFormMessage = document.getElementById("projectFormMessage");
             const cancelProjectForm = document.getElementById("cancelProjectForm");
-            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const apiBase = "" ;
+            // window.location.port === "3000" ? "" : "http://localhost:3000";
             const projectForm = document.getElementById("newProjectForm");
             const saveProjectButton = projectForm.querySelector('button[type="submit"]');
             const clientField = document.getElementById("locationSelect");
@@ -408,7 +409,8 @@
 
                 const formData = new FormData(projectForm);
                 const project = Object.fromEntries(formData.entries());
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                const apiBase = "";
+                // window.location.port === "3000" ? "" : "http://localhost:3000";
 
                 try {
                     console.log("Project Payload:", project);
@@ -552,7 +554,7 @@
            
 
            window.loadProjects = function () {
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                const apiBase = "" ;
 
                 return fetch(`${apiBase}/api/projects`, { cache: "no-store" })
                     .then(function (response) {
@@ -672,7 +674,7 @@
             const formData = new FormData(editProjectForm);
             const payload = Object.fromEntries(formData.entries());
 
-            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const apiBase = "" ;
             const targetId = payload.projectId ? encodeURIComponent(payload.projectId) : "no-id";
 
             try {
@@ -702,7 +704,7 @@
                 }, 600);
             } catch (error) {
                 console.error("Project update failed:", error);
-                setEditProjectMessage("Cannot reach http://localhost:3000. Run 'node server.js' in your terminal.", true);
+                setEditProjectMessage("Cannot reach http://localhost:{port}. Run 'node server.js' in your terminal.", true);
             } finally {
                 updateProjectBtn.disabled = false;
             }

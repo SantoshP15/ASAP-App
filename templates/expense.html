@@ -328,8 +328,7 @@
 
                 const formData = new FormData(expenseForm);
                 const expense = Object.fromEntries(formData.entries());
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
-                
+                const apiBase = "" ;
 
                 try {
                     console.log("Expense Payload:", expense);
@@ -467,7 +466,8 @@
            
 
            window.loadExpenses = function () {
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                const apiBase = "" ;
+                // window.location.port === "3000" ? "" : "http://localhost:3000";
 
                 const loggedInUser = localStorage.getItem("loggedInUser");
                 const loggedInRole = localStorage.getItem("userRole");
@@ -580,7 +580,7 @@
             const formData = new FormData(editExpenseForm);
             const payload = Object.fromEntries(formData.entries());
 
-            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const apiBase = "" ;
             const targetId = payload.expenseId;
 
             if (!targetId || !Number.isInteger(Number(targetId)) || Number(targetId) <= 0) {
@@ -616,7 +616,7 @@
                 }, 600);
             } catch (error) {
                 console.error("Expense update failed:", error);
-                setEditExpenseMessage("Cannot reach http://localhost:3000. Run 'node server.js' in your terminal.", true);
+                setEditExpenseMessage("Cannot reach http://localhost:{port}. Run 'node server.js' in your terminal.", true);
             } finally {
                 updateExpenseBtn.disabled = false;
             }

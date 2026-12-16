@@ -188,7 +188,8 @@
             const inTimeField = document.querySelector('input[name="in_time"]');
             const outTimeField = document.querySelector('input[name="out_time"]');
             const locationField = document.getElementById("locationSelect");
-            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const apiBase = "" ;
+            // window.location.port === "3000" ? "" : "http://localhost:3000";
             let clientLocations = [];
             const remarksField = document.querySelector('input[name="remarks"]');
             const empNameInput = document.querySelector('input[name="name"]');
@@ -431,22 +432,22 @@ function restoreTodayAttendance(record, rowElement) {
             }
 
 
-            document.querySelectorAll("button:not(#logoutBtn):not(.edit-btn):not(.delete-btn)").forEach(function(btn) {
-                btn.addEventListener("click", function(e) {
-                    if (!locationField.value) {
+            // document.querySelectorAll("button:not(#logoutBtn):not(.edit-btn):not(.delete-btn)").forEach(function(btn) {
+            //     btn.addEventListener("click", function(e) {
+            //         if (!locationField.value) {
                 
-                        e.preventDefault();
-                        e.stopImmediatePropagation();
-                        locationField.classList.add("input-error");
-                        if(locationError){
-                            locationError.textContent = "Please Enter Location First";
-                            locationError.style.display = "block";
-                        }
-                        locationField.focus();
-                    }
-                 }, true);
+            //             e.preventDefault();
+            //             e.stopImmediatePropagation();
+            //             locationField.classList.add("input-error");
+            //             if(locationError){
+            //                 locationError.textContent = "Please Enter Location First";
+            //                 locationError.style.display = "block";
+            //             }
+            //             locationField.focus();
+            //         }
+            //      }, true);
                 
-            });
+            // });
 
 
 

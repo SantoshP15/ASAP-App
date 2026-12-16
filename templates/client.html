@@ -330,7 +330,8 @@
 
                 const formData = new FormData(clientForm);
                 const client = Object.fromEntries(formData.entries());
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                const apiBase = "" ;
+                // window.location.port === "3000" ? "" : "http://localhost:3000";
 
                 try {
                     const response = await fetch(`${apiBase}/api/clients`, {
@@ -433,7 +434,8 @@
             }
 
            window.loadClients = function () {
-                const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+                const apiBase = "" ;
+                // window.location.port === "3000" ? "" : "http://localhost:3000";
 
                 return fetch(`${apiBase}/api/clients`, { cache: "no-store" })
                     .then(function (response) {
@@ -555,7 +557,7 @@
             payload.origContactNo = editClientForm.dataset.origContact || "";
             payload.modifiedBy = localStorage.getItem("loggedInUser") || editClientForm.elements["modifiedBy"].value || "";
 
-            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const apiBase = "" ;
             const targetId = payload.clientId ? encodeURIComponent(payload.clientId) : "no-id";
 
             try {
@@ -585,7 +587,7 @@
                 }, 600);
             } catch (error) {
                 console.error("Client update failed:", error);
-                setEditClientMessage("Cannot reach http://localhost:3000. Run 'node server.js' in your terminal.", true);
+                setEditClientMessage(`Cannot reach http://localhost:${port}. Run 'node server.js' in your terminal.`, true);
             } finally {
                 updateClientBtn.disabled = false;
             }
