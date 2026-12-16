@@ -141,7 +141,7 @@
                             
                         </div>
                     </div>
-                </div>
+                
                 <div class="history-table">
                     <table class="attendance-history">
                         <thead>
@@ -175,7 +175,7 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+    
 
         </main>
     </div>
@@ -188,8 +188,7 @@
             const inTimeField = document.querySelector('input[name="in_time"]');
             const outTimeField = document.querySelector('input[name="out_time"]');
             const locationField = document.getElementById("locationSelect");
-            const apiBase = "" ;
-            // window.location.port === "3000" ? "" : "http://localhost:3000";
+            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
             let clientLocations = [];
             const remarksField = document.querySelector('input[name="remarks"]');
             const empNameInput = document.querySelector('input[name="name"]');
@@ -432,22 +431,22 @@ function restoreTodayAttendance(record, rowElement) {
             }
 
 
-            // document.querySelectorAll("button:not(#logoutBtn):not(.edit-btn):not(.delete-btn)").forEach(function(btn) {
-            //     btn.addEventListener("click", function(e) {
-            //         if (!locationField.value) {
+            document.querySelectorAll("button:not(#logoutBtn):not(#toggleSidebarBtn):not(#searchAttendance):not(#resetAttendance):not(.edit-btn):not(.delete-btn)").forEach(function(btn) {
+                btn.addEventListener("click", function(e) {
+                    if (!locationField.value) {
                 
-            //             e.preventDefault();
-            //             e.stopImmediatePropagation();
-            //             locationField.classList.add("input-error");
-            //             if(locationError){
-            //                 locationError.textContent = "Please Enter Location First";
-            //                 locationError.style.display = "block";
-            //             }
-            //             locationField.focus();
-            //         }
-            //      }, true);
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        locationField.classList.add("input-error");
+                        if(locationError){
+                            locationError.textContent = "Please Enter Location First";
+                            locationError.style.display = "block";
+                        }
+                        locationField.focus();
+                    }
+                 }, true);
                 
-            // });
+            });
 
 
 
@@ -631,5 +630,230 @@ function restoreTodayAttendance(record, rowElement) {
         });
     </script>
     <script src="../static/js/navbar.js"></script>
+ <script>
+     document.addEventListener("DOMContentLoaded", function () {
+         const toggleBtn = document.getElementById("toggleSidebarBtn");
+         const brandTitle = document.querySelector(".header h1");
+         const navContainer = document.getElementById("navbar-container");
+
+         function prepareNavLabels() {
+             document.querySelectorAll(".navbar li a").forEach(function (link) {
+                 if (!link.title) {
+                     link.title = link.textContent.trim();
+                 }
+                 if (!link.querySelector(".nav-label")) {
+                     Array.from(link.childNodes).forEach(function (node) {
+                         if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== "") {
+                             const span = document.createElement("span");
+                             span.className = "nav-label";
+                             span.textContent = node.textContent.trim();
+                             link.replaceChild(span, node);
+                         }
+                     });
+                 }
+             });
+         }
+
+         function setSidebarHidden(isHidden) {
+             prepareNavLabels();
+             document.body.classList.toggle("sidebar-hidden", isHidden);
+
+             if (toggleBtn) {
+                 toggleBtn.innerHTML = isHidden ? "&#9776;" : "&#9664;";
+                 toggleBtn.title = isHidden ? "Show Sidebar" : "Hide Sidebar";
+             }
+         }
+
+         prepareNavLabels();
+
+         // Start collapsed on mobile/tablet screens so the form has full width immediately
+         if (window.innerWidth <= 768) {
+             setSidebarHidden(true);
+         }
+
+         if (navContainer) {
+             const observer = new MutationObserver(prepareNavLabels);
+             observer.observe(navContainer, { childList: true, subtree: true });
+         }
+
+         if (toggleBtn && !toggleBtn.dataset.sidebarBound) {
+             toggleBtn.dataset.sidebarBound = "true";
+             toggleBtn.addEventListener("click", function () {
+                 const isCurrentlyHidden = document.body.classList.contains("sidebar-hidden");
+                 setSidebarHidden(!isCurrentlyHidden);
+             });
+         }
+
+         if (brandTitle && !brandTitle.dataset.sidebarBound) {
+             brandTitle.dataset.sidebarBound = "true";
+             brandTitle.title = "Open Sidebar";
+             brandTitle.addEventListener("click", function () {
+                 setSidebarHidden(false);
+             });
+         }
+     });
+ </script>
+ 
+
+ <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const selectEl = document.getElementById("locationSelect");
+            if (!selectEl || selectEl.dataset.customized) return;
+            selectEl.dataset.customized = "true";
+            selectEl.classList.add("native-select-hidden");
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "custom-select-wrapper";
+
+            const trigger = document.createElement("div");
+            trigger.className = "custom-select-trigger is-placeholder";
+            trigger.setAttribute("role", "combobox");
+            trigger.setAttribute("tabindex", "0");
+            trigger.setAttribute("aria-expanded", "false");
+
+            const selectedText = document.createElement("span");
+            selectedText.className = "selected-text";
+            selectedText.textContent = "Select location";
+            trigger.appendChild(selectedText);
+
+            const menu = document.createElement("div");
+            menu.className = "custom-select-menu";
+
+            const searchBox = document.createElement("div");
+            searchBox.className = "custom-select-search-box";
+            const searchInput = document.createElement("input");
+            searchInput.type = "text";
+            searchInput.placeholder = "Search location...";
+            searchBox.appendChild(searchInput);
+
+            const optionsList = document.createElement("ul");
+            optionsList.className = "custom-select-options";
+
+            menu.appendChild(searchBox);
+            menu.appendChild(optionsList);
+            wrapper.appendChild(trigger);
+            wrapper.appendChild(menu);
+
+            selectEl.parentNode.insertBefore(wrapper, selectEl.nextSibling);
+
+            function syncTriggerState() {
+                const isDisabled = selectEl.disabled || selectEl.classList.contains("locked-input");
+                trigger.classList.toggle("locked-input", isDisabled);
+                trigger.classList.toggle("input-error", selectEl.classList.contains("input-error"));
+
+                if (isDisabled) {
+                    wrapper.classList.remove("open");
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+
+                const selectedOpt = selectEl.options[selectEl.selectedIndex];
+                if (selectEl.value) {
+                    selectedText.textContent = (selectedOpt && selectedOpt.textContent) || selectEl.value;
+                    trigger.classList.remove("is-placeholder");
+                } else {
+                    selectedText.textContent = (selectedOpt && selectedOpt.textContent) || "Select location";
+                    trigger.classList.add("is-placeholder");
+                }
+            }
+
+            function renderCustomOptions(filterText = "") {
+                const query = filterText.trim().toLowerCase();
+                optionsList.innerHTML = "";
+                let count = 0;
+
+                Array.from(selectEl.options).forEach(function (opt) {
+                    if (!opt.value) return;
+                    if (query && !opt.textContent.toLowerCase().includes(query)) return;
+
+                    const li = document.createElement("li");
+                    li.textContent = opt.textContent;
+                    if (opt.value === selectEl.value) {
+                        li.classList.add("active");
+                    }
+
+                    li.addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        selectEl.value = opt.value;
+                        selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+                        wrapper.classList.remove("open");
+                        trigger.setAttribute("aria-expanded", "false");
+                        syncTriggerState();
+                        renderCustomOptions();
+                    });
+
+                    optionsList.appendChild(li);
+                    count++;
+                });
+
+                if (count === 0) {
+                    const emptyLi = document.createElement("li");
+                    emptyLi.className = "empty-msg";
+                    emptyLi.textContent = selectEl.options.length <= 1 ? "No locations available" : "No matching location";
+                    optionsList.appendChild(emptyLi);
+                }
+            }
+
+            trigger.addEventListener("click", function (e) {
+                e.stopPropagation();
+                if (selectEl.disabled || selectEl.classList.contains("locked-input")) return;
+
+                const willOpen = !wrapper.classList.contains("open");
+                wrapper.classList.toggle("open", willOpen);
+                trigger.setAttribute("aria-expanded", String(willOpen));
+
+                if (willOpen) {
+                    searchInput.value = "";
+                    renderCustomOptions();
+                    setTimeout(function () {
+                        searchInput.focus();
+                    }, 10);
+                }
+            });
+
+            trigger.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    trigger.click();
+                } else if (e.key === "Escape") {
+                    wrapper.classList.remove("open");
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            searchInput.addEventListener("click", function (e) {
+                e.stopPropagation();
+            });
+
+            searchInput.addEventListener("input", function () {
+                renderCustomOptions(searchInput.value);
+            });
+
+            document.addEventListener("click", function (e) {
+                if (!wrapper.contains(e.target)) {
+                    wrapper.classList.remove("open");
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            const observer = new MutationObserver(function (mutations) {
+                renderCustomOptions(searchInput.value);
+                syncTriggerState();
+                mutations.forEach(function (m) {
+                    if (m.attributeName === "class" && selectEl.classList.contains("input-error")) {
+                        trigger.focus();
+                    }
+                });
+            });
+
+            observer.observe(selectEl, {
+                childList: true,
+                attributes: true,
+                attributeFilter: ["disabled", "class"]
+            });
+
+            renderCustomOptions();
+            syncTriggerState();
+        });
+    </script>
 </body>
 </html>

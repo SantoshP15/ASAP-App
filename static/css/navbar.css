@@ -142,28 +142,35 @@ body.sidebar-hidden .content {
    RESPONSIVE SIDEBAR
 ========================= */
 @media (max-width: 768px) {
+    .sidebar-emoji-btn {
+        left: 9px !important;
+    }
+
     .navbar {
-        width: 180px !important;
-        padding: 14px 10px 50px !important;
+        width: 220px !important;
+        padding: 14px 13px 50px !important;
+        box-shadow: 6px 0 24px rgba(10, 23, 70, 0.28) !important;
     }
 
     .navbar li a {
         height: 28px !important;
         padding: 0 10px !important;
-        gap: 8px !important;
-        font-size: 13px !important;
+        gap: 12px !important;
+        font-size: 14px !important;
     }
 
     .content {
-        margin-left: 180px !important;
+        margin-left: 56px !important;
+        padding: 92px 14px 20px !important;
     }
 
     body.sidebar-hidden .navbar {
-        width: 64px !important;
-        padding: 14px 13px 50px !important;
+        width: 56px !important;
+        padding: 14px 9px 50px !important;
+        box-shadow: none !important;
     }
 
     body.sidebar-hidden .content {
-        margin-left: 64px !important;
+        margin-left: 56px !important;
     }
 }
