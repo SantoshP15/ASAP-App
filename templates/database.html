@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Project Master | Database Credentials</title>
+    <title>Database Master | Database Credentials</title>
 
     <!-- Dashboard CSS -->
     <link rel="stylesheet" href="../static/project.css">
@@ -41,7 +41,7 @@
                 </div>
             <div class="table-box">
                 <div class="search-container">
-                    <input type="text" placeholder="Search projects..." id="searchInput">
+                    <input type="text" placeholder="Search database..." id="searchInput">
                     <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
             <div class="project-table">
@@ -52,52 +52,13 @@
                             <th>Client Name</th>
                             <th>Database Name</th>
                             <th>Created By</th>
-                            <th>Created Date</th>
+                            <th>Username</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Sample database credential data -->
                         <tr>
-                            <td>DB001</td>    
-                            <td>ROMIL Jewellery</td>
-                            <td>Power BI</td>
-                            <td>Ashutosh Joshi</td>
-                            <td>2026-12-31</td>
-                        </tr>
-                        <tr>
-                            <td>DB002</td>    
-                            <td>Sheetal Jewellery</td>
-                            <td>SQL Server</td>
-                            <td>Ashutosh Joshi</td>
-                            <td>2025-04-01</td>
-                        </tr>
-                        <tr>
-                            <td>DB003</td>    
-                            <td>ISHNA Wheels</td>
-                            <td>Remote Connection</td>
-                            <td>Ashutosh Joshi</td>
-                            <td>2023-01-01</td>
-                            </tr>
-                        <tr>
-                            <td>DB004</td>    
-                            <td>Kenvue Pvt. Ltd.</td>
-                            <td>Island</td>
-                            <td>Ashutosh Joshi</td>
-                            <td>2026-01-01</td>
-                        </tr>
-                        <tr>
-                            <td>DB005</td>    
-                            <td>AURA Jewels</td>
-                            <td>Sophos VPN</td>
-                            <td>Ashutosh Joshi</td>     
-                            <td>2026-01-01</td>
-                        </tr>
-                        <tr>
-                            <td>DB006</td>    
-                            <td>BCCB</td>
-                            <td>Admin Portal</td>
-                            <td>Ashutosh Joshi</td>
-                            <td>2026-01-01</td>
+                            <td colspan="6">Loading credentials...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -105,8 +66,7 @@
             </div>  
         </main>   
         </div>
-        </main>   
-    </div>
+        
 
     <!-- 1. PASTE THE MODAL HTML HERE -->
     <div id="dbModal" class="modal">
@@ -114,6 +74,7 @@
             <span class="close-btn" id="closeDbModal">&times;</span>
             <h2>Add Database Details</h2>
             <form id="newDbForm">
+                    <p id="databaseFormMessage" role="status" aria-live="polite"></p>
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Company Name *</label>
@@ -150,39 +111,163 @@
                     </div>
                 </div>
                 <div class="form-actions">
+                    <button type="button" id="cancelDatabaseForm">Cancel</button>
                     <button type="submit" class="submit-btn">Save Details</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- 2. PASTE THE JAVASCRIPT HERE -->
+    <!-- ADD DATABSE CREDENTIALS SCRIPT -->
     <script>
-        const dbModal = document.getElementById("dbModal");
-        const openDbBtn = document.getElementById("openDbModalBtn");
-        const closeDbBtn = document.getElementById("closeDbModal");
-        const dbForm = document.getElementById("newDbForm");
-
-        openDbBtn.addEventListener("click", function() {
-            dbModal.style.display = "block";
-        });
-
-        closeDbBtn.addEventListener("click", function() {
-            dbModal.style.display = "none";
-        });
-
-        window.addEventListener("click", function(event) {
-            if (event.target == dbModal) {
-                dbModal.style.display = "none";
+            const DatabaseModal = document.getElementById("dbModal");
+            const openDatabaseForm = document.getElementById("openDbModalBtn");
+            const closeDatabaseForm = document.getElementById("closeDbModal");
+            const DatabaseFormMessage = document.getElementById("databaseFormMessage");
+            const cancelDatabaseForm = document.getElementById("cancelDatabaseForm");
+            const apiBase = "" ;
+            // window.location.port === "3000" ? "" : "http://localhost:3000";
+            const DatabaseForm = document.getElementById("newDbForm");
+            const saveDatabaseButton = DatabaseForm.querySelector('button[type="submit"]');
+            const clientField = document.getElementById("locationSelect");
+            let clientLocations = [];
+            function setDatabaseFormMessage(message, isError) {
+                DatabaseFormMessage.textContent = message;
+                DatabaseFormMessage.style.color = isError ? "#b91c1c" : "#166534";
             }
-        });
 
-        dbForm.addEventListener("submit", function(event) {
-            event.preventDefault(); 
-            alert("Database details successfully added!");
-            dbForm.reset();
-            dbModal.style.display = "none";
-        });
+            function resetAddDatabaseForm() {
+                DatabaseForm.reset();
+                DatabaseForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                    field.disabled = false;
+                });
+                saveDatabaseButton.disabled = false;
+                saveDatabaseButton.textContent = "Save Database";
+                setDatabaseFormMessage("", false);
+            }
+            async function loadClientLocations() {
+
+                try {   
+                    
+                    const response = await fetch(
+                        `${apiBase}/api/client-locations`,
+                        { cache: "no-store" }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Unable to fetch client locations");
+                    }
+
+                    const locations = await response.json();
+                    console.log("Client API Response:", locations);
+                    if (!Array.isArray(locations)) {
+                        throw new Error("Client locations response is not an array.");
+                    }
+
+                    clientLocations = [
+                        ...new Set(
+                            locations
+                                .filter(location => typeof location === "string")
+                                .map(location => location.trim())
+                                .filter(Boolean)
+                        )
+                    ].sort((a, b) => a.localeCompare(b));
+
+                    renderClientDropdown();
+
+                } catch (error) {
+                    console.error("Client location loading error:", error);
+                    clientField.innerHTML =
+                        '<option value="">Unable to load locations</option>';
+                }
+            }
+            loadClientLocations();
+
+            function renderClientDropdown() {
+                clientField.innerHTML = "";
+
+                const placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = "Select location";
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                clientField.appendChild(placeholder);
+
+                clientLocations.forEach(location => {
+                    const option = document.createElement("option");
+                    option.value = location;
+                    option.textContent = location;
+                    clientField.appendChild(option);
+                });
+            }
+
+            // Open popup
+            openDatabaseForm.addEventListener("click", function () {
+                resetAddDatabaseForm();
+                DatabaseModal.style.display = "flex";
+            });
+
+            // Close popup using X button
+            closeDatabaseForm.addEventListener("click", function () {
+                DatabaseModal.style.display = "none";
+                resetAddDatabaseForm();
+            });
+
+            // Close popup using Cancel button
+            cancelDatabaseForm.addEventListener("click", function () {
+                DatabaseModal.style.display = "none";
+                resetAddDatabaseForm();
+            });
+
+            // Close popup by clicking outside
+            DatabaseModal.addEventListener("click", function (event) {
+                if (event.target === DatabaseModal) {
+                    DatabaseModal.style.display = "none";
+                    resetAddDatabaseForm();
+                }
+            });
+
+            
+            DatabaseForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                saveDatabaseButton.disabled = true;
+                setDatabaseFormMessage("Saving database...", false);
+
+                const formData = new FormData(DatabaseForm);
+                const database = Object.fromEntries(formData.entries());
+                const apiBase = "";
+                // window.location.port === "3000" ? "" : "http://localhost:3000";
+
+                try {
+                    console.log("Database Payload:", database);
+                    const response = await fetch(`${apiBase}/api/database`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(database)
+                    });
+                    const data = await response.json();
+
+                    console.log("Server Response:", data);
+
+                    if (!response.ok) {
+                        setDatabaseFormMessage(data.error || "Unable to save database.", true);
+                        saveDatabaseButton.disabled = false;
+                        return;
+                    }
+
+                    setDatabaseFormMessage("Database added successfully!", false);
+                    await window.loadDatabase();
+
+                    setTimeout(function () {
+                        DatabaseModal.style.display = "none";
+                        resetAddDatabaseForm();
+                    }, 600);
+                } catch (error) {
+                    console.error("Database save request failed:", error);
+                    setDatabaseFormMessage("Unable to connect to the server. Please try again.", true);
+                    saveDatabaseButton.disabled = false;
+                }
+            });
     </script>
 
     <!-- USERNAME DISPLAY SCRIPT -->
@@ -234,6 +319,106 @@
             });
         });
     </script>
+
+    <!-- DISPLAY DATABASE CREDENTIALS SCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.getElementById("searchInput");
+            const tableBody = document.querySelector(".project-table tbody");
+            
+            const columns = [
+                "DatabaseID",
+                "CompanyName",
+                "DatabaseName",
+                "CreatedBy",
+                "Username"
+            ];
+            const dateColumns = new Set(["CreatedOn", "ModifiedOn"]);
+
+            function displayValue(value, column) {
+                if (value === null || value === undefined) return "";
+                const text = String(value);
+                return dateColumns.has(column) ? text.slice(0, 10) : text;
+            }
+            
+
+            function renderDatabase(database) {
+                tableBody.replaceChildren();
+
+                if (database.length === 0) {
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = columns.length+1;
+                    cell.textContent = "No database credentials found.";
+                    return;
+                }
+
+                database.forEach(function(database) {
+                    const row = tableBody.insertRow();
+                    columns.forEach(function(column) {
+                        const cell = row.insertCell();
+                        cell.textContent = displayValue(database[column], column);
+                    });
+                const  actionCell = row.insertCell();
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-btn";
+                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                editButton.addEventListener("click", function() {
+                    window.openEditDatabaseModal(database);
+                });
+
+                actionCell.appendChild(editButton);
+                });
+            }
+           
+
+           window.loadDatabase = function () {
+                const apiBase = "" ;
+
+                return fetch(`${apiBase}/api/database`, { cache: "no-store" })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error("HTTP Error: " + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(function (database) {
+                        if (!Array.isArray(database)) {
+                            throw new Error("API did not return a database array.");
+                        }
+
+                        renderDatabase(database);
+
+                        const searchQuery = searchInput.value.toLowerCase();
+                        if (searchQuery) {
+                            tableBody.querySelectorAll("tr").forEach(function (row) {
+                                row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                            });
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error("Database Credentials loading error:", error);
+                        tableBody.replaceChildren();
+
+                        const row = tableBody.insertRow();
+                        const cell = row.insertCell();
+                        cell.colSpan = columns.length + 1;
+                        cell.textContent = "Unable to load database credentials. Please try again later.";
+                    });
+            };
+            window.loadDatabase();
+
+            searchInput.addEventListener("input", function() {
+                const searchQuery = searchInput.value.toLowerCase();
+                tableBody.querySelectorAll("tr").forEach(function(row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
+                });
+            });
+        });
+    </script>
+
     <script src="../static/js/navbar.js"></script>
 </body>
 </html>

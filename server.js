@@ -362,6 +362,26 @@ app.get("/api/projects", (req, res) => {
     });
 });
 
+app.get("/api/database", (req, res) => {
+    const sql = `
+        SELECT
+        CONCAT(d.Prefix, '-', d.id) AS DatabaseID,
+        d.CompanyName AS CompanyName,
+        d.DatabaseName AS DatabaseName,
+        d.Createdby AS CreatedBy,
+        d.Username AS Username
+        FROM DatabaseMaster d
+    `;
+
+    db.query(sql, (err, results) => {
+        if (err) {
+            console.error("Failed to load darabase credentials:", err.message);
+            return res.status(500).json({ error: "Unable to load database credentials." });
+        }
+        res.json(results);
+    });
+});
+
 app.get("/api/scope", (req, res) => {
     const sql = `
     SELECT
@@ -675,6 +695,87 @@ app.post("/api/projects", (req, res) => {
             return res.status(500).json({ error: err.message });
         }
         res.status(201).json({ success: true, message: "Project added successfully.", id: result.insertId });
+    });
+});
+
+// ADD NEW DATABSE CREDENTIALS – INSERT INTO MYSQL
+app.post("/api/database", (req, res) => {
+    const body = req.body || {};
+
+    const clean = (value) =>
+        typeof value === "string" ? value.trim() : "";
+
+    const companyName = clean(body.companyName);
+    const dbName = clean(body.dbName);
+    const userName = clean(body.userName);
+    const password = clean(body.password);
+    const createdBy = clean(body.createdBy);
+    const createdOn = clean(body.createdOn) || null;
+    const modifiedBy = clean(body.modifiedBy) || null;
+
+    // datetime-local returns YYYY-MM-DDTHH:mm
+    const modifiedOn = clean(body.modifiedOn)
+        ? clean(body.modifiedOn).replace("T", " ") + ":00"
+        : null;
+
+    if (!companyName) {
+        return res.status(400).json({ error: "Company name is required." });
+    }
+
+    if (!dbName) {
+        return res.status(400).json({ error: "Database name is required." });
+    }
+
+    if (!userName) {
+        return res.status(400).json({ error: "Username is required." });
+    }
+
+    if (!password) {
+        return res.status(400).json({ error: "Password is required." });
+    }
+
+    const sql = `
+        INSERT INTO DatabaseMaster (
+            Prefix,
+            DatabaseName,
+            CompanyName,
+            Createdby,
+            Modifiedby,
+            Password,
+            Username,
+            createdon,
+            modifiedon
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const values = [
+        "DB",
+        dbName,
+        companyName,
+        createdBy || null,
+        modifiedBy,
+        password,
+        userName,
+        createdOn,
+        modifiedOn
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to save database details:", err);
+
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
+        res.status(201).json({
+            success: true,
+            message: "Database details added successfully.",
+            id: result.insertId,
+            DatabaseID: `DB-${result.insertId}`
+        });
     });
 });
 
