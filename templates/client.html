@@ -234,7 +234,7 @@
             </div>
         </form>
     </div>
-</div>                 
+</div>                   
 
                 </div>
             </div>
@@ -261,7 +261,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td colspan="9">Loading Clients...</td>
+                            <td colspan="10" class="table-message-cell">Loading Clients...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -300,17 +300,20 @@
             openClientForm.addEventListener("click", function () {
                 resetAddClientForm();
                 clientModal.style.display = "flex";
+                document.body.classList.add("modal-open");
             });
 
             // Close popup using X button
             closeClientForm.addEventListener("click", function () {
                 clientModal.style.display = "none";
+                document.body.classList.remove("modal-open");
                 resetAddClientForm();
             });
 
             // Close popup using Cancel button
             cancelClientForm.addEventListener("click", function () {
                 clientModal.style.display = "none";
+                document.body.classList.remove("modal-open");
                 resetAddClientForm();
             });
 
@@ -394,6 +397,10 @@
                 "TypeofClient", "CompanyName", "TallyNetID", "CreatedName",
                 "CreatedOn", "TSSExpiryDate", "ContactPerson", "Location", "Status"
             ];
+            const columnLabels = [
+                "Client Type", "Client Name", "Tally.net ID", "Created By",
+                "Created On", "TSS Expiry Date", "Contact Person", "Location", "Status"
+            ];
             const dateColumns = new Set(["CreatedOn", "TSSExpiryDate"]);
 
             function displayValue(value, column) {
@@ -408,28 +415,33 @@
                 if (clients.length === 0) {
                     const row = tableBody.insertRow();
                     const cell = row.insertCell();
-                    cell.colSpan = columns.length;
+                    cell.colSpan = columns.length + 1;
+                    cell.className = "table-message-cell";
                     cell.textContent = "No clients found.";
                     return;
                 }
 
-                clients.forEach(function(client) {
+                clients.forEach(function (client) {
                     const row = tableBody.insertRow();
-                    columns.forEach(function(column) {
+                    columns.forEach(function (column, index) {
                         const cell = row.insertCell();
+                        cell.setAttribute("data-label", columnLabels[index]);
                         cell.textContent = displayValue(client[column], column);
                     });
-                const  actionCell = row.insertCell();
 
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "edit-btn";
-                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                editButton.addEventListener("click", function() {
-                    window.openEditClientModal(client);
-                });
+                    const actionCell = row.insertCell();
+                    actionCell.setAttribute("data-label", "Actions");
+                    actionCell.className = "action-cell";
 
-                actionCell.appendChild(editButton);
+                    const editButton = document.createElement("button");
+                    editButton.type = "button";
+                    editButton.className = "edit-btn";
+                    editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                    editButton.addEventListener("click", function () {
+                        window.openEditClientModal(client);
+                    });
+
+                    actionCell.appendChild(editButton);
                 });
             }
 

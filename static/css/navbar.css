@@ -174,3 +174,22 @@ body.sidebar-hidden .content {
         margin-left: 56px !important;
     }
 }
+
+/* Keep modals above the fixed header and sidebar */
+.modal {
+    z-index: 10000;
+}
+
+/* Lock page scrolling and hide the toggle button while any modal is open */
+body.modal-open {
+    overflow: hidden;
+}
+
+body.modal-open #toggleSidebarBtn,
+body.modal-open .sidebar-emoji-btn,
+body:has(.modal[style*="display: flex"]) #toggleSidebarBtn,
+body:has(.modal[style*="display: flex"]) .sidebar-emoji-btn,
+body:has(.modal[style*="display: block"]) #toggleSidebarBtn,
+body:has(.modal[style*="display: block"]) .sidebar-emoji-btn {
+    display: none !important;
+}

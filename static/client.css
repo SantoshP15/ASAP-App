@@ -179,6 +179,52 @@ body {
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
+
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 360px;
+}
+
+.search-container input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1e293b;
+    background-color: #f8fafc;
+    outline: none;
+}
+
+.search-container input:focus {
+    border-color: #154ea3;
+    background-color: #ffffff;
+}
+
+.search-container button {
+    width: 42px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #154ea3;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.search-container button:hover {
+    background-color: #0f3b7a;
+}
 /* =========================
    TABLE
 ========================= */
@@ -246,15 +292,6 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
-@media (max-width: 768px) {
-    .project-table th,
-    .project-table td {
-        padding: 12px;
-        font-size: 12px;
-    }
-}
-
 
 /* ===== Add New Client Popup ===== */
 
@@ -413,3 +450,240 @@ body {
 .edit-btn:active {
     transform: translateY(1px);
 }
+
+
+@media (max-width: 768px) {
+    .header {
+        padding: 0 14px;
+        gap: 10px;
+    }
+
+    .header h1 {
+        font-size: 15px;
+        white-space: nowrap;
+    }
+
+    #displayUserName {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .content {
+        padding: 90px 12px 24px;
+        gap: 14px;
+    }
+
+    .title {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .title h1 {
+        font-size: 20px;
+    }
+
+    .title p {
+        font-size: 13px;
+    }
+
+    .title .Date {
+        width: 100%;
+    }
+
+    .client-btn {
+        width: 100%;
+        height: 44px;
+    }
+
+    .table-box {
+        padding: 14px;
+    }
+
+    .search-container {
+        max-width: 100%;
+    }
+
+    .search-container input {
+        font-size: 16px;
+    }
+
+    .project-table {
+        max-height: 60vh;
+    }
+
+    .project-table th,
+    .project-table td {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .modal {
+        padding: 12px;
+    }
+
+    .modal-content {
+        width: 100%;
+        padding: 16px;
+        max-height: 90vh;
+        max-height: 90dvh;
+    }
+
+    .modal-header h2 {
+        font-size: 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .form-buttons {
+        flex-direction: column-reverse;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    .form-buttons button {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+/* Phone card view for client table */
+@media (max-width: 640px) {
+    .project-table {
+        max-height: none;
+        margin-top: 14px;
+        background-color: transparent;
+        box-shadow: none;
+        border: none;
+        overflow-x: visible;
+        overflow-y: visible;
+    }
+
+    .project-table table,
+    .project-table tbody,
+    .project-table tr,
+    .project-table td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .project-table thead {
+        display: none;
+    }
+
+    .project-table tbody tr {
+        height: auto;
+        margin-bottom: 12px;
+        padding: 8px 14px;
+        background-color: #ffffff !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .project-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        height: auto;
+        max-height: none;
+        padding: 8px 0;
+        border-bottom: 1px solid #f1f5f9;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        overflow: visible;
+        text-align: right;
+        font-size: 13px;
+    }
+
+    .project-table tbody tr:last-child td:not(.action-cell):not(.table-message-cell) {
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .project-table tbody td::before {
+        content: attr(data-label);
+        flex: 0 0 42%;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .project-table tbody td[data-label="Client Name"] {
+        color: #0a1746;
+        font-weight: 700;
+        font-size: 13.5px;
+    }
+
+    .project-table tbody td.action-cell,
+    .project-table tbody tr:last-child td.action-cell {
+        display: block;
+        padding: 12px 0 4px;
+        border-bottom: none;
+        text-align: center;
+    }
+
+    .project-table tbody td.action-cell::before,
+    .project-table tbody td.table-message-cell::before {
+        display: none;
+    }
+
+    .project-table tbody td.action-cell .edit-btn {
+        width: 100%;
+        min-height: 40px;
+    }
+
+    .project-table tbody td.table-message-cell,
+    .project-table tbody tr:last-child td.table-message-cell {
+        display: block;
+        padding: 18px 10px;
+        border-bottom: none;
+        text-align: center;
+    }
+}
+
+@media (max-width: 420px) {
+    .header {
+        padding: 0 10px;
+    }
+
+    .header h1 {
+        font-size: 14px;
+    }
+
+    #displayUserName {
+        max-width: 85px;
+    }
+
+    .title,
+    .table-box {
+        padding: 12px;
+    }
+
+    .project-table tbody tr {
+        padding: 8px 12px;
+    }
+}       
