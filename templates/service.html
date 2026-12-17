@@ -53,7 +53,7 @@
                             <tr>
                                 <th>Service Report No.</th>
                                 <th>Date</th>
-                                <th>Employee</th>
+                                <th>Tally Executive</th>
                                 <th>Client Name</th>
                                 <th>Description</th>
                                 <th>Actions</th>
@@ -69,7 +69,7 @@
             </div>
         </main>
     </div>
-    <!-- SERVICE REPORT MODAL POPUP -->
+    <!-- ADD SERVICE REPORT MODAL POPUP -->
     <div id="serviceModal" class="modal">
         <div class="modal-content">
             <span class="close-btn" id="closeServiceModal">&times;</span>
@@ -80,7 +80,7 @@
                     <div class="form-group">
                         <label>Service Report No.</label>
                         <input type="text" name="serviceReportNo"
-                        id="serviceReportNo"
+                        id="addserviceReportNo"
                         readonly
                         style="background-color: #f1f5f9; cursor: not-allowed;">
                     </div>
@@ -88,13 +88,113 @@
                     <!-- Required Dropdown for Client Name -->
                     <div class="form-group">
                         <label>Client Name *</label>
-                        <select name="clientName" id="locationSelect" required>
+                        <select name="clientName" id="addlocationSelect" required>
                                 <option value="" disabled selected>
                                     Select Client
                                 </option>
                             </select>
 
-                            <small id="locationError" class="field-error"></small>
+                            <small id="addlocationError" class="field-error"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Type of Client</label>
+                        <input type="text" name="typeOfClient">
+                    </div>  
+                    <div class="form-group">
+                        <label>Contact Person *</label>
+                        <input type="text" name="contactPerson" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <input type="text" name="designation">
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" name="reportDate" required>
+                    </div>
+                    
+                    <!-- Description field spanning both columns -->
+                    <div class="form-group full-width">
+                        <label>Description *</label>
+                        <textarea name="description" rows="4" placeholder="Enter description details..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duration (In Minutes) *</label>
+                        <input type="number" name="duration" required min="1" placeholder="Enter duration in minutes" error-message="Please enter a valid duration in minutes.">
+                    </div>
+                    <div class="form-group">
+                        <label>Client Interaction</label>
+                        <input type="text" name="clientInteraction" value="Online" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label>Type of Work</label>
+                        <select name="typeOfWork" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                            <option value="">Select Type...</option>
+                            <option value="External">External</option>
+                            <option value="Internal">Internal</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tally Executive</label>
+                        <select name="tallyExecutive" id ="addTallyExecutive" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                            <option value="">Select Executive...</option>
+                        </select>
+                    </div>
+
+                    <!-- Email Fields -->
+                    <div class="form-group">
+                        <label>Email to</label>
+                        <input type="email" name="emailTo" placeholder="Enter Email to">
+                    </div>
+                    <div class="form-group">
+                        <label>Email CC</label>
+                        <input type="email" name="emailCc" placeholder="Enter Email CC">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="cancelServiceForm">Cancel</button>
+                    <button type="submit" class="submit-btn">Save Service Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+     <!-- Edit Service Report Popup -->
+    <div id="editServiceReportModal" class="modal">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Edit Service Report</h2>
+                <button type="button" id="closeEditServiceReportForm" class="close-btn" hidden>
+                    &times;
+                </button>
+            </div>
+
+            <form id="editServiceReportForm">
+                <p id="editServiceReportFormMessage" role="status" aria-live="polite"></p>
+                <input type="hidden" name="serviceReportId">
+                <input type="hidden" name="serialNumber">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Service Report No.</label>
+                        <input type="text" name="serviceReportNo"
+                        id="editserviceReportNo"
+                        readonly
+                        style="background-color: #f1f5f9; cursor: not-allowed;">
+                    </div>
+                    
+                    <!-- Required Dropdown for Client Name -->
+                    <div class="form-group">
+                        <label>Client Name *</label>
+                        <select name="clientName" id="editlocationSelect" required>
+                                <option value="" disabled selected>
+                                    Select Client
+                                </option>
+                            </select>
+
+                            <small id="editlocationError" class="field-error"></small>
                     </div>
 
                     <div class="form-group">
@@ -138,13 +238,8 @@
                     </div>
                     <div class="form-group">
                         <label>Tally Executive</label>
-                        <select name="tallyExecutive" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                        <select name="tallyExecutive" id="editTallyExecutiveSelect" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
                             <option value="">Select Executive...</option>
-                            <option value="Santosh Patil">Santosh Patil</option>
-                            <option value="Palak Shah">Palak Shah</option>
-                            <option value="Parag Jogi">Parag Jogi</option>
-                            <option value="Ashish Patel">Ashish Patel</option>
-                            <option value="Archana Kamath">Archana Kamath</option>
                         </select>
                     </div>
 
@@ -158,9 +253,10 @@
                         <input type="email" name="emailCc" placeholder="Enter Email CC">
                     </div>
                 </div>
-                <div class="form-actions">
-                    <button type="button" id="cancelServiceForm">Cancel</button>
-                    <button type="submit" class="submit-btn">Save Service Report</button>
+
+                <div class="form-buttons">
+                    <button type="button" id="cancelEditServiceReportForm">Cancel</button>
+                    <button type="submit" id="updateServiceReportBtn">Update Service Report</button>
                 </div>
             </form>
         </div>
@@ -219,111 +315,140 @@
 
     <!-- DISPLAY SERVICE REPORTS SCRIPT -->
     <script>
-        // console.log("Employee JavaScript is loaded!");
-        // alert("Employee JavaScript is working!");
-        document.addEventListener("DOMContentLoaded", function() {
+        
+        document.addEventListener("DOMContentLoaded", function () {
+
             const searchInput = document.getElementById("searchInput");
             const tableBody = document.querySelector(".project-table tbody");
-            const columns = ["ServiceReportNo", "ReportDate", "TallyExecutive", "ClientName", "Description"];
-            const dateColumns = new Set(["ReportDate"]);
+
+            const columns = [
+                "ServiceReportNo",
+                "ReportDate",
+                "TallyExecutive",
+                "ClientName",
+                "Description"
+            ];
 
             function displayValue(value, column) {
                 if (value === null || value === undefined) return "";
+
                 const text = String(value);
-                return dateColumns.has(column) ? text.slice(0, 10) : text;
+
+                return column === "ReportDate" ? text.slice(0, 10) : text;
             }
 
             function renderServiceReports(serviceReports) {
+
                 tableBody.replaceChildren();
 
                 if (serviceReports.length === 0) {
                     const row = tableBody.insertRow();
                     const cell = row.insertCell();
-                    cell.colSpan = columns.length + 1;
+                    cell.colSpan = 6;
                     cell.textContent = "No service reports found.";
                     return;
                 }
 
-                serviceReports.forEach(function(serviceReport   ) {
+                serviceReports.forEach(function (serviceReport) {
+
                     const row = tableBody.insertRow();
-                    columns.forEach(function(column) {
+
+                    columns.forEach(function (column) {
                         const cell = row.insertCell();
                         cell.textContent = displayValue(serviceReport[column], column);
                     });
-                const  actionCell = row.insertCell();
 
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "edit-btn";
-                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                editButton.addEventListener("click", function() {
-                    window.openEditServiceReportModal(serviceReport);
+                    const actionCell = row.insertCell();
+
+                    const editButton = document.createElement("button");
+                    editButton.type = "button";
+                    editButton.className = "edit-btn";
+                    editButton.innerHTML =
+                        '<i class="fa-solid fa-pen-to-square"></i> Edit';
+
+                    editButton.addEventListener("click", function () {
+                        window.openEditServiceReportModal(serviceReport);
+                    });
+
+                    actionCell.appendChild(editButton);
                 });
 
-                actionCell.appendChild(editButton);
+                applySearch();
+            }
+
+            function applySearch() {
+                const searchQuery = searchInput.value.toLowerCase().trim();
+
+                tableBody.querySelectorAll("tr").forEach(function (row) {
+                    row.style.display = row.textContent.toLowerCase().includes(searchQuery)
+                        ? ""
+                        : "none";
                 });
             }
 
-            window.loadServiceReports = function() {
+            window.loadServiceReports = async function () {
 
-                fetch("/api/servicereports")
-                    .then(function(response) {
-
-                        if (!response.ok) {
-                            throw new Error("HTTP Error: " + response.status);
-                        }
-
-                        return response.json();
-                    })
-                    .then(function(serviceReports) {
-
-                        console.log("Service reports received:", serviceReports );
-
-                        if (!Array.isArray(serviceReports)) {
-                            throw new Error("API did not return a service report array.");
-                        }
-
-                        renderServiceReports(serviceReports);
-                    })
-                    .catch(function(error) {
-
-                        console.error("Service report loading error:", error);
-
-                        tableBody.replaceChildren();
-
-                        const row = tableBody.insertRow();
-                        const cell = row.insertCell();
-
-                        cell.colSpan = columns.length + 1;
-                        cell.textContent = "Unable to load service reports. Please try again later.";
+                try {
+                    const response = await fetch("/api/servicereports", {
+                        cache: "no-store"
                     });
+
+                    if (!response.ok) {
+                        throw new Error("HTTP Error: " + response.status);
+                    }
+
+                    const serviceReports = await response.json();
+
+                    if (!Array.isArray(serviceReports)) {
+                        throw new Error("API did not return an array.");
+                    }
+
+                    console.log("Service Reports:", serviceReports);
+
+                    renderServiceReports(serviceReports);
+
+                } catch (error) {
+
+                    console.error("Service report loading error:", error);
+
+                    tableBody.replaceChildren();
+
+                    const row = tableBody.insertRow();
+                    const cell = row.insertCell();
+
+                    cell.colSpan = 6;
+                    cell.textContent = "Unable to load service reports.";
+                }
             };
 
-            window.loadServiceReports();
+            searchInput.addEventListener("input", applySearch);
 
-            searchInput.addEventListener("input", function() {
-                const searchQuery = searchInput.value.toLowerCase();
-                tableBody.querySelectorAll("tr").forEach(function(row) {
-                    row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
-                });
-            });
+            window.loadServiceReports();
         });
     </script>
 
 
     <!-- ADD SERVICE REPORT SCRIPT -->
     <script>
+            
             const serviceModal = document.getElementById("serviceModal");
             const openServiceForm = document.getElementById("openServiceModalBtn");
             const closeServiceForm = document.getElementById("closeServiceModal");
             const serviceFormMessage = document.getElementById("serviceFormMessage");
             const cancelServiceForm = document.getElementById("cancelServiceForm");
-            const apiBase = "" ;
-            // window.location.port === "3000" ? "" : "http://localhost:3000";
+
             const serviceForm = document.getElementById("newServiceForm");
             const saveServiceButton = serviceForm.querySelector('button[type="submit"]');
-            const clientField = document.getElementById("locationSelect");
+
+            const addClientField = document.getElementById("addlocationSelect");
+            const editClientField = document.getElementById("editlocationSelect");
+            const addTallyExecutiveField = document.getElementById("addTallyExecutive");
+            const editTallyExecutiveField = document.getElementById("editTallyExecutiveSelect");
+
+            const apiBase = "";
             let clientLocations = [];
+            let tallyExecutives = [];
+
             function setServiceFormMessage(message, isError) {
                 serviceFormMessage.textContent = message;
                 serviceFormMessage.style.color = isError ? "#b91c1c" : "#166534";
@@ -331,16 +456,14 @@
 
             function resetAddServiceForm() {
                 serviceForm.reset();
-                serviceForm .querySelectorAll("input, select, textarea").forEach(function (field) {
-                    field.disabled = false;
-                });
+
                 saveServiceButton.disabled = false;
                 saveServiceButton.textContent = "Save Service Report";
+
                 setServiceFormMessage("", false);
             }
-            async function loadNextServiceReportNumber() {
-                const reportNumberField = serviceForm.elements["serviceReportNo"];
 
+            async function loadNextServiceReportNumber() {
                 try {
                     const response = await fetch("/api/next-servicereport-number");
 
@@ -350,41 +473,139 @@
 
                     const data = await response.json();
 
-                    reportNumberField.value = data.serviceReportNo;
+                    serviceForm.elements["serviceReportNo"].value =
+                        data.serviceReportNo || "";
 
                 } catch (error) {
                     console.error("Service report number error:", error);
-                    setServiceFormMessage(
-                        "Unable to generate service report number.",
-                        true
-                    );
+                    setServiceFormMessage("Unable to generate service report number.", true);
                 }
             }
-            async function loadClientLocations() {
 
-                try {   
-                    
-                    const response = await fetch(
-                        `${apiBase}/api/client-locations`,
-                        { cache: "no-store" }
-                    );
+            function renderClientDropdown() {
+
+                [addClientField, editClientField].forEach(dropdown => {
+
+                    if (!dropdown) return;
+
+                    const previousValue = dropdown.value;
+
+                    dropdown.innerHTML = "";
+
+                    const placeholder = document.createElement("option");
+                    placeholder.value = "";
+                    placeholder.textContent = "Select Client";
+                    placeholder.disabled = true;
+
+                    dropdown.appendChild(placeholder);
+
+                    clientLocations.forEach(location => {
+                        const option = document.createElement("option");
+                        option.value = location;
+                        option.textContent = location;
+                        dropdown.appendChild(option);
+                    });
+
+                    dropdown.value = clientLocations.includes(previousValue)
+                        ? previousValue
+                        : "";
+                });
+            }
+
+            function renderTallyExecutiveDropdown() {
+
+                [addTallyExecutiveField, editTallyExecutiveField].forEach(dropdown => {
+
+                    if (!dropdown) return;
+
+                    const previousValue = dropdown.value;
+
+                    dropdown.innerHTML = "";
+
+                    const placeholder = document.createElement("option");
+                    placeholder.value = "";
+                    placeholder.textContent = "Select Tally Executive";
+                    placeholder.disabled = true;
+
+                    dropdown.appendChild(placeholder);
+
+                    tallyExecutives.forEach(executive => {
+                        const option = document.createElement("option");
+                        option.value = executive;
+                        option.textContent = executive;
+                        dropdown.appendChild(option);
+                    });
+
+                    dropdown.value = tallyExecutives.includes(previousValue)
+                        ? previousValue
+                        : "";
+                });
+            }
+
+            async function loadTallyExecutives() {
+                try {
+                    const response = await fetch(`${apiBase}/api/employees`, {
+                        cache: "no-store"
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Unable to fetch tally executives");
+                    }
+
+                    const executives = await response.json();
+
+                    if (!Array.isArray(executives)) {
+                        throw new Error("Invalid tally executives response");
+                    }
+
+                    tallyExecutives = [
+                        ...new Set(
+                            executives.map(executive =>
+                                typeof executive === "string"
+                                    ? executive.trim()
+                                    : String(executive.Name || "").trim()
+                            ).filter(Boolean)
+                        )
+                    ].sort((a, b) => a.localeCompare(b));
+
+                    renderTallyExecutiveDropdown();
+
+                } catch (error) {
+                    console.error("Tally executive loading error:", error);
+
+                    addTallyExecutiveField.innerHTML =
+                        '<option value="">Unable to load tally executives</option>';
+
+                    editTallyExecutiveField.innerHTML =
+                        '<option value="">Unable to load tally executives</option>';
+                }
+            }
+
+            loadTallyExecutives();
+
+            async function loadClientLocations() {
+                try {
+                    const response = await fetch(`${apiBase}/api/client-locations`, {
+                        cache: "no-store"
+                    });
 
                     if (!response.ok) {
                         throw new Error("Unable to fetch client locations");
                     }
 
                     const locations = await response.json();
-                    console.log("Client API Response:", locations);
+
                     if (!Array.isArray(locations)) {
-                        throw new Error("Client locations response is not an array.");
+                        throw new Error("Invalid client locations response");
                     }
 
                     clientLocations = [
                         ...new Set(
-                            locations
-                                .filter(location => typeof location === "string")
-                                .map(location => location.trim())
-                                .filter(Boolean)
+                            locations.map(location =>
+                                typeof location === "string"
+                                    ? location.trim()
+                                    : String(location.location || "").trim()
+                            ).filter(Boolean)
                         )
                     ].sort((a, b) => a.localeCompare(b));
 
@@ -392,51 +613,40 @@
 
                 } catch (error) {
                     console.error("Client location loading error:", error);
-                    clientField.innerHTML =
+
+                    addClientField.innerHTML =
+                        '<option value="">Unable to load locations</option>';
+
+                    editClientField.innerHTML =
                         '<option value="">Unable to load locations</option>';
                 }
             }
+
             loadClientLocations();
 
-            function renderClientDropdown() {
-                clientField.innerHTML = "";
-
-                const placeholder = document.createElement("option");
-                placeholder.value = "";
-                placeholder.textContent = "Select location";
-                placeholder.disabled = true;
-                placeholder.selected = true;
-                clientField.appendChild(placeholder);
-
-                clientLocations.forEach(location => {
-                    const option = document.createElement("option");
-                    option.value = location;
-                    option.textContent = location;
-                    clientField.appendChild(option);
-                });
-            }
-
-            // Open popup
+            // Open Add Service Report
             openServiceForm.addEventListener("click", async function () {
+
                 resetAddServiceForm();
+
                 serviceModal.style.display = "flex";
 
                 await loadNextServiceReportNumber();
             });
 
-            // Close popup using X button
+            // Close using X
             closeServiceForm.addEventListener("click", function () {
                 serviceModal.style.display = "none";
                 resetAddServiceForm();
             });
 
-            // Close popup using Cancel button
+            // Close using Cancel
             cancelServiceForm.addEventListener("click", function () {
                 serviceModal.style.display = "none";
                 resetAddServiceForm();
             });
 
-            // Close popup by clicking outside
+            // Close by clicking outside
             serviceModal.addEventListener("click", function (event) {
                 if (event.target === serviceModal) {
                     serviceModal.style.display = "none";
@@ -444,45 +654,247 @@
                 }
             });
 
-            // Save New Service Report & refresh table without reloading page
+            // Save Service Report
             serviceForm.addEventListener("submit", async function (event) {
+
                 event.preventDefault();
+
                 saveServiceButton.disabled = true;
                 setServiceFormMessage("Saving service report...", false);
 
                 const formData = new FormData(serviceForm);
                 const service = Object.fromEntries(formData.entries());
-                const apiBase = "";
-                // window.location.port === "3000" ? "" : "http://localhost:3000";
 
                 try {
+
                     console.log("Service Payload:", service);
-                    const response = await fetch(`${apiBase}/api/services`, {
+
+                    const response = await fetch(`${apiBase}/api/servicereport`, {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
                         body: JSON.stringify(service)
                     });
+
                     const data = await response.json();
 
                     console.log("Server Response:", data);
 
                     if (!response.ok) {
-                        setServiceFormMessage(data.error || "Unable to save service report.", true);
+                        setServiceFormMessage(
+                            data.error || "Unable to save service report.",
+                            true
+                        );
+
                         saveServiceButton.disabled = false;
                         return;
                     }
 
                     setServiceFormMessage("Service report added successfully!", false);
-                    await window.loadServices();
+
+                    await window.loadServiceReports();
 
                     setTimeout(function () {
                         serviceModal.style.display = "none";
                         resetAddServiceForm();
                     }, 600);
+
                 } catch (error) {
+
                     console.error("Service save request failed:", error);
-                    setServiceFormMessage("Unable to connect to the server. Please try again.", true);
+
+                    setServiceFormMessage(
+                        "Unable to connect to the server. Please try again.",
+                        true
+                    );
+
                     saveServiceButton.disabled = false;
+                }
+            });
+    </script>
+
+    <!-- EDIT service SCRIPT -->
+    <script>
+       
+            const editServiceReportModal =
+                document.getElementById("editServiceReportModal");
+
+            const closeEditServiceReportForm =
+                document.getElementById("closeEditServiceReportForm");
+
+            const cancelEditServiceReportForm =
+                document.getElementById("cancelEditServiceReportForm");
+
+            const editServiceReportForm =
+                document.getElementById("editServiceReportForm");
+
+            const editServiceReportFormMessage =
+                document.getElementById("editServiceReportFormMessage");
+
+            const updateServiceReportBtn =
+                document.getElementById("updateServiceReportBtn");
+
+            function setEditServiceReportMessage(message, isError) {
+                editServiceReportFormMessage.textContent = message;
+
+                editServiceReportFormMessage.style.color =
+                    isError ? "#b91c1c" : "#166534";
+            }
+
+            function formatServiceDate(value) {
+
+                if (!value) return "";
+
+                const rawDate = String(value).slice(0, 10);
+
+                if (/^\d{2}-\d{2}-\d{4}$/.test(rawDate)) {
+                    return rawDate.split("-").reverse().join("-");
+                }
+
+                return /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+                    ? rawDate
+                    : "";
+            }
+
+            // Open Edit Modal
+            window.openEditServiceReportModal = function (serviceReport) {
+
+                setEditServiceReportMessage("", false);
+
+                const recordId = serviceReport.ServiceReportNo ?? "";
+                // serviceReport.id ?? serviceReport.SrNo ?? "";
+
+                editServiceReportForm.elements["serviceReportId"].value = recordId;
+                editServiceReportForm.elements["serialNumber"].value = recordId;
+
+                editServiceReportForm.elements["serviceReportNo"].value =
+                    serviceReport.ServiceReportNo || "";
+
+                editServiceReportForm.elements["clientName"].value =
+                    serviceReport.ClientName || "";
+
+                editServiceReportForm.elements["typeOfClient"].value =
+                    serviceReport.TypeOfClient || "";
+
+                editServiceReportForm.elements["contactPerson"].value =
+                    serviceReport.ContactPerson || "";
+
+                editServiceReportForm.elements["designation"].value =
+                    serviceReport.Designation || "";
+
+                editServiceReportForm.elements["reportDate"].value =
+                    formatServiceDate(serviceReport.ReportDate);
+
+                editServiceReportForm.elements["description"].value =
+                    serviceReport.Description || "";
+
+                editServiceReportForm.elements["duration"].value =
+                    serviceReport.Duration ?? "";
+
+                editServiceReportForm.elements["clientInteraction"].value =
+                    serviceReport.ClientInteraction || "Online";
+
+                editServiceReportForm.elements["typeOfWork"].value =
+                    serviceReport.TypeOfWork || "";
+
+                editServiceReportForm.elements["tallyExecutive"].value =
+                    serviceReport.TallyExecutive || "";
+
+                editServiceReportForm.elements["emailTo"].value =
+                    serviceReport.EmailTo || "";
+
+                editServiceReportForm.elements["emailCc"].value =
+                    serviceReport.EmailCc || "";
+
+                editServiceReportModal.style.display = "flex";
+            };
+
+            // Close Edit Modal
+            closeEditServiceReportForm.addEventListener("click", function () {
+                editServiceReportModal.style.display = "none";
+            });
+
+            cancelEditServiceReportForm.addEventListener("click", function () {
+                editServiceReportModal.style.display = "none";
+            });
+
+            editServiceReportModal.addEventListener("click", function (event) {
+                if (event.target === editServiceReportModal) {
+                    editServiceReportModal.style.display = "none";
+                }
+            });
+
+            // Update Service Report
+            editServiceReportForm.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                updateServiceReportBtn.disabled = true;
+
+                setEditServiceReportMessage("Updating service report...", false);
+
+                const formData = new FormData(editServiceReportForm);
+                const payload = Object.fromEntries(formData.entries());
+
+                const targetId = payload.serviceReportId
+                    ? encodeURIComponent(payload.serviceReportId)
+                    : "no-id";
+
+                try {
+
+                    console.log("Update Payload:", payload);
+
+                    const response = await fetch(`/api/services/${targetId}`, {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const rawText = await response.text();
+
+                    let data = {};
+
+                    try {
+                        data = JSON.parse(rawText);
+                    } catch (_) {
+                        data = {
+                            error: `Server returned HTTP ${response.status}.`
+                        };
+                    }
+
+                    if (!response.ok) {
+                        setEditServiceReportMessage(
+                            data.error || `Update failed (HTTP ${response.status}).`,
+                            true
+                        );
+                        return;
+                    }
+
+                    setEditServiceReportMessage(
+                        "Service report updated successfully!",
+                        false
+                    );
+
+                    await window.loadServiceReports();
+
+                    setTimeout(function () {
+                        editServiceReportModal.style.display = "none";
+                    }, 600);
+
+                } catch (error) {
+
+                    console.error("Service report update failed:", error);
+
+                    setEditServiceReportMessage(
+                        "Unable to connect to the server. Please try again.",
+                        true
+                    );
+
+                } finally {
+                    updateServiceReportBtn.disabled = false;
                 }
             });
     </script>

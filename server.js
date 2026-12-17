@@ -248,8 +248,11 @@ app.get("/api/servicereports", (req, res) => {
             s.ReportDate,
             s.TallyExecutive,
             s.ClientName,
-            s.Description
+            s.Description,
+            p.Client_Name,
+            CONCAT(p.Prefix, '-', p.Sr_No) as Project_No
         FROM ServiceReportMaster s
+        left join ProjectMaster p on s.ClientName=p.Client_Name
         ORDER BY s.id ASC
     `;
 
@@ -723,6 +726,111 @@ app.post("/api/expenses", (req, res) => {
     });
 });
 
+// ADD NEW Service Report    – INSERT INTO MYSQL
+
+app.post("/api/servicereport", (req, res) => {
+    const body = req.body || {};
+    const clean = (value) =>
+        typeof value === "string" ? value.trim() : "";
+
+    const serviceReportNo = clean(body.serviceReportNo);
+    const clientName = clean(body.clientName);
+    const typeOfClient = clean(body.typeOfClient) || null;
+    const contactPerson = clean(body.contactPerson) || null;
+    const designation = clean(body.designation) || null;
+    const reportDate = clean(body.reportDate) || null;
+    const description = clean(body.description) || null;
+    const duration = clean(body.duration) || null;
+    const clientInteraction = clean(body.clientInteraction) || null;
+    const typeOfWork = clean(body.typeOfWork) || null;
+    const tallyExecutive = clean(body.tallyExecutive) || null;
+    const emailTo = clean(body.emailTo) || null;
+    const emailCc = clean(body.emailCc) || null;
+
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+        const date = new Date(`${value}T00:00:00Z`);
+
+        return !Number.isNaN(date.getTime()) &&
+            date.toISOString().slice(0, 10) === value;
+    };
+
+    if (!serviceReportNo) {
+        return res.status(400).json({
+            error: "Service report number is required."
+        });
+    }
+
+    if (!clientName) {
+        return res.status(400).json({
+            error: "Client name is required."
+        });
+    }
+
+    if (!reportDate || !isValidDate(reportDate)) {
+        return res.status(400).json({
+            error: "A valid report date is required."
+        });
+    }
+
+    const sql = `
+        INSERT INTO ServiceReportMaster (
+            Prefix,
+            ServiceReportNo,
+            ClientName,
+            TypeOfClient,
+            ContactPerson,
+            Designation,
+            ReportDate,
+            Description,
+            Duration,
+            ClientInteraction,
+            TypeOfWork,
+            TallyExecutive,
+            EmailTo,
+            EmailCc
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const values = [
+        "SERV",
+        serviceReportNo,
+        clientName,
+        typeOfClient,
+        contactPerson,
+        designation,
+        reportDate,
+        description,
+        duration,
+        clientInteraction,
+        typeOfWork,
+        tallyExecutive,
+        emailTo,
+        emailCc
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to save service report:", err);
+
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
+        res.status(201).json({
+            success: true,
+            message: "Service report added successfully.",
+            id: result.insertId,
+            serviceReportNo
+        });
+    });
+});
+
+
 // ADD NEW WORK SCOPE – INSERT INTO MYSQL
 app.post("/api/scope", (req, res) => {
     const body = req.body || {};
@@ -1017,6 +1125,72 @@ app.put("/api/projects/:id", (req, res) => {
             return res.status(404).json({ error: "Project record not found or no values changed." });
         }
         res.json({ success: true, message: "Project updated successfully." });
+    });
+});
+
+// UPDATE SERVICE REPORT DETAILS IN ServiceReportMaster
+app.put("/api/services/:id", (req, res) => {
+    const body = req.body || {};
+    const clean = (value) => typeof value === "string" ? value.trim() : "";
+
+    const serviceReportNo = clean(body.serviceReportNo);
+    const clientName = clean(body.clientName);
+    const typeOfClient = clean(body.typeOfClient) || null;
+    const contactPerson = clean(body.contactPerson) || null;
+    const designation = clean(body.designation) || null;
+    const reportDate = clean(body.reportDate) || null;
+    const description = clean(body.description) || null;
+    const duration = clean(body.duration) || null;
+    const clientInteraction = clean(body.clientInteraction) || null;
+    const typeOfWork = clean(body.typeOfWork) || null;
+    const tallyExecutive = clean(body.tallyExecutive) || null;
+    const emailTo = clean(body.emailTo) || null;
+    const emailCc = clean(body.emailCc) || null;
+
+    const isValidDate = (value) => {
+        if (!value) return true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(`${value}T00:00:00Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    if (!clientName) return res.status(400).json({ error: "Client name is required." });
+    if (!reportDate) return res.status(400).json({ error: "Report date is required." });
+    if (!isValidDate(reportDate)) return res.status(400).json({ error: "Invalid report date. Use YYYY-MM-DD." });
+
+    const today = new Date();
+    const modifiedOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+
+    const sql = `
+    UPDATE ServiceReportMaster
+    SET
+        \`ClientName\` = ?,
+        \`Designation\` = ?,
+        \`ContactPerson\` = ?,
+        \`ReportDate\` = ?,
+        \`Description\` = ?,
+        \`Duration\` = ?,
+        \`ClientInteraction\` = ?,
+        \`TypeOfWork\` = ?,
+        \`TallyExecutive\` = ?,
+        \`EmailTo\` = ?,
+        \`EmailCc\` = ?
+    WHERE \`ServiceReportNo\` = ?
+    `;
+    const values = [
+        clientName, designation, contactPerson, reportDate, description, duration,
+         clientInteraction, typeOfWork, tallyExecutive,
+          emailTo, emailCc, req.params.id
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Failed to update Service Report:", err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ error: "Service Report record not found or no values changed." });
+        }
+        res.json({ success: true, message: "Service Report updated successfully." });
     });
 });
 

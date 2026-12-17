@@ -497,3 +497,20 @@ body {
         grid-column: auto;
     }
 }
+
+#cancelServiceForm {
+    background-color: #ddd;
+    color: #333;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+
+}
+#cancelServiceForm:hover {
+    background-color: #bbb;
+    transform: translateY(-2px);
+}
