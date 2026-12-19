@@ -914,8 +914,6 @@ app.post("/api/servicereport", (req, res) => {
         emailTo,
         emailCc
     ];
-    console.log("Inserted ID:", result.insertId);
-    console.log("Generated Report No:", `SERV-${result.insertId}`);
 
     db.query(sql, values, (err, result) => {
 
