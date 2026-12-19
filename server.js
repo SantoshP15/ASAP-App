@@ -100,7 +100,9 @@ const db = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0,
     dateStrings: true
-});
+})
+
+const promiseDB = db.promise();
 
 function initializeUsersTable(callback) {
     const createUsersTableSql = `
@@ -365,11 +367,16 @@ app.get("/api/projects", (req, res) => {
 app.get("/api/database", (req, res) => {
     const sql = `
         SELECT
+        d.id,
         CONCAT(d.Prefix, '-', d.id) AS DatabaseID,
         d.CompanyName AS CompanyName,
         d.DatabaseName AS DatabaseName,
+        d.Password,
+        d.Createdon,
         d.Createdby AS CreatedBy,
-        d.Username AS Username
+        d.Username AS Username,
+        d.ModifiedBy,
+        d.Modifiedon
         FROM DatabaseMaster d
     `;
 
@@ -710,7 +717,9 @@ app.post("/api/database", (req, res) => {
     const userName = clean(body.userName);
     const password = clean(body.password);
     const createdBy = clean(body.createdBy);
-    const createdOn = clean(body.createdOn) || null;
+    const createdOn = new Date(
+        Date.now() + 5.5 * 60 * 60 * 1000
+        ).toISOString().slice(0, 19).replace("T", " ");
     const modifiedBy = clean(body.modifiedBy) || null;
 
     // datetime-local returns YYYY-MM-DDTHH:mm
@@ -1229,6 +1238,79 @@ app.put("/api/projects/:id", (req, res) => {
     });
 });
 
+
+// UPDATE DATABASE CREDENTIALS IN DatabaseMaster
+app.put("/api/database/:id", (req, res) => {
+
+    const id = Number(req.params.id);
+    const body = req.body || {};
+
+    const clean = value =>
+        typeof value === "string" ? value.trim() : "";
+
+    const companyName = clean(body.editcompanyName);
+    const dbName = clean(body.editdbName);
+    const userName = clean(body.edituserName);
+    const password = clean(body.editpassword);
+    const modifiedBy = clean(body.editmodifiedBy);
+    const modifiedOn = clean(body.editmodifiedOn).replace("T", " ");
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: "Invalid Database ID." });
+    }
+
+    if (!companyName || !dbName || !userName || !modifiedBy || !modifiedOn) {
+        return res.status(400).json({
+            error: "Please fill all required fields."
+        });
+    }
+
+    let sql = `
+        UPDATE DatabaseMaster
+        SET
+            CompanyName = ?,
+            DatabaseName = ?,
+            Username = ?,
+            Modifiedby = ?,
+            Modifiedon = ?
+    `;
+
+    const values = [
+        companyName,
+        dbName,
+        userName,
+        modifiedBy,
+        modifiedOn
+    ];
+
+    if (password) {
+        sql += `, Password = ?`;
+        values.push(password);
+    }
+
+    sql += ` WHERE id = ?`;
+    values.push(id);
+
+    db.query(sql, values, (err, result) => {
+
+        if (err) {
+            console.error("Database update error:", err);
+            return res.status(500).json({ error: err.message });
+        }
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: "Database record not found."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Database credentials updated successfully."
+        });
+    });
+});
+
 // UPDATE SERVICE REPORT DETAILS IN ServiceReportMaster
 app.put("/api/services/:id", (req, res) => {
     const body = req.body || {};
@@ -1641,6 +1723,401 @@ app.get("/api/employeeslist", (req, res) => {
         res.json(results);
     });
 });
+
+
+// const bcrypt = require("bcrypt");
+
+// ==========================================
+// CLOUD MASTER - GET ALL SERVERS
+// ==========================================
+
+app.get("/api/cloudmaster", async (req, res) => {
+    try {
+        const sql = `
+            SELECT
+                id,
+                CONCAT(Prefix, '-', LPAD(id, 4, '0')) AS ServerNo,
+                ClientName,
+                ServerName,
+                StaticIP,
+                Port,
+                LocalIP,
+                UserName,
+                StartDate,
+                RenewDate,
+                RAM,
+                HardDisk,
+                Core,
+                ContactPersonName,
+                ContactNo,
+                Remark
+            FROM CloudMaster
+            ORDER BY id DESC
+        `;
+
+        const [results] = await promiseDB.execute(sql);
+        
+
+        res.status(200).json(results);
+
+    } catch (error) {
+        console.error("Error fetching cloud servers:", error);
+        res.status(500).json({
+            message: "Failed to load cloud servers."
+        });
+    }
+});
+
+
+// ==========================================
+// CLOUD MASTER - ADD NEW SERVER
+// ==========================================
+
+app.post("/api/cloudmaster", async (req, res) => {
+    try {
+        const {
+            clientName,
+            serverName,
+            staticIp,
+            port,
+            localIp,
+            userName,
+            password,
+            startDate,
+            renewDate,
+            ram,
+            hardDisk,
+            core,
+            contactPersonName,
+            contactNo,
+            remark
+        } = req.body;
+
+        if (!clientName || !serverName || !userName || !password) {
+            return res.status(400).json({
+                message: "Client Name, Server Name, Username and Password are required."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 12);
+
+        const sql = `
+            INSERT INTO CloudMaster (
+                ClientName,
+                ServerName,
+                StaticIP,
+                Port,
+                LocalIP,
+                UserName,
+                Password,
+                StartDate,
+                RenewDate,
+                RAM,
+                HardDisk,
+                Core,
+                ContactPersonName,
+                ContactNo,
+                Remark
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `;
+
+        const values = [
+            clientName,
+            serverName,
+            staticIp || null,
+            port || null,
+            localIp || null,
+            userName,
+            hashedPassword,
+            startDate || null,
+            renewDate || null,
+            ram || null,
+            hardDisk || null,
+            core || null,
+            contactPersonName || null,
+            contactNo || null,
+            remark || null
+        ];
+
+        const [result] =await promiseDB.execute(sql, values);
+
+        res.status(201).json({
+            message: "Cloud server added successfully.",
+            id: result.insertId,
+            ServerNo: `SRV-${String(result.insertId).padStart(4, "0")}`
+        });
+
+    } catch (error) {
+        console.error("Error adding cloud server:", error);
+
+        res.status(500).json({
+            message: "Failed to add cloud server."
+        });
+    }
+});
+
+
+// ==========================================
+// CLOUD MASTER - UPDATE SERVER
+// ==========================================
+
+app.put("/api/cloudmaster/:id", async (req, res) => {
+    try {
+        const serverId = Number(req.params.id);
+
+        if (!Number.isInteger(serverId) || serverId <= 0) {
+            return res.status(400).json({
+                message: "Invalid server ID."
+            });
+        }
+
+        const {
+            clientName,
+            serverName,
+            staticIp,
+            port,
+            localIp,
+            userName,
+            password,
+            startDate,
+            renewDate,
+            ram,
+            hardDisk,
+            core,
+            contactPersonName,
+            contactNo,
+            remark
+        } = req.body;
+
+        if (!clientName || !serverName || !userName) {
+            return res.status(400).json({
+                message: "Client Name, Server Name and Username are required."
+            });
+        }
+
+        const fields = [
+            "ClientName = ?",
+            "ServerName = ?",
+            "StaticIP = ?",
+            "Port = ?",
+            "LocalIP = ?",
+            "UserName = ?",
+            "StartDate = ?",
+            "RenewDate = ?",
+            "RAM = ?",
+            "HardDisk = ?",
+            "Core = ?",
+            "ContactPersonName = ?",
+            "ContactNo = ?",
+            "Remark = ?"
+        ];
+
+        const values = [
+            clientName,
+            serverName,
+            staticIp || null,
+            port || null,
+            localIp || null,
+            userName,
+            startDate || null,
+            renewDate || null,
+            ram || null,
+            hardDisk || null,
+            core || null,
+            contactPersonName || null,
+            contactNo || null,
+            remark || null
+        ];
+
+        // Update password only if a new password was entered.
+        if (password && password.trim() !== "") {
+            const hashedPassword = await bcrypt.hash(password, 12);
+            fields.push("Password = ?");
+            values.push(hashedPassword);
+        }
+
+        values.push(serverId);
+
+        const sql = `
+            UPDATE CloudMaster
+            SET ${fields.join(", ")}
+            WHERE id = ?
+        `;
+
+        const [result] = await promiseDB.execute(sql, values);
+
+        if (result.affectedRows === 0) {
+            const [existing] = await db.execute(
+                "SELECT id FROM CloudMaster WHERE id = ?",
+                [serverId]
+            );
+
+            if (existing.length === 0) {
+                return res.status(404).json({
+                    message: "Cloud server not found."
+                });
+            }
+        }
+
+        res.status(200).json({
+            message: "Cloud server updated successfully."
+        });
+
+    } catch (error) {
+        console.error("Error updating cloud server:", error);
+
+        res.status(500).json({
+            message: "Failed to update cloud server."
+        });
+    }
+});
+
+
+// ==========================================
+// CLOUD USER MASTER - GET USERS BY SERVER
+// ==========================================
+
+app.get("/api/cloudmaster/:id/users", async (req, res) => {
+    try {
+        const serverId = Number(req.params.id);
+
+        if (!Number.isInteger(serverId) || serverId <= 0) {
+            return res.status(400).json({
+                message: "Invalid server ID."
+            });
+        }
+
+        const sql = `
+            SELECT
+                id,
+                CloudMasterID,
+                Username,
+                Password
+            FROM CloudUserMaster
+            WHERE CloudMasterID = ?
+            ORDER BY id ASC
+        `;
+
+        const [results] = await promiseDB.execute(sql, [serverId]);
+        // const [results] = await promiseDB.execute(sql);
+        res.status(200).json(results);
+
+    } catch (error) {
+        console.error("Error fetching cloud users:", error);
+
+        res.status(500).json({
+            message: "Failed to load server users."
+        });
+    }
+});
+
+
+// ==========================================
+// CLOUD USER MASTER - ADD MULTIPLE USERS
+// ==========================================
+
+app.post("/api/cloudmaster/:id/users", async (req, res) => {
+    try {
+        const serverId = Number(req.params.id);
+        const { username, password } = req.body;
+
+        if (!Number.isInteger(serverId) || serverId <= 0) {
+            return res.status(400).json({
+                message: "Invalid server ID."
+            });
+        }
+
+        if (!username || !password) {
+            return res.status(400).json({
+                message: "Username and Password are required."
+            });
+        }
+
+        // Check whether the parent server exists.
+        const [server] = await promiseDB.execute(
+            "SELECT id FROM CloudMaster WHERE id = ?",
+            [serverId]
+        );
+
+        if (server.length === 0) {
+            return res.status(404).json({
+                message: "Cloud server not found."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 12);
+
+        const sql = `
+            INSERT INTO CloudUserMaster (
+                CloudMasterID,
+                Username,
+                Password
+            )
+            VALUES (?, ?, ?)
+        `;
+
+        const [result] = await promiseDB.execute(sql, [
+            serverId,
+            username.trim(),
+            hashedPassword
+        ]);
+
+        res.status(201).json({
+            message: "Server user added successfully.",
+            id: result.insertId
+        });
+
+    } catch (error) {
+        console.error("Error adding cloud user:", error);
+
+        res.status(500).json({
+            message: "Failed to add server user."
+        });
+    }
+});
+
+
+// ==========================================
+// CLOUD USER MASTER - DELETE USER
+// ==========================================
+
+app.delete("/api/cloudusers/:id", async (req, res) => {
+    try {
+        const userId = Number(req.params.id);
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            return res.status(400).json({
+                message: "Invalid user ID."
+            });
+        }
+
+        const sql = `
+            DELETE FROM CloudUserMaster
+            WHERE id = ?
+        `;
+
+        const [result] = await db.execute(sql, [userId]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Cloud user not found."
+            });
+        }
+
+        res.status(200).json({
+            message: "Cloud user deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("Error deleting cloud user:", error);
+
+        res.status(500).json({
+            message: "Failed to delete cloud user."
+        });
+    }
+});
+
 
 
 db.getConnection((connectionErr, connection) => {

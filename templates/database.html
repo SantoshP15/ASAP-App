@@ -78,7 +78,13 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Company Name *</label>
-                        <input type="text" name="companyName" required>
+                        <select name="companyName" id="companyName" required>
+                                <option value="" disabled selected>
+                                    Select client
+                                </option>
+                            </select>
+
+                            <small id="locationError" class="field-error"></small>
                     </div>
                     <div class="form-group">
                         <label>Database Name *</label>
@@ -93,26 +99,85 @@
                         <input type="text" name="password" required>
                     </div>
                     <div class="form-group">
-                        <label>Created By *</label>
-                        <input type="text" name="createdBy" required>
+                        <label>Created By</label>
+                        <input type="text" name="createdBy" required readonly>
                     </div>
                     <div class="form-group">
                         <label>Created On </label>
                         <input type="date" name="createdOn">
                     </div>
                     <div class="form-group">
-                        <label>Modified By *</label>
-                        <input type="text" name="modifiedBy" required>
+                        <label>Modified By</label>
+                        <input type="text" name="modifiedBy">
                     </div>
                     <div class="form-group">
-                        <label>Modified On (Date & Time) *</label>
+                        <label>Modified On (Date & Time)</label>
                         <!-- 'datetime-local' allows picking both date and time -->
-                        <input type="datetime-local" name="modifiedOn" required>
+                        <input type="datetime-local" name="modifiedOn">
                     </div>
                 </div>
                 <div class="form-actions">
                     <button type="button" id="cancelDatabaseForm">Cancel</button>
                     <button type="submit" class="submit-btn">Save Details</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+     <!-- Edit Project Popup -->
+    <div id="editDbModal" class="modal">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Edit Database Credentialss</h2>
+                <button type="button" id="closeEditDatabaseForm" class="close-btn">
+                    &times;
+                </button>
+            </div>
+
+            <form id="editDatabaseForm">
+                <p id="editDatabaseFormMessage" role="status" aria-live="polite"></p>
+                <input type="hidden" name="databaseid">
+                <input type="hidden" name="serialNumber">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" name="editcompanyName">
+                    </div>
+                    <div class="form-group">
+                        <label>Database Name *</label>
+                        <input type="text" name="editdbName" >
+                    </div>
+                    <div class="form-group">
+                        <label>User Name *</label>
+                        <input type="text" name="edituserName" >
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="text" name="editpassword">
+                    </div>
+                    <div class="form-group">
+                        <label>Created By *</label>
+                        <input type="text" name="editcreatedBy" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Created On </label>
+                        <input type="datetime" name="editcreatedOn">
+                    </div>
+                    <div class="form-group">
+                        <label>Modified By *</label>
+                        <input type="text" name="editmodifiedBy">
+                    </div>
+                    <div class="form-group">
+                        <label>Modified On (Date & Time) *</label>
+                        <!-- 'datetime-local' allows picking both date and time -->
+                        <input type="datetime" name="editmodifiedOn">
+                    </div>
+                </div>
+                <div class="form-buttons">
+                    <button type="button" id="cancelEditDatabaseForm">Cancel</button>
+                    <button type="submit" id="updateDatabasetBtn">Update Database</button>
                 </div>
             </form>
         </div>
@@ -129,7 +194,7 @@
             // window.location.port === "3000" ? "" : "http://localhost:3000";
             const DatabaseForm = document.getElementById("newDbForm");
             const saveDatabaseButton = DatabaseForm.querySelector('button[type="submit"]');
-            const clientField = document.getElementById("locationSelect");
+            const clientField = document.getElementById("companyName");
             let clientLocations = [];
             function setDatabaseFormMessage(message, isError) {
                 DatabaseFormMessage.textContent = message;
@@ -204,6 +269,9 @@
             // Open popup
             openDatabaseForm.addEventListener("click", function () {
                 resetAddDatabaseForm();
+                const storedUser = localStorage.getItem("loggedInUser");
+
+                DatabaseForm.elements["createdBy"].value = storedUser || "";
                 DatabaseModal.style.display = "flex";
             });
 
@@ -416,6 +484,125 @@
                     row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
                 });
             });
+        });
+    </script>
+
+
+    <!-- EDIT DATABASE CREDENTIALS SCRIPT -->
+    <script>
+        const editDatabaseModal = document.getElementById("editDbModal");
+        const closeEditDatabaseForm = document.getElementById("closeEditDatabaseForm");
+        const cancelEditDatabaseForm = document.getElementById("cancelEditDatabaseForm");
+        const editDatabaseForm = document.getElementById("editDatabaseForm");
+        const editDatabaseFormMessage = document.getElementById("editDatabaseFormMessage");
+        const updateDatabasetBtn = document.getElementById("updateDatabasetBtn");
+
+        function setEditDatabaseMessage(message, isError) {
+            editDatabaseFormMessage.textContent = message;
+            editDatabaseFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+        }
+
+        window.openEditDatabaseModal = function(database) {
+
+            setEditDatabaseMessage("", false);
+
+            editDatabaseForm.elements["databaseid"].value = database.id || "";
+
+            editDatabaseForm.elements["serialNumber"].value = database.id || "";
+
+            editDatabaseForm.elements["editcompanyName"].value = database.CompanyName || "";
+
+            editDatabaseForm.elements["editdbName"].value = database.DatabaseName || "";
+
+            editDatabaseForm.elements["edituserName"].value = database.Username || "";
+
+            editDatabaseForm.elements["editpassword"].value = database.Password || "";
+
+            editDatabaseForm.elements["editcreatedBy"].value = database.CreatedBy || "";
+
+            editDatabaseForm.elements["editcreatedOn"].value = database.Createdon || "";
+                // database.CreatedOn ? String(database.CreatedOn).slice(0, 10) : "";
+
+            editDatabaseForm.elements["editmodifiedBy"].value = database.ModifiedBy || "";
+
+            editDatabaseForm.elements["editmodifiedOn"].value = database.Modifiedon || "";
+                // database.Modifiedon ? String(database.ModifiedOn).replace(" ", "T").slice(0, 16) : "";
+            
+            editDatabaseModal.style.display = "flex";
+        };
+
+        closeEditDatabaseForm.addEventListener("click", function () {
+            editDatabaseModal.style.display = "none";
+        });
+
+        cancelEditDatabaseForm.addEventListener("click", function () {
+            editDatabaseModal.style.display = "none";
+        });
+
+        editDatabaseModal.addEventListener("click", function (event) {
+            if (event.target === editDatabaseModal) {
+                editDatabaseModal.style.display = "none";
+            }
+        });
+
+        editDatabaseForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            updateDatabasetBtn.disabled = true;
+            setEditDatabaseMessage("Updating credentials...", false);
+
+            const formData = new FormData(editDatabaseForm);
+            const payload = Object.fromEntries(formData.entries());
+
+            const loggedInUser = localStorage.getItem("loggedInUser");
+
+            // Automatically set Modified By
+            payload.editmodifiedBy = loggedInUser || "";
+
+            const now = new Date();
+
+            const localDateTime =
+                now.getFullYear() + "-" +
+                String(now.getMonth() + 1).padStart(2, "0") + "-" +
+                String(now.getDate()).padStart(2, "0") + "T" +
+                String(now.getHours()).padStart(2, "0") + ":" +
+                String(now.getMinutes()).padStart(2, "0");
+
+            payload.editmodifiedOn = localDateTime;
+
+            const apiBase = "" ;
+            const targetId = payload.databaseid ? encodeURIComponent(payload.databaseid) : "";
+
+            try {
+                const response = await fetch(`${apiBase}/api/database/${targetId}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = JSON.parse(rawText);
+                } catch (_) {
+                    data = { error: `Server returned HTTP ${response.status}. Restart node server.js.` };
+                }
+
+                if (!response.ok) {
+                    setEditDatabaseMessage(data.error || `Update failed (HTTP ${response.status}).`, true);
+                    return;
+                }
+
+                setEditDatabaseMessage("Project updated successfully!", false);
+                window.loadDatabase();
+                setTimeout(function () {
+                    editDatabaseModal.style.display = "none";
+                }, 600);
+            } catch (error) {
+                console.error("Credentials update failed:", error);
+                setEditDatabaseMessage("Cannot reach http://localhost:{port}. Run 'node server.js' in your terminal.", true);
+            } finally {
+                updateDatabasetBtn.disabled = false;
+            }
         });
     </script>
 
