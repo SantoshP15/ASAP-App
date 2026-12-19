@@ -8,7 +8,8 @@
     <title>Project Master | Employee Dashboard</title>
 
     <!-- Dashboard CSS -->
-    <link rel="stylesheet" href="../static/project.css">
+    <link rel="stylesheet" href="../static/client.css">
+    <link rel="stylesheet" href="../static/project.css"> 
     <link rel="stylesheet" href="../static/css/navbar.css">
 
     <!-- Font Awesome -->
@@ -40,36 +41,95 @@
                     </button>
                 </div>
             </div>
-            <div class="table-box">
+            
+                <div class="table-box">
                 <div class="search-container">
                     <input type="text" placeholder="Search employees..." id="searchInput">
-                    <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <button type="button" id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
+
                 <div class="project-table">
                     <table>
                         <thead>
                             <tr>
                                 <th>Employee ID</th>
                                 <th>Employee Name</th>
+                                <th>Department</th>
                                 <th>Email-ID</th>
                                 <th>Designation</th>
                                 <th>DOB</th>
                                 <th>DOJ</th>
-                                <th>Mobile No</th>
                                 <th>Age</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td colspan="9">Loading employees...</td>
+                            <!-- Sample employee data -->
+                            <!-- <tr>
+                                <td data-label="Employee ID">EMP001</td>
+                                <td data-label="Employee Name">Palak Shah</td>
+                                <td data-label="Department">Power BI</td>
+                                <td data-label="Email-ID">—</td>
+                                <td data-label="Designation">Power BI Developer</td>
+                                <td data-label="DOB">1999-01-01</td>
+                                <td data-label="DOJ">2023-01-01</td>
                             </tr>
+
+                            <tr>
+                                <td data-label="Employee ID">EMP002</td>
+                                <td data-label="Employee Name">Archana Kamath</td>
+                                <td data-label="Department">Implementation</td>
+                                <td data-label="Email-ID">—</td>
+                                <td data-label="Designation">Support</td>
+                                <td data-label="DOB">1987-02-01</td>
+                                <td data-label="DOJ">2019-01-01</td>
+                            </tr>
+
+                            <tr>
+                                <td data-label="Employee ID">EMP003</td>
+                                <td data-label="Employee Name">Chirag Rajput</td>
+                                <td data-label="Department">Support</td>
+                                <td data-label="Email-ID">—</td>
+                                <td data-label="Designation">Tally Executive</td>
+                                <td data-label="DOB">2000-01-01</td>
+                                <td data-label="DOJ">2025-01-01</td>
+                            </tr>
+
+                            <tr>
+                                <td data-label="Employee ID">EMP004</td>
+                                <td data-label="Employee Name">Supriya Sule</td>
+                                <td data-label="Department">Support</td>
+                                <td data-label="Email-ID">—</td>
+                                <td data-label="Designation">Tally Executive</td>
+                                <td data-label="DOB">2006-01-01</td>
+                                <td data-label="DOJ">2025-06-01</td>
+                            </tr>
+
+                            <tr>
+                                <td data-label="Employee ID">EMP005</td>
+                                <td data-label="Employee Name">Shweta Chavan</td>
+                                <td data-label="Department">Admin</td>
+                                <td data-label="Email-ID">—</td>
+                                <td data-label="Designation">Admin</td>
+                                <td data-label="DOB">1990-06-17</td>
+                                <td data-label="DOJ">2026-01-01</td>
+                            </tr>
+
+                            <tr>
+                                <td data-label="Employee ID">EMP006</td>
+                                <td data-label="Employee Name">Siddhi Tarate</td>
+                                <td data-label="Department">Power BI</td>
+                                <td data-label="Email-ID">—</td>
+                                <td data-label="Designation">Developer</td>
+                                <td data-label="DOB">2003-05-17</td>
+                                <td data-label="DOJ">2024-07-01</td>
+                            </tr> -->
                         </tbody>
                     </table>
                 </div>
             </div>
-        </main>
-    </div>
+
+
     <!-- add EMPLOYEE MODAL POPUP -->
     <div id="empModal" class="modal">
         <div class="modal-content">
@@ -301,6 +361,7 @@
                 window.loadEmployees();
                 setTimeout(function() {
                     empeditModal.style.display = "none";
+                    document.body.classList.remove("modal-open");
                 }, 600);
             } catch (error) {
                 console.error("Employee update request failed:", error);
@@ -451,6 +512,55 @@
         });
     </script>
     <script src="../static/js/navbar.js"></script>
+
+    <!-- CARD HEADER LABELS SCRIPT -->
+    <script>
+        (function () {
+            const table = document.querySelector(".project-table table");
+            const tbody = table ? table.querySelector("tbody") : null;
+            if (!table || !tbody) return;
+
+            function applyCardLabels() {
+                // Read every column header name from <thead>
+                const headers = Array.from(table.querySelectorAll("thead th")).map(function (th) {
+                    return th.textContent.trim();
+                });
+
+                tbody.querySelectorAll("tr").forEach(function (row) {
+                    const cells = row.querySelectorAll("td");
+
+                    // Leave "No employees found" / loading message rows unlabelled
+                    if (cells.length === 1 && cells[0].colSpan > 1) {
+                        cells[0].classList.add("table-message-cell");
+                        return;
+                    }
+
+                    cells.forEach(function (cell, index) {
+                        const label = headers[index] || "";
+                        if (label && cell.getAttribute("data-label") !== label) {
+                            cell.setAttribute("data-label", label);
+                        }
+                        if (
+                            label.toLowerCase() === "actions" ||
+                            label.toLowerCase() === "action" ||
+                            cell.querySelector(".edit-btn")
+                        ) {
+                            cell.classList.add("action-cell");
+                        }
+                    });
+                });
+            }
+
+            // Label rows that are already in <tbody>
+            applyCardLabels();
+
+            // Re-run automatically when window.loadEmployees() inserts or updates rows
+            if (window.MutationObserver) {
+                const observer = new MutationObserver(applyCardLabels);
+                observer.observe(tbody, { childList: true, subtree: true });
+            }
+        })();
+    </script> 
 </body>
 
 </html>
