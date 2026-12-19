@@ -6,6 +6,7 @@
   <title>Cloud Master | ASAP Advisors</title>
   <link rel="stylesheet" href="../static/project.css">
   <link rel="stylesheet" href="../static/css/navbar.css">
+  <link rel="stylesheet" href="../static/css/cloudmaster.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <style>
     .table-scroll-wrapper{width:100%;overflow-x:auto}
@@ -157,6 +158,16 @@
   </div>
 </div>
 
+    <!-- LOGGED-IN USER REFRESH -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                window.location.href = "./login4.html";
+                return;
+            }
+         });
+    </script>
 <script src="../static/js/navbar.js"></script>
 <script>
   // Change this only if your API is hosted on a different origin.
@@ -350,8 +361,33 @@
         nameInput.readOnly = true;
         name.appendChild(nameInput);
         const password = document.createElement("div");
-        password.className = "muted";
-        password.value = user.Password ?? "";
+        password.innerHTML = "<label>Password</label>";
+
+        const passwordInput = document.createElement("input");
+        passwordInput.type = "password";
+        passwordInput.value = user.Password ?? "";
+        passwordInput.readOnly = true;
+        password.appendChild(passwordInput);
+
+        // Show/Hide password button
+        const togglePassword = document.createElement("button");
+        togglePassword.type = "button";
+        togglePassword.className = "small-btn";
+        togglePassword.innerHTML = '<i class="fa-solid fa-eye"></i>';
+
+        togglePassword.addEventListener("click", () => {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                togglePassword.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+            } else {
+                passwordInput.type = "password";
+                togglePassword.innerHTML = '<i class="fa-solid fa-eye"></i>';
+            }
+        });
+
+        password.appendChild(togglePassword);
+
+       
         // "Password is stored securely and not displayed.";
         const remove = document.createElement("button");
         remove.type = "button"; remove.className = "secondary-btn"; remove.textContent = "Delete";

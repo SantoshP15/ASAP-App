@@ -269,29 +269,29 @@ app.get("/api/servicereports", (req, res) => {
         res.json(results);
     });
 });
-app.get("/api/next-servicereport-number", (req, res) => {
-    const sql = `
-        SELECT COALESCE(
-            MAX(CAST(SUBSTRING_INDEX(ServiceReportNo, '-', -1) AS UNSIGNED)),
-            0
-        ) + 1 AS nextNumber
-        FROM ServiceReportMaster
-        WHERE ServiceReportNo REGEXP '^SERV-[0-9]+$'
-    `;
+// app.get("/api/next-servicereport-number", (req, res) => {
+//     const sql = `
+//         SELECT COALESCE(
+//             MAX(CAST(SUBSTRING_INDEX(ServiceReportNo, '-', -1) AS UNSIGNED)),
+//             0
+//         ) + 1 AS nextNumber
+//         FROM ServiceReportMaster
+//         WHERE ServiceReportNo REGEXP '^SERV-[0-9]+$'
+//     `;
 
-    db.query(sql, (err, results) => {
-        if (err) {
-            console.error("Error generating service report number:", err);
-            return res.status(500).json({
-                error: "Unable to generate service report number."
-            });
-        }
+//     db.query(sql, (err, results) => {
+//         if (err) {
+//             console.error("Error generating service report number:", err);
+//             return res.status(500).json({
+//                 error: "Unable to generate service report number."
+//             });
+//         }
 
-        res.json({
-            serviceReportNo: `SERV-${results[0].nextNumber}`
-        });
-    });
-});
+//         res.json({
+//             serviceReportNo: `SERV-${results[0].nextNumber}`
+//         });
+//     });
+// });
 
 app.get("/api/clients", (req, res) => {
     const sql = `
@@ -500,7 +500,7 @@ app.get("/api/client-locations", (req, res) => {
             console.error("Failed to load client locations:", err.message);
             return res.status(500).json({ error: "Unable to load client locations." });
         }
-        res.json(results.map((row) => row.location));
+        res.json(results);
     });
 });
 
@@ -839,11 +839,12 @@ app.post("/api/expenses", (req, res) => {
 // ADD NEW Service Report    – INSERT INTO MYSQL
 
 app.post("/api/servicereport", (req, res) => {
+
     const body = req.body || {};
+
     const clean = (value) =>
         typeof value === "string" ? value.trim() : "";
 
-    const serviceReportNo = clean(body.serviceReportNo);
     const clientName = clean(body.clientName);
     const typeOfClient = clean(body.typeOfClient) || null;
     const contactPerson = clean(body.contactPerson) || null;
@@ -867,12 +868,6 @@ app.post("/api/servicereport", (req, res) => {
             date.toISOString().slice(0, 10) === value;
     };
 
-    if (!serviceReportNo) {
-        return res.status(400).json({
-            error: "Service report number is required."
-        });
-    }
-
     if (!clientName) {
         return res.status(400).json({
             error: "Client name is required."
@@ -888,7 +883,6 @@ app.post("/api/servicereport", (req, res) => {
     const sql = `
         INSERT INTO ServiceReportMaster (
             Prefix,
-            ServiceReportNo,
             ClientName,
             TypeOfClient,
             ContactPerson,
@@ -902,12 +896,11 @@ app.post("/api/servicereport", (req, res) => {
             EmailTo,
             EmailCc
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     const values = [
         "SERV",
-        serviceReportNo,
         clientName,
         typeOfClient,
         contactPerson,
@@ -921,22 +914,49 @@ app.post("/api/servicereport", (req, res) => {
         emailTo,
         emailCc
     ];
+    console.log("Inserted ID:", result.insertId);
+    console.log("Generated Report No:", `SERV-${result.insertId}`);
 
     db.query(sql, values, (err, result) => {
+
         if (err) {
-            console.error("Failed to save service report:", err);
+            console.error("Failed to insert service report:", err);
 
             return res.status(500).json({
                 error: err.message
             });
         }
 
-        res.status(201).json({
-            success: true,
-            message: "Service report added successfully.",
-            id: result.insertId,
-            serviceReportNo
-        });
+        const generatedId = result.insertId;
+        const serviceReportNo = `SERV-${generatedId}`;
+
+        const updateSql = `
+            UPDATE ServiceReportMaster
+            SET ServiceReportNo = ?
+            WHERE id = ?
+        `;
+
+        db.query(
+            updateSql,
+            [serviceReportNo, generatedId],
+            (updateErr) => {
+
+                if (updateErr) {
+                    console.error("Failed to update report number:", updateErr);
+
+                    return res.status(500).json({
+                        error: "Report inserted, but report number could not be generated."
+                    });
+                }
+
+                res.status(201).json({
+                    success: true,
+                    message: "Service report added successfully.",
+                    id: generatedId,
+                    serviceReportNo: serviceReportNo
+                });
+            }
+        );
     });
 });
 

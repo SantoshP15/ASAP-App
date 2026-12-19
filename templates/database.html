@@ -359,7 +359,16 @@
             }
         });
     </script>
-
+    <!-- LOGGED-IN USER REFRESH -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                window.location.href = "./login4.html";
+                return;
+            }
+         });
+    </script>
     <!-- REAL-TIME SEARCH SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {

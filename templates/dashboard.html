@@ -100,6 +100,16 @@
         </main>
 
     </div>
+    <!-- LOGGED-IN USER REFRESH -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                window.location.href = "./login4.html";
+                return;
+            }
+         });
+        </script>
     <script>
   
 const today = new Date();

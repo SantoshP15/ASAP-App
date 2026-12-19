@@ -80,9 +80,11 @@
                     <div class="form-group">
                         <label>Service Report No.</label>
                         <input type="text" name="serviceReportNo"
-                        id="addserviceReportNo"
-                        readonly
-                        style="background-color: #f1f5f9; cursor: not-allowed;">
+                            id="addserviceReportNo"
+                            value="Generated after saving"
+                            readonly
+                            placeholder="Generated after saving"
+                            style="background-color: #f1f5f9; cursor: not-allowed;">
                     </div>
                     
                     <!-- Required Dropdown for Client Name -->
@@ -285,6 +287,16 @@
         });
     </script>
 
+    <!-- LOGGED-IN USER REFRESH -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                window.location.href = "./login4.html";
+                return;
+            }
+         });
+    </script>
     <!-- REAL-TIME SEARCH SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
@@ -426,7 +438,7 @@
             window.loadServiceReports();
         });
     </script>
-
+    
 
     <!-- ADD SERVICE REPORT SCRIPT -->
     <script>
@@ -456,6 +468,9 @@
 
             function resetAddServiceForm() {
                 serviceForm.reset();
+
+                serviceForm.elements["serviceReportNo"].value =
+                    "Generated after saving";
 
                 saveServiceButton.disabled = false;
                 saveServiceButton.textContent = "Save Service Report";
@@ -625,13 +640,14 @@
             loadClientLocations();
 
             // Open Add Service Report
-            openServiceForm.addEventListener("click", async function () {
+            openServiceForm.addEventListener("click", function () {
 
                 resetAddServiceForm();
 
-                serviceModal.style.display = "flex";
+                serviceForm.elements["serviceReportNo"].value =
+                    "Generated after saving";
 
-                await loadNextServiceReportNumber();
+                serviceModal.style.display = "flex";
             });
 
             // Close using X
@@ -691,7 +707,13 @@
                         return;
                     }
 
-                    setServiceFormMessage("Service report added successfully!", false);
+                    serviceForm.elements["serviceReportNo"].value =
+                        data.serviceReportNo;
+
+                    setServiceFormMessage(
+                        `Service report ${data.serviceReportNo} added successfully!`,
+                        false
+                    );
 
                     await window.loadServiceReports();
 

@@ -197,20 +197,32 @@
         </div>
     </div>
     <!-- ADD EXPENSE MODAL SCRIPT -->
+
+     <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                window.location.href = "./login4.html";
+                return;
+            }
+         });
+        </script>
     <script>
             const expenseModal = document.getElementById("expenseModal");
             const openExpenseForm = document.getElementById("openExpenseModalBtn");
             const closeExpenseForm = document.getElementById("closeExpenseModal");
             const expenseFormMessage = document.getElementById("expenseFormMessage");
             const cancelExpenseForm = document.getElementById("cancelExpenseForm");
-            const apiBase = window.location.port === "3000" ? "" : "http://localhost:3000";
+            const apiBase = "";
+            // window.location.port === "3000" ? "" : "http://localhost:3000";
             const expenseForm = document.getElementById("newExpenseForm");
             const saveExpenseButton = expenseForm.querySelector('button[type="submit"]');
             const clientField = document.getElementById("locationSelect");
             const editClientField = document.getElementById("editClientSelect");
             const empNameInput = document.querySelector('input[name="empName"]');
-            const loggedInUser = localStorage.getItem("loggedInUser");
+            // const loggedInUser = localStorage.getItem("loggedInUser");
 
+            
             if (empNameInput && loggedInUser) {
                 empNameInput.value = loggedInUser;
             }
@@ -253,6 +265,7 @@
                     clientLocations = [
                         ...new Set(
                             locations
+                                .map(location => typeof location === "string" ? location : location?.location)
                                 .filter(location => typeof location === "string")
                                 .map(location => location.trim())
                                 .filter(Boolean)
@@ -263,8 +276,11 @@
 
                 } catch (error) {
                     console.error("Client location loading error:", error);
-                    clientField.innerHTML =
-                        '<option value="">Unable to load locations</option>';
+                    [clientField, editClientField].forEach(dropdown => {
+                        if (dropdown) {
+                            dropdown.innerHTML = '<option value="">Unable to load locations</option>';
+                        }
+                    });
                 }
             }
             loadClientLocations();
@@ -282,6 +298,8 @@
                     const placeholder = document.createElement("option");
                     placeholder.value = "";
                     placeholder.textContent = "Select client";
+                    placeholder.disabled=true;
+                    placeholder.selected=true;
                     dropdown.appendChild(placeholder);
 
                     clientLocations.forEach(location => {

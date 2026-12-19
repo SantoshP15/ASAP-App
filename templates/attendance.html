@@ -197,7 +197,7 @@
             // Auto-fill the logged-in user's name from login page
             const loggedInUser = localStorage.getItem("loggedInUser");
             if (!loggedInUser) {
-                window.location.href = "./login.html";
+                window.location.href = "./login4.html";
                 return;
             }
 
@@ -225,7 +225,7 @@
                  localStorage.removeItem("loggedInUser");
                  localStorage.removeItem("userRole");
                  localStorage.removeItem("lastLogin");
-                 window.location.href = "./login.html";
+                 window.location.href = "./login4.html";
              });
          }
 
@@ -293,27 +293,34 @@
                     );
 
                     if (!response.ok) {
-                        throw new Error("Unable to fetch client locations");
+                        throw new Error(`HTTP Error: ${response.status}`);
                     }
 
                     const locations = await response.json();
+
+                    console.log("Client API Response:", locations);
+
                     if (!Array.isArray(locations)) {
                         throw new Error("Client locations response is not an array.");
                     }
 
                     clientLocations = [
                         ...new Set(
-                            locations
-                                .filter(location => typeof location === "string")
-                                .map(location => location.trim())
-                                .filter(Boolean)
+                            locations.map(item => {
+                                return typeof item === "string"
+                                    ? item.trim()
+                                    : String(item.location || "").trim();
+                            }).filter(Boolean)
                         )
                     ].sort((a, b) => a.localeCompare(b));
+
+                    console.log("Processed Client Locations:", clientLocations);
 
                     renderClientDropdown();
 
                 } catch (error) {
                     console.error("Client location loading error:", error);
+
                     locationField.innerHTML =
                         '<option value="">Unable to load locations</option>';
                 }
@@ -338,7 +345,7 @@
                 });
             }
 
-function restoreTodayAttendance(record, rowElement) {
+            function restoreTodayAttendance(record, rowElement) {
                 currentRecordId = record.id;
                 currentRow = rowElement;
 

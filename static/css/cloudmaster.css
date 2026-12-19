@@ -1,0 +1,348 @@
+/* =========================================================
+   CLOUD MASTER PAGE STYLES
+   File: cloudmaster.css
+   Load after project.css and navbar.css.
+   ========================================================= */
+
+/* ---------- Table layout ---------- */
+
+.table-scroll-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.project-table table {
+    min-width: 1800px;
+    border-collapse: collapse;
+}
+
+.project-table th,
+.project-table td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* ---------- Modal base ---------- */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 24px 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(3px);
+}
+
+.modal-content {
+    position: relative;
+    width: 92%;
+    max-width: 1000px;
+    max-height: 92vh;
+    overflow-y: auto;
+    margin: 2% auto;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22);
+}
+
+.modal-content h2 {
+    margin: 0 42px 8px 0;
+    color: #0f172a;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.close-btn {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.close-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+/* ---------- Forms and form fields ---------- */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.form-group {
+    min-width: 0;
+}
+
+.form-group label,
+.user-row label {
+    display: block;
+    margin-bottom: 7px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea,
+.user-row input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: #0f172a;
+    font: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group textarea {
+    min-height: 82px;
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.user-row input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.form-group input[readonly],
+.user-row input[readonly] {
+    background: #f8fafc;
+    color: #475569;
+    cursor: default;
+}
+
+.form-group.full-span {
+    grid-column: 1 / -1;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* ---------- Buttons ---------- */
+
+.secondary-btn,
+.small-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease,
+                color 0.2s ease, transform 0.2s ease;
+}
+
+.secondary-btn:hover,
+.small-btn:hover {
+    border-color: #94a3b8;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.small-btn {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 8px 11px;
+}
+
+.form-actions .secondary-btn {
+    min-width: 95px;
+}
+
+/* ---------- Additional users section ---------- */
+
+.user-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.user-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-list .user-row:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+/* Add-user form row */
+#addUserForm .user-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    margin-top: 16px;
+    background: #f8fafc;
+}
+
+/* Existing user password field and eye button */
+.user-password-field {
+    display: flex;
+    align-items: stretch;
+    gap: 7px;
+}
+
+.user-password-field input {
+    flex: 1;
+    min-width: 0;
+}
+
+.password-toggle {
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    color: #475569;
+}
+
+.password-toggle:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.user-delete-btn {
+    min-height: 40px;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.user-delete-btn:hover {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.section-heading h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* ---------- Messages and helper text ---------- */
+
+.message {
+    min-height: 20px;
+    margin: 10px 0;
+    font-size: 13px;
+}
+
+.muted {
+    color: #64748b;
+    font-size: 13px;
+}
+
+#usersServerLabel {
+    margin: 8px 0 12px;
+    padding: 9px 12px;
+    border-radius: 7px;
+    background: #f8fafc;
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 800px) {
+    .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .user-row,
+    #addUserForm .user-row {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+    }
+
+    .modal-content {
+        width: 94%;
+        padding: 22px 18px;
+    }
+}
+
+@media (max-width: 520px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full-span {
+        grid-column: auto;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .form-actions button {
+        width: 100%;
+    }
+
+    .modal {
+        padding: 12px 0;
+    }
+
+    .modal-content {
+        width: 94%;
+        max-height: 95vh;
+        margin: 2% auto;
+        padding: 20px 15px;
+    }
+}
