@@ -719,4 +719,269 @@ body {
     .project-table tbody tr {
         padding: 8px 12px;
     }
-}       
+}
+
+/* =========================
+   EXPENSE MODAL TEXTAREA & BUTTONS
+========================= */
+
+.modal-content textarea {
+    width: 100%;
+    min-height: 75px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #334155;
+    background-color: #ffffff;
+    resize: vertical;
+}
+
+.form-actions,
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.form-actions button,
+.form-buttons button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* Cancel button — soft gray */
+.form-actions button[type="button"],
+.form-buttons button[type="button"],
+#cancelExpenseForm {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.form-actions button[type="button"]:hover,
+.form-buttons button[type="button"]:hover,
+#cancelExpenseForm:hover {
+    background-color: #cbd5e1;
+}
+
+/* Save Expense button — primary ASAP blue */
+.form-actions button[type="submit"],
+.form-buttons button[type="submit"],
+.submit-btn {
+    background-color: #154ea3;
+    color: #ffffff;
+}
+
+.form-actions button[type="submit"]:hover,
+.form-buttons button[type="submit"]:hover,
+.submit-btn:hover {
+    background-color: #0f3b7a;
+}
+
+@media (max-width: 768px) {
+    .form-actions,
+    .form-buttons {
+        flex-direction: column-reverse;
+        gap: 8px;
+    }
+
+    .form-actions button,
+    .form-buttons button {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+
+/* =========================
+   CUSTOM IN-MODAL DROPDOWN
+========================= */
+
+.custom-select-wrap {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Keep the real <select> in the DOM for API values & form validation */
+.custom-select-wrap select.custom-select-native {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+}
+
+.custom-select-trigger {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 36px 10px 12px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: #1e293b;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-select-trigger.is-placeholder {
+    color: #64748b;
+}
+
+.custom-select-trigger.is-invalid {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14);
+}
+
+.custom-select-wrap.is-open .custom-select-trigger,
+.custom-select-trigger:focus {
+    outline: none;
+    border-color: #154ea3;
+    box-shadow: 0 0 0 2px rgba(21, 78, 163, 0.14);
+}
+
+.custom-select-label {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* CSS chevron arrow (rotates when open) */
+.custom-select-trigger::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #475569;
+    border-bottom: 2px solid #475569;
+    transform: translateY(-65%) rotate(45deg);
+    transition: transform 0.2s ease;
+    pointer-events: none;
+}
+
+.custom-select-wrap.is-open .custom-select-trigger::after {
+    transform: translateY(-25%) rotate(-135deg);
+}
+
+/* Opens cleanly inside the scrolling form so modal borders don't clip it */
+.custom-select-menu {
+    display: none;
+    position: relative;
+    width: 100%;
+    margin-top: 6px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+}
+
+.custom-select-wrap.is-open .custom-select-menu {
+    display: block;
+}
+
+.custom-select-search {
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    background-color: #f8fafc !important;
+    color: #1e293b;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.custom-select-options {
+    max-height: 190px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.custom-select-option {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #f1f5f9;
+    border-radius: 0;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+    word-break: break-word;
+    cursor: pointer;
+}
+
+.custom-select-option:last-child {
+    border-bottom: none;
+}
+
+.custom-select-option:hover,
+.custom-select-option:focus {
+    background-color: #eef4ff;
+    color: #154ea3;
+    outline: none;
+}
+
+.custom-select-option.is-selected {
+    background-color: #e0ecff;
+    color: #0a1746;
+    font-weight: 600;
+}
+
+.custom-select-empty {
+    padding: 12px;
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .custom-select-trigger,
+    .custom-select-search,
+    .custom-select-option {
+        font-size: 16px;
+    }
+}

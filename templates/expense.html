@@ -8,7 +8,8 @@
     <title>Project Master | Employee Dashboard</title>
 
     <!-- Dashboard CSS -->
-    <link rel="stylesheet" href="../static/project.css">
+     <link rel="stylesheet" href="../static/client.css">"
+    <!-- <link rel="stylesheet" href="../static/project.css"> -->
     <link rel="stylesheet" href="../static/css/navbar.css">
 
     <!-- Font Awesome -->
@@ -179,7 +180,7 @@
 
                     <div class="form-group">
                         <label>Expense Amount</label>
-                        <input type="number" name="expenseAmount" step="0.01">
+                        <input type="number" name="expenseAmount" step="0.01"inputmode="decimal" placeholder="Enter amount">
                     </div>
                     
                     <!-- Expense Towards (Full Width) -->
@@ -191,7 +192,7 @@
 
                 <div class="form-buttons">
                     <button type="button" id="cancelEditExpenseForm">Cancel</button>
-                    <button type="submit" id="updateExpenseBtn">Update Expense</button>
+                    <button type="submit">Save Expense</button>
                 </div>
             </form>
         </div>
@@ -322,17 +323,20 @@
             openExpenseForm.addEventListener("click", function () {
                 resetAddExpenseForm();
                 expenseModal.style.display = "flex";
+                document.body.classList.add("modal-open");
             });
 
             // Close popup using X button
             closeExpenseForm.addEventListener("click", function () {
                 expenseModal.style.display = "none";
+                document.body.classList.remove("modal-open");
                 resetAddExpenseForm();
             });
 
             // Close popup using Cancel button
             cancelExpenseForm.addEventListener("click", function () {
                 expenseModal.style.display = "none";
+                document.body.classList.remove("modal-open");
                 resetAddExpenseForm();
             });
 
@@ -411,34 +415,80 @@
         });
     </script>
 
-    <!-- REAL-TIME SEARCH SCRIPT -->
+   <!-- CARD LABELS + REAL-TIME SEARCH SCRIPT -->
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
+            const table = document.querySelector(".project-table table");
+            const tbody = table ? table.querySelector("tbody") : null;
             const searchInput = document.getElementById("searchInput");
-            // Select all rows inside the expense table body
-            const tableRows = document.querySelectorAll(".project-table tbody tr");
+            const searchButton = document.getElementById("searchButton");
 
-            // Listen for every keystroke in the search box
-            searchInput.addEventListener("keyup", function() {
-                // Convert the typed search query to lowercase for easy matching
-                const searchQuery = searchInput.value.toLowerCase();
+            function applyCardLabels() {
+                if (!table || !tbody) return;
+                const headers = Array.from(table.querySelectorAll("thead th")).map(function (th) {
+                    return th.textContent.trim();
+                });
 
-                // Loop through all table rows
-                tableRows.forEach(function(row) {
-                    // Get all the text inside the current row
+                tbody.querySelectorAll("tr").forEach(function (row) {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length === 1 && cells[0].colSpan > 1) {
+                        cells[0].classList.add("table-message-cell");
+                        return;
+                    }
+                    cells.forEach(function (cell, index) {
+                        const label = headers[index] || "";
+                        if (label && cell.getAttribute("data-label") !== label) {
+                            cell.setAttribute("data-label", label);
+                        }
+                        if (
+                            label.toLowerCase() === "actions" ||
+                            label.toLowerCase() === "action" ||
+                            cell.querySelector(".edit-btn")
+                        ) {
+                            cell.classList.add("action-cell");
+                        }
+                    });
+                });
+            }
+
+            function filterExpenses() {
+                if (!tbody || !searchInput) return;
+                const searchQuery = searchInput.value.trim().toLowerCase();
+                tbody.querySelectorAll("tr").forEach(function (row) {
+                    if (row.querySelector(".table-message-cell")) return;
                     const rowText = row.textContent.toLowerCase();
+                    row.style.display = !searchQuery || rowText.includes(searchQuery) ? "" : "none";
+                });
+            }
 
-                    // If the row's text includes the search query, show it. Otherwise, hide it.
-                    if (rowText.includes(searchQuery)) {
-                        row.style.display = ""; 
-                    } else {
-                        row.style.display = "none"; 
+            applyCardLabels();
+
+            if (tbody && window.MutationObserver) {
+                const observer = new MutationObserver(function () {
+                    applyCardLabels();
+                    filterExpenses();
+                });
+                observer.observe(tbody, { childList: true, subtree: true });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener("input", filterExpenses);
+                searchInput.addEventListener("keydown", function (event) {
+                    if (event.key === "Enter") {
+                        filterExpenses();
+                        searchInput.blur();
                     }
                 });
-            });
+            }
+
+            if (searchButton) {
+                searchButton.addEventListener("click", function () {
+                    filterExpenses();
+                    if (searchInput) searchInput.blur();
+                });
+            }
         });
     </script>
-
     <!-- DISPLAY EXPENSES SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
@@ -649,6 +699,219 @@
         });
     </script>
     <script src="../static/js/navbar.js"></script>
+
+    <!-- CUSTOM SEARCHABLE DROPDOWN SCRIPT -->
+    <script>
+        (function () {
+            function setupCustomSelect(selectEl, config) {
+                if (!selectEl || selectEl.dataset.customInit === "true") return null;
+                selectEl.dataset.customInit = "true";
+
+                const opts = config || {};
+                const wrap = document.createElement("div");
+                wrap.className = "custom-select-wrap";
+                selectEl.parentNode.insertBefore(wrap, selectEl);
+                wrap.appendChild(selectEl);
+
+                selectEl.classList.add("custom-select-native");
+                selectEl.setAttribute("tabindex", "-1");
+
+                const trigger = document.createElement("button");
+                trigger.type = "button";
+                trigger.className = "custom-select-trigger";
+                trigger.setAttribute("aria-haspopup", "listbox");
+                trigger.setAttribute("aria-expanded", "false");
+
+                const labelSpan = document.createElement("span");
+                labelSpan.className = "custom-select-label";
+                trigger.appendChild(labelSpan);
+                wrap.appendChild(trigger);
+
+                const menu = document.createElement("div");
+                menu.className = "custom-select-menu";
+                menu.setAttribute("role", "listbox");
+
+                let searchBox = null;
+                if (opts.searchable) {
+                    searchBox = document.createElement("input");
+                    searchBox.type = "text";
+                    searchBox.className = "custom-select-search";
+                    searchBox.placeholder = opts.searchPlaceholder || "Search...";
+                    searchBox.autocomplete = "off";
+                    menu.appendChild(searchBox);
+                }
+
+                const list = document.createElement("div");
+                list.className = "custom-select-options";
+                menu.appendChild(list);
+                wrap.appendChild(menu);
+
+                function syncLabel() {
+                    const selected = selectEl.options[selectEl.selectedIndex];
+                    const text = selected ? selected.textContent.trim() : "";
+                    labelSpan.textContent = text || opts.emptyText || "Select...";
+                    trigger.classList.toggle("is-placeholder", !selectEl.value);
+                }
+
+                function closeMenu() {
+                    wrap.classList.remove("is-open");
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+
+                function renderOptions(query) {
+                    const q = (query || "").trim().toLowerCase();
+                    list.innerHTML = "";
+                    let shown = 0;
+
+                    Array.from(selectEl.options).forEach(function (opt) {
+                        const text = opt.textContent.trim();
+                        if (!opt.value && !text) return;
+                        if (q && !text.toLowerCase().includes(q)) return;
+
+                        const item = document.createElement("button");
+                        item.type = "button";
+                        item.className = "custom-select-option";
+                        item.setAttribute("role", "option");
+                        item.textContent = text;
+
+                        if (opt.disabled) item.disabled = true;
+                        if (opt.value && opt.value === selectEl.value) {
+                            item.classList.add("is-selected");
+                        }
+
+                        item.addEventListener("click", function (e) {
+                            e.stopPropagation();
+                            if (opt.disabled) return;
+                            selectEl.value = opt.value;
+                            selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+                            trigger.classList.remove("is-invalid");
+                            syncLabel();
+                            closeMenu();
+                        });
+
+                        list.appendChild(item);
+                        shown++;
+                    });
+
+                    if (shown === 0) {
+                        const empty = document.createElement("div");
+                        empty.className = "custom-select-empty";
+                        empty.textContent = "No matching options";
+                        list.appendChild(empty);
+                    }
+                }
+
+                function openMenu() {
+                    document.querySelectorAll(".custom-select-wrap.is-open").forEach(function (other) {
+                        if (other !== wrap) {
+                            other.classList.remove("is-open");
+                            const btn = other.querySelector(".custom-select-trigger");
+                            if (btn) btn.setAttribute("aria-expanded", "false");
+                        }
+                    });
+                    if (searchBox) searchBox.value = "";
+                    renderOptions("");
+                    wrap.classList.add("is-open");
+                    trigger.setAttribute("aria-expanded", "true");
+                    setTimeout(function () {
+                        menu.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                    }, 40);
+                }
+
+                trigger.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    if (selectEl.disabled) return;
+                    if (wrap.classList.contains("is-open")) {
+                        closeMenu();
+                    } else {
+                        openMenu();
+                    }
+                });
+
+                menu.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                });
+
+                if (searchBox) {
+                    searchBox.addEventListener("input", function () {
+                        renderOptions(searchBox.value);
+                    });
+                }
+
+                document.addEventListener("click", function (e) {
+                    if (!wrap.contains(e.target)) {
+                        closeMenu();
+                    }
+                });
+
+                selectEl.addEventListener("change", function () {
+                    trigger.classList.remove("is-invalid");
+                    syncLabel();
+                });
+
+                selectEl.addEventListener("invalid", function () {
+                    trigger.classList.add("is-invalid");
+                    trigger.focus();
+                });
+
+                if (selectEl.form) {
+                    selectEl.form.addEventListener("reset", function () {
+                        setTimeout(function () {
+                            trigger.classList.remove("is-invalid");
+                            syncLabel();
+                            closeMenu();
+                        }, 0);
+                    });
+                }
+
+                // Auto-update when your API fills <option> tags dynamically
+                if (window.MutationObserver) {
+                    const observer = new MutationObserver(function () {
+                        syncLabel();
+                        if (wrap.classList.contains("is-open")) {
+                            renderOptions(searchBox ? searchBox.value : "");
+                        }
+                    });
+                    observer.observe(selectEl, {
+                        childList: true,
+                        subtree: true,
+                        attributes: true,
+                        attributeFilter: ["disabled"]
+                    });
+                }
+
+                syncLabel();
+                return { sync: syncLabel, close: closeMenu };
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                const clientCtrl = setupCustomSelect(document.getElementById("locationSelect"), {
+                    searchable: true,
+                    searchPlaceholder: "Search client...",
+                    emptyText: "Select Client..."
+                });
+
+                const typeCtrl = setupCustomSelect(
+                    document.querySelector('#newExpenseForm select[name="expenseType"]'),
+                    {
+                        searchable: false,
+                        emptyText: "Select Type..."
+                    }
+                );
+
+                // Re-sync labels right after opening/resetting the Add Expense modal
+                const openBtn = document.getElementById("openExpenseModalBtn");
+                if (openBtn) {
+                    openBtn.addEventListener("click", function () {
+                        setTimeout(function () {
+                            if (clientCtrl) clientCtrl.sync();
+                            if (typeCtrl) typeCtrl.sync();
+                        }, 0);
+                    });
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>
