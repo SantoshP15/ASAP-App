@@ -252,7 +252,9 @@ app.get("/api/servicereports", (req, res) => {
             s.ClientName,
             s.Description,
             p.Client_Name,
-            CONCAT(p.Prefix, '-', p.Sr_No) as Project_No
+            CONCAT(p.Prefix, '-', p.Sr_No) as Project_No,
+            s.EmailTo,
+            s.EmailCc
         FROM ServiceReportMaster s
         left join ProjectMaster p on s.ClientName=p.Client_Name
         ORDER BY s.id ASC

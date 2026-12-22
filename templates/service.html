@@ -264,7 +264,7 @@
         </div>
     </div>
 
-
+    
     <!-- USERNAME DISPLAY SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
@@ -372,6 +372,7 @@
 
                     const actionCell = row.insertCell();
 
+                    // EDIT BUTTON
                     const editButton = document.createElement("button");
                     editButton.type = "button";
                     editButton.className = "edit-btn";
@@ -382,7 +383,21 @@
                         window.openEditServiceReportModal(serviceReport);
                     });
 
+
+                    // SEND BUTTON
+                    const sendButton = document.createElement("button");
+                    sendButton.type = "button";
+                    sendButton.className = "send-btn";
+                    sendButton.innerHTML =
+                        '<i class="fa-solid fa-paper-plane"></i> Send';
+
+                    sendButton.addEventListener("click", function () {
+                        window.sendServiceReportMail(serviceReport, sendButton);
+                    });
+
+                    // APPEND BOTH BUTTONS
                     actionCell.appendChild(editButton);
+                    actionCell.appendChild(sendButton);
                 });
 
                 applySearch();
@@ -919,6 +934,435 @@
                     updateServiceReportBtn.disabled = false;
                 }
             });
+    </script>
+
+
+    <script
+        type="text/javascript"
+        src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js">
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // =====================================
+            // 1. MICROSOFT CONFIGURATION
+            // =====================================
+
+            const MSAL_CONFIG = {
+                auth: {
+                    clientId: "7166b682-cdfe-4717-9685-ce4882d9376e",
+                    authority: "https://login.microsoftonline.com/286b3532-493d-4096-8656-a6d9274ac222",
+                    redirectUri: 
+                    // "http://localhost:5000/service.html"
+                    window.location.origin + window.location.pathname
+                },
+                cache: {
+                    cacheLocation: "localStorage",
+                    storeAuthStateInCookie: false
+                }
+            };
+
+            const LOGIN_REQUEST = {
+                scopes: ["User.Read", "Mail.Send"]
+            };
+
+            // window.msalInstance = new msal.PublicClientApplication(msalConfig);
+            let msalInstance = null;
+            let currentAccount = null;
+            let authInitPromise;
+
+            // async function checkSignedInAccount() {
+            //     try {
+            //         const account = msalInstance.getActiveAccount();
+
+            //         if (!account) {
+            //             alert("No Microsoft account is currently signed in.");
+            //             return;
+            //         }
+
+            //         console.log("Signed-in account:", account.username);
+            //         alert("Signed in as: " + account.username);
+
+            //     } catch (error) {
+            //         console.error("Account check failed:", error);
+            //     }
+            // }
+
+
+            // =====================================
+            // 2. EMAIL UTILITIES
+            // =====================================
+
+            function escapeHTML(value) {
+                return String(value ?? "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function parseEmailList(value) {
+                if (!value) return [];
+
+                return String(value)
+                    .split(/[;,]/)
+                    .map(email => email.trim())
+                    .filter(Boolean);
+            }
+
+            function validateEmails(value) {
+                const emails = parseEmailList(value);
+
+                return emails.length > 0 &&
+                    emails.every(email =>
+                        /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)
+                    );
+            }
+
+            function formatEmailDate(value) {
+                if (!value) return "";
+
+                const date = String(value).slice(0, 10);
+
+                if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                    const [year, month, day] = date.split("-");
+                    return `${day}-${month}-${year}`;
+                }
+
+                return date;
+            }
+
+
+            // =====================================
+            // 3. EMAIL HTML TEMPLATE
+            // =====================================
+
+            function buildServiceReportEmailHTML(record) {
+
+                const reportNo = escapeHTML(record.ServiceReportNo);
+                const reportDate = escapeHTML(
+                    formatEmailDate(record.ReportDate)
+                );
+
+                const clientName = escapeHTML(record.ClientName);
+                const contactPerson = escapeHTML(record.ContactPerson);
+                const executive = escapeHTML(record.TallyExecutive);
+                const duration = escapeHTML(record.Duration);
+
+                const description = escapeHTML(record.Description)
+                    .replace(/\r?\n/g, "<br>");
+
+                return `<!DOCTYPE html>
+                    <html>
+                    <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <style>
+                    .work-desc p { margin: 0 0 8px 0; }
+                    .work-desc p:last-child { margin-bottom: 0; }
+                    .work-desc ul, .work-desc ol { margin: 6px 0 8px 0; padding-left: 22px; }
+                    .work-desc li { margin-bottom: 4px; }
+                    </style>
+                    </head>
+                    <body style="margin:0; padding:16px; background-color:#faf9f6; font-family:Arial, Helvetica, sans-serif; color:#1c1917;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; background-color:#ffffff; border:1px solid #e7e5e4; border-radius:8px; overflow:hidden;">
+                        <tr>
+                        <td style="padding:26px 32px 20px 32px; border-bottom:2px solid #292524;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                                <td valign="middle">
+                                <a href="http://www.asapadvisors.co.in/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                                    <img src="https://www.cfodashboard.in/AsapLogo.png" alt="ASAP Adviisors" style="width:165px; height:auto; border:0; display:block;">
+                                </a>
+                                </td>
+                                <td align="right" valign="middle">
+                                <div style="font-size:15px; font-weight:700; letter-spacing:2px; color:#292524; text-transform:uppercase;">SERVICE REPORT</div>
+                                <div style="margin-top:4px; font-size:12px; color:#78716c;">#${reportNo} &bull; ${reportDate}</div>
+                                </td>
+                            </tr>
+                            </table>
+                        </td>
+                        </tr>
+                    
+                        <tr>
+                        <td style="padding:18px 32px 8px 32px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                                <td width="220" valign="top" style="padding:10px 16px 10px 0; border-bottom:1px solid #f0eee9; font-size:13px; color:#78716c;">Client Name</td>
+                                <td valign="top" style="padding:10px 0; border-bottom:1px solid #f0eee9; font-size:14px; font-weight:600; color:#1c1917;">${clientName}</td>
+                            </tr>
+                            <tr>
+                                <td width="220" valign="top" style="padding:10px 16px 10px 0; border-bottom:1px solid #f0eee9; font-size:13px; color:#78716c;">Client Contact Person</td>
+                                <td valign="top" style="padding:10px 0; border-bottom:1px solid #f0eee9; font-size:14px; font-weight:600; color:#1c1917;">${contactPerson}</td>
+                            </tr>
+                            <tr>
+                                <td width="220" valign="top" style="padding:10px 16px 10px 0; border-bottom:1px solid #f0eee9; font-size:13px; color:#78716c;">ASAP Representative</td>
+                                <td valign="top" style="padding:10px 0; border-bottom:1px solid #f0eee9; font-size:14px; font-weight:600; color:#1c1917;">${executive}</td>
+                            </tr>
+                            <tr>
+                                <td width="220" valign="top" style="padding:10px 16px 10px 0; border-bottom:1px solid #f0eee9; font-size:13px; color:#78716c;">Duration (in Mins)</td>
+                                <td valign="top" style="padding:10px 0; border-bottom:1px solid #f0eee9; font-size:14px; font-weight:600; color:#1c1917;">${duration} mins</td>
+                            </tr>
+                            </table>
+                        </td>
+                        </tr>
+                    
+                        <tr>
+                        <td style="padding:18px 32px 24px 32px;">
+                            <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#78716c; margin-bottom:10px;">Work Description</div>
+                            <div class="work-desc" style="padding:16px 20px; background-color:#faf9f6; border:1px solid #e7e5e4; border-radius:6px; font-size:14px; line-height:1.65; color:#292524;">
+                            ${description}
+                            </div>
+                        </td>
+                        </tr>
+                    
+                        <tr>
+                        <td style="padding:22px 32px 28px 32px; background-color:#f8fafc; border-top:1px solid #e7e5e4; font-size:12.5px; line-height:1.6; color:#475569;">
+                            <p style="margin:0 0 10px 0;">
+                            <i>In case of any discrepancy in the above service report, kindly intimate us via email within 3 working days. In case of no discrepancy reported, it shall be deemed as acceptance of this service report.</i>
+                            </p>
+                            <p style="margin:0 0 16px 0;">
+                            <i>Kindly feel free to connect with us on E-mail: <a href="mailto:support@asapadvisors.co.in" style="color:#0f766e; font-weight:600;">support@asapadvisors.co.in</a> or Tel: +91-91523 87281 / 82 / 83 for any further queries.</i>
+                            </p>
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f0fdfa; border:1px solid #ccfbf1; border-radius:8px; margin-bottom:18px;">
+                            <tr>
+                                <td style="padding:14px 16px; text-align:center;">
+                                <div style="font-size:12.5px; color:#115e59; margin-bottom:8px;">
+                                    <i>ASAP Adviisors would love your feedback. Post a review to our profile.</i>
+                                </div>
+                                <a href="https://g.page/r/CdaG8IvGQcTDEBM/review" target="_blank" rel="noopener noreferrer" style="display:inline-block; padding:8px 18px; background-color:#0f766e; color:#ffffff; text-decoration:none; border-radius:6px; font-size:12.5px; font-weight:600;">
+                                    Share Your Feedback
+                                </a>
+                                </td>
+                            </tr>
+                            </table>
+                            <div style="font-size:14px; color:#0f172a;">
+                            <span style="font-size:12px; color:#64748b; display:block;">Regards,</span>
+                            <strong>${executive}</strong><br>
+                            <span style="font-size:13px; color:#334155;">ASAP Adviisors</span>
+                            </div>
+                        </td>
+                        </tr>
+                    </table>
+                    </body>
+                    </html>`;
+                    }
+
+
+            // =====================================
+            // 4. INITIALIZE MICROSOFT AUTHENTICATION
+            // =====================================
+
+            async function initializeMicrosoftAuth() {
+
+                if (typeof msal === "undefined") {
+                    throw new Error("Microsoft authentication library not loaded.");
+                }
+
+                msalInstance = new msal.PublicClientApplication(MSAL_CONFIG);
+
+                await msalInstance.initialize();
+
+                const redirectResponse =
+                    await msalInstance.handleRedirectPromise();
+
+                if (redirectResponse?.account) {
+                    currentAccount = redirectResponse.account;
+                } else {
+                    const accounts = msalInstance.getAllAccounts();
+
+                    if (accounts.length > 0) {
+                        currentAccount =
+                            msalInstance.getActiveAccount() || accounts[0];
+                    }
+                }
+
+                if (currentAccount) {
+                    msalInstance.setActiveAccount(currentAccount);
+                }
+            }
+
+            authInitPromise = initializeMicrosoftAuth().catch(error => {
+                console.error("Microsoft authentication initialization failed:", error);
+            });
+
+
+            // =====================================
+            // 5. GET MICROSOFT ACCESS TOKEN
+            // =====================================
+
+            async function getAccessToken() {
+
+                await authInitPromise;
+
+                if (!msalInstance) {
+                    throw new Error("Microsoft authentication is unavailable.");
+                }
+
+                if (!currentAccount) {
+
+                    const loginResponse = await msalInstance.loginPopup(
+                        LOGIN_REQUEST
+                    );
+
+                    currentAccount = loginResponse.account;
+                    msalInstance.setActiveAccount(currentAccount);
+                }
+
+                const tokenRequest = {
+                    scopes: ["Mail.Send"],
+                    account: currentAccount
+                };
+
+                try {
+
+                    const response = await msalInstance.acquireTokenSilent(
+                        tokenRequest
+                    );
+
+                    return response.accessToken;
+
+                } catch (error) {
+
+                    if (
+                        error instanceof msal.InteractionRequiredAuthError
+                    ) {
+
+                        const response = await msalInstance.acquireTokenPopup(
+                            tokenRequest
+                        );
+
+                        currentAccount = response.account || currentAccount;
+
+                        msalInstance.setActiveAccount(currentAccount);
+
+                        return response.accessToken;
+                    }
+
+                    throw error;
+                }
+            }
+
+
+            // =====================================
+            // 6. SEND SERVICE REPORT EMAIL
+            // =====================================
+
+            async function sendServiceReportMail(serviceReport, button) {
+
+                const originalHTML = button.innerHTML;
+
+                try {
+
+                    const emailTo = serviceReport.EmailTo || "";
+                    const emailCc = serviceReport.EmailCc || "";
+
+                    if (!validateEmails(emailTo)) {
+                        alert("Please enter a valid Email To address in this service report.");
+                        return;
+                    }
+
+                    if (emailCc && !validateEmails(emailCc)) {
+                        alert("Please enter a valid Email CC address.");
+                        return;
+                    }
+
+                    const confirmed = confirm(
+                        `Send Service Report ${serviceReport.ServiceReportNo} to ${emailTo}?`
+                    );
+
+                    if (!confirmed) return;
+
+                    button.disabled = true;
+                    button.innerHTML =
+                        '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+
+                    const accessToken = await getAccessToken();
+
+                    const toRecipients = parseEmailList(emailTo).map(email => ({
+                        emailAddress: {
+                            address: email
+                        }
+                    }));
+
+                    const ccRecipients = parseEmailList(emailCc).map(email => ({
+                        emailAddress: {
+                            address: email
+                        }
+                    }));
+
+                    const mailPayload = {
+
+                        message: {
+
+                            subject:
+                                `Service Report - ${serviceReport.ServiceReportNo} - ${serviceReport.ClientName}`,
+
+                            body: {
+                                contentType: "HTML",
+                                content: buildServiceReportEmailHTML(serviceReport)
+                            },
+
+                            toRecipients,
+
+                            ...(ccRecipients.length > 0 && {
+                                ccRecipients
+                            })
+                        },
+
+                        saveToSentItems: true
+                    };
+
+                    const response = await fetch(
+                        "https://graph.microsoft.com/v1.0/me/sendMail",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Authorization": "Bearer " + accessToken,
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify(mailPayload)
+                        }
+                    );
+
+                    if (!response.ok) {
+
+                        const errorData = await response.json().catch(() => ({}));
+
+                        throw new Error(
+                            errorData.error?.message ||
+                            `Microsoft Graph error: ${response.status}`
+                        );
+                    }
+
+                    alert(
+                        `Service Report ${serviceReport.ServiceReportNo} sent successfully!`
+                    );
+
+                } catch (error) {
+
+                    console.error("Service Report Email Error:", error);
+
+                    alert("Unable to send email: " + error.message);
+
+                } finally {
+
+                    button.disabled = false;
+                    button.innerHTML = originalHTML;
+                }
+            }
+
+
+            // =====================================
+            // 7. EXPOSE SEND FUNCTION
+            // =====================================
+
+            window.sendServiceReportMail = sendServiceReportMail;
+
+        });
     </script>
     <script src="../static/js/navbar.js"></script>
 </body>

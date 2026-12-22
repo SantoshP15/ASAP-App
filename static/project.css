@@ -514,3 +514,28 @@ body {
     background-color: #bbb;
     transform: translateY(-2px);
 }
+
+.send-btn {
+    background-color: #16a34a;
+    color: white;
+    border: none;
+    padding: 7px 13px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-left: 6px;
+    transition: 0.2s ease;
+}
+
+.send-btn:hover {
+    background-color: #15803d;
+}
+
+.send-btn i {
+    margin-right: 4px;
+}
+
+.send-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
