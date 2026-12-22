@@ -198,7 +198,7 @@
     </div>
     <!-- ADD EXPENSE MODAL SCRIPT -->
 
-     <script>
+     <!-- <script>
         document.addEventListener("DOMContentLoaded", function() {
             const loggedInUser = localStorage.getItem("loggedInUser");
             if (!loggedInUser) {
@@ -206,7 +206,7 @@
                 return;
             }
          });
-        </script>
+        </script> -->
     <script>
             const expenseModal = document.getElementById("expenseModal");
             const openExpenseForm = document.getElementById("openExpenseModalBtn");
@@ -222,6 +222,12 @@
             const empNameInput = document.querySelector('input[name="empName"]');
             // const loggedInUser = localStorage.getItem("loggedInUser");
 
+             document.addEventListener("DOMContentLoaded", function() {
+            const loggedInUser = localStorage.getItem("loggedInUser");
+            if (!loggedInUser) {
+                window.location.href = "./login4.html";
+                return;
+            }
             
             if (empNameInput && loggedInUser) {
                 empNameInput.value = loggedInUser;
@@ -337,6 +343,7 @@
                     resetAddExpenseForm();
                 }
             });
+            });
 
             // Save New Expense & refresh table without reloading page
             expenseForm.addEventListener("submit", async function (event) {
@@ -378,6 +385,7 @@
                     saveExpenseButton.disabled = false;
                 }
             });
+            
     </script>
 
 
