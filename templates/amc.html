@@ -216,6 +216,14 @@
                         <input type="date" name="amcEndDate" required>
                     </div>
                     <div class="form-group">
+                        <label>Line of Bussiness</label>
+                        <select name="lineofbussiness" id="lineofbussiness">
+                            <option value="">-- Select --</option>
+                            <option value="Tally">Tally</option>
+                            <option value="PowerPlatform">PowerPlatform</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label>AMC Partner </label>
                         <input type="text" name="amcPartner">
                     </div>
@@ -334,30 +342,40 @@
                 saveProjectButton.textContent = "Save Project";
                 setProjectFormMessage("", false);
             }
+            
             async function loadClientLocations() {
-
-                try {   
-                    
-                    const response = await fetch(
-                        `${apiBase}/api/client-locations`,
-                        { cache: "no-store" }
-                    );
+                try {
+                    const response = await fetch("/api/client-locations", {
+                        cache: "no-store"
+                    });
 
                     if (!response.ok) {
-                        throw new Error("Unable to fetch client locations");
+                        throw new Error(`HTTP Error: ${response.status}`);
                     }
 
                     const locations = await response.json();
+
                     console.log("Client API Response:", locations);
+
                     if (!Array.isArray(locations)) {
-                        throw new Error("Client locations response is not an array.");
+                        throw new Error("Invalid client API response.");
                     }
 
                     clientLocations = [
                         ...new Set(
                             locations
-                                .filter(location => typeof location === "string")
-                                .map(location => location.trim())
+                                .map(item => {
+                                    if (typeof item === "string") {
+                                        return item.trim();
+                                    }
+
+                                    return (
+                                        item.location ||
+                                        item.CompanyName ||
+                                        item["Company Name"] ||
+                                        ""
+                                    ).trim();
+                                })
                                 .filter(Boolean)
                         )
                     ].sort((a, b) => a.localeCompare(b));
@@ -365,30 +383,35 @@
                     renderClientDropdown();
 
                 } catch (error) {
-                    console.error("Client location loading error:", error);
+                    console.error("Client loading error:", error);
+
                     clientField.innerHTML =
-                        '<option value="">Unable to load locations</option>';
+                        '<option value="">Unable to load clients</option>';
                 }
             }
-            loadClientLocations();
 
             function renderClientDropdown() {
-                clientField.innerHTML = "";
 
-                const placeholder = document.createElement("option");
-                placeholder.value = "";
-                placeholder.textContent = "Select location";
-                placeholder.disabled = true;
-                placeholder.selected = true;
-                clientField.appendChild(placeholder);
+                clientField.innerHTML = `
+                    <option value="" disabled selected>
+                        Select client
+                    </option>
+                `;
 
-                clientLocations.forEach(location => {
+                clientLocations.forEach(client => {
+
                     const option = document.createElement("option");
-                    option.value = location;
-                    option.textContent = location;
+
+                    option.value = client;
+                    option.textContent = client;
+
                     clientField.appendChild(option);
                 });
+
             }
+
+            // Load clients
+            loadClientLocations();
 
             // Open popup
             openProjectForm.addEventListener("click", function () {
@@ -429,7 +452,7 @@
 
                 try {
                     console.log("Project Payload:", project);
-                    const response = await fetch(`${apiBase}/api/projects`, {
+                    const response = await fetch(`${apiBase}/api/amcmasters`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(project)
@@ -452,7 +475,7 @@
                         resetAddProjectForm();
                     }, 600);
                 } catch (error) {
-                    console.error("Project save request failed:", error);
+                    console.error("AMC Details save request failed:", error);
                     setProjectFormMessage("Unable to connect to the server. Please try again.", true);
                     saveProjectButton.disabled = false;
                 }
@@ -571,7 +594,7 @@
            window.loadProjects = function () {
                 const apiBase = "" ;
 
-                return fetch(`${apiBase}/api/projects`, { cache: "no-store" })
+                return fetch(`${apiBase}/api/amcmasters`, { cache: "no-store" })
                     .then(function (response) {
                         if (!response.ok) {
                             throw new Error("HTTP Error: " + response.status);
@@ -647,6 +670,7 @@
             editProjectForm.elements["amcStartDate"].value = formatDate(project.AMCStartDate);
             editProjectForm.elements["amcEndDate"].value = formatDate(project.AMCEndDate);
             editProjectForm.elements["amcPartner"].value = project.AMCPartner || "";
+            editProjectForm.elements["lineofbussiness"].value=project.LineOfBussiness || "";
             editProjectForm.elements["tallyExecutive"].value = project.TallyExecutive || "";
             editProjectForm.elements["salesPerson"].value = project.SalesPerson || "";
             editProjectForm.elements["features"].value = project.Features || "";
@@ -693,7 +717,7 @@
             const targetId = payload.projectId ? encodeURIComponent(payload.projectId) : "no-id";
 
             try {
-                const response = await fetch(`${apiBase}/api/projects/${targetId}`, {
+                const response = await fetch(`${apiBase}/api/amcmasters/${targetId}`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload)
