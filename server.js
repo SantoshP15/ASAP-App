@@ -251,12 +251,12 @@ app.get("/api/servicereports", (req, res) => {
             s.TallyExecutive,
             s.ClientName,
             s.Description,
-            p.Client_Name,
-            CONCAT(p.Prefix, '-', p.Sr_No) as Project_No,
+            p.\`Client Name\`,
+            CONCAT(p.Prefix, '-', p.ID) as Project_No,
             s.EmailTo,
             s.EmailCc
         FROM ServiceReportMaster s
-        left join ProjectMaster p on s.ClientName=p.Client_Name
+        left join ProjectMaster p on s.ClientName=p.\`Client Name\`
         ORDER BY s.id ASC
     `;
 
