@@ -371,6 +371,7 @@ app.get("/api/projects", (req, res) => {
     const sql = `
     SELECT
         p.\`ID\` AS id,
+        CONCAT(P.Prefix, '-', p.id) AS ProjectIdentity,
         p.\`Prefix\` AS Prefix,
         p.\`Client Name\` AS ClientName,
         p.\`Client POC\` AS ClientPOC,
@@ -427,10 +428,11 @@ app.get("/api/scope", (req, res) => {
         w.\`Client_POC\` AS \`Client POC\`,
         w.\`Created_By\` AS CreatedName,
         w.\`Created_On\` AS CreatedOn,
-        w.\`Sign_Off_Date\` AS SignOffDate
+        w.\`Sign_Off_Date\` AS SignOffDate,
+        w.\`Project_Identity\` as ProjectIdentity
     FROM WorkScopeMaster w
     LEFT JOIN ProjectMaster p
-        ON w.\`Project_Identity\` = CONCAT(p.Prefix, '-', p.Sr_No)
+        ON w.\`Project_Identity\` = CONCAT(p.Prefix, '-', p.ID)
     ORDER BY w.id DESC
     `;
 
@@ -1537,6 +1539,100 @@ app.put("/api/services/:id", (req, res) => {
     });
 });
 
+app.put("/api/scope/:id", (req, res) => {
+    const body = req.body || {};
+
+    const clean = (value) =>
+        typeof value === "string" ? value.trim() : "";
+
+    const projectIdentity = clean(body.editprojectIdentity);
+    const companyName = clean(body.editcompanyName);
+    const reportDashboard = clean(body.editreportDashboard);
+    const clientPoc = clean(body.editclientPoc);
+    const timeLine = clean(body.edittimeLine);
+    const maxScreens = Number(body.editmaxScreens);
+
+    const shareWith = clean(body.editshareWith) || null;
+    const noOfRefresh = body.editnoOfRefresh
+        ? Number(body.editnoOfRefresh)
+        : null;
+    const refreshTime = clean(body.editrefreshTime) || null;
+
+    const modifiedBy = clean(body.editmodifiedBy) || null;
+
+    const modifiedOn = clean(body.editmodifiedOn)
+        .replace("T", " ");
+
+    const signOffBy = clean(body.editsignOffBy) || null;
+    const signOffDate = clean(body.editsignOffDate) || null;
+
+    if (!projectIdentity) {
+        return res.status(400).json({ error: "Project Identity is required." });
+    }
+
+    if (!companyName) {
+        return res.status(400).json({ error: "Company Name is required." });
+    }
+
+    if (!reportDashboard || !clientPoc || !timeLine || !maxScreens) {
+        return res.status(400).json({ error: "Please fill all required fields." });
+    }
+
+    const sql = `
+        UPDATE WorkScopeMaster
+        SET
+            Client_Name = ?,
+            Report_Dashboard = ?,
+            Project_Identity = ?,
+            Client_POC = ?,
+            Time_Line = ?,
+            Max_Screens = ?,
+            Share_With = ?,
+            No_Of_Refresh = ?,
+            Refresh_Time = ?,
+            Modified_By = ?,
+            Modified_On = ?,
+            Sign_Off_By = ?,
+            Sign_Off_Date = ?
+        WHERE id = ?
+    `;
+
+    const values = [
+        companyName,
+        reportDashboard,
+        projectIdentity,
+        clientPoc,
+        timeLine,
+        maxScreens,
+        shareWith,
+        noOfRefresh,
+        refreshTime,
+        modifiedBy,
+        modifiedOn,
+        signOffBy,
+        signOffDate,
+        req.params.id
+    ];
+
+    db.query(sql, values, (err, result) => {
+        if (err) {
+            console.error("Work Scope update error:", err);
+            return res.status(500).json({ error: err.message });
+        }
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: "Work Scope record not found."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Work Scope updated successfully."
+        });
+    });
+});
+
 // UPDATE EXPENSE DETAILS IN ExpenseMaster
 app.put("/api/expenses/:id", (req, res) => {
     const body = req.body || {};
@@ -1850,10 +1946,10 @@ app.get("/api/scope/projects", (req, res) => {
 
     const sql = `
         SELECT
-            CONCAT(Prefix, '-', Sr_No) AS ProjectIdentity,
-            Client_Name
+            CONCAT(Prefix, '-', ID) AS ProjectIdentity,
+            \`Client Name\` AS ClientName
         FROM ProjectMaster
-        ORDER BY Sr_No ASC
+        ORDER BY ID ASC
     `;
 
     db.query(sql, (err, results) => {
@@ -1884,12 +1980,6 @@ app.get("/api/employeeslist", (req, res) => {
     });
 });
 
-
-// const bcrypt = require("bcrypt");
-
-// ==========================================
-// CLOUD MASTER - GET ALL SERVERS
-// ==========================================
 
 app.get("/api/cloudmaster", async (req, res) => {
     try {
@@ -1927,11 +2017,6 @@ app.get("/api/cloudmaster", async (req, res) => {
         });
     }
 });
-
-
-// ==========================================
-// CLOUD MASTER - ADD NEW SERVER
-// ==========================================
 
 app.post("/api/cloudmaster", async (req, res) => {
     try {
@@ -2017,10 +2102,6 @@ app.post("/api/cloudmaster", async (req, res) => {
     }
 });
 
-
-// ==========================================
-// CLOUD MASTER - UPDATE SERVER
-// ==========================================
 
 app.put("/api/cloudmaster/:id", async (req, res) => {
     try {
@@ -2134,10 +2215,6 @@ app.put("/api/cloudmaster/:id", async (req, res) => {
 });
 
 
-// ==========================================
-// CLOUD USER MASTER - GET USERS BY SERVER
-// ==========================================
-
 app.get("/api/cloudmaster/:id/users", async (req, res) => {
     try {
         const serverId = Number(req.params.id);
@@ -2173,9 +2250,6 @@ app.get("/api/cloudmaster/:id/users", async (req, res) => {
 });
 
 
-// ==========================================
-// CLOUD USER MASTER - ADD MULTIPLE USERS
-// ==========================================
 
 app.post("/api/cloudmaster/:id/users", async (req, res) => {
     try {
@@ -2238,9 +2312,7 @@ app.post("/api/cloudmaster/:id/users", async (req, res) => {
 });
 
 
-// ==========================================
-// CLOUD USER MASTER - DELETE USER
-// ==========================================
+
 
 app.delete("/api/cloudusers/:id", async (req, res) => {
     try {

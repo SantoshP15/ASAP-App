@@ -232,8 +232,7 @@
                     clientLocations = [
                         ...new Set(
                             locations
-                                .filter(location => typeof location === "string")
-                                .map(location => location.trim())
+                                .map(item => item.location?.trim())
                                 .filter(Boolean)
                         )
                     ].sort((a, b) => a.localeCompare(b));

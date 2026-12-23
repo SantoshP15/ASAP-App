@@ -41,7 +41,7 @@
             </div>
             <div class="table-box">
                 <div class="search-container">
-                    <input type="text" placeholder="Search projects..." id="searchInput">
+                    <input type="text" placeholder="Search workscope..." id="searchInput">
                     <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
                 <div class="project-table">
@@ -123,19 +123,25 @@
                     <!-- Required Meta Fields -->
                     <div class="form-group">
                         <label>Created By *</label>
-                        <input type="text" name="createdBy" required>
+                        <input type="text" name="createdBy" id="createdBy" readonly required
+                            style="background-color: #e2e8f0; 
+                            color: #475569; 
+                            cursor: not-allowed;">
                     </div>
                     <div class="form-group">
                         <label>Created On *</label>
-                        <input type="date" name="createdOn" required>
+                        <input type="date" name="createdOn" readonly required
+                            style="background-color: #e2e8f0; 
+                            color: #475569; 
+                            cursor: not-allowed;">
                     </div>
                     <div class="form-group">
                         <label>Modified By *</label>
-                        <input type="text" name="modifiedBy" required>
+                        <input type="text" name="modifiedBy">
                     </div>
                     <div class="form-group">
                         <label>Modified On *</label>
-                        <input type="datetime-local" name="modifiedOn" required>
+                        <input type="datetime-local" name="modifiedOn">
                     </div>
 
                     <!-- Optional Sign Off Fields -->
@@ -151,6 +157,108 @@
                 <div class="form-actions">
                     <button type="button" id="cancelWorkform">Cancel</button>
                     <button type="submit" class="submit-btn">Save Work Scope</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editWorkModal" class="modal">
+        <div class="modal-content">
+
+            <div class="modal-header">s
+                <h2>Edit Work Scope</h2>
+                <button type="button" id="closeEditScopeForm" class="close-btn">
+                    &times;
+                </button>
+            </div>
+
+            <form id="editScopeForm">
+                <p id="editScopeFormMessage" role="status" aria-live="polite"></p>
+                <input type="hidden" name="projectId">
+                <input type="hidden" name="serialNumber">
+
+                <div class="form-grid">
+                    <!-- Required Fields -->
+                    <div class="form-group">
+                        <label>Project Identity *</label>
+                        <select id="editprojectIdentity" name="editprojectIdentity"  required>
+                            <option value="">Select Project</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" name="editcompanyName" id="editcompanyName" readonly style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label>Report/Dashboard *</label>
+                        <input type="text" name="editreportDashboard" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Client POC *</label>
+                        <input type="text" name="editclientPoc" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time Line *</label>
+                        <input type="text" name="edittimeLine" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Screens *</label>
+                        <input type="number" name="editmaxScreens" required>
+                    </div>
+
+                    <!-- Optional Fields -->
+                    <div class="form-group">
+                        <label>Share With</label>
+                        <input type="text" name="editshareWith">
+                    </div>
+                    <div class="form-group">
+                        <label>No. of Refresh</label>
+                        <input type="number" name="editnoOfRefresh">
+                    </div>
+                    <div class="form-group">
+                        <label>Refresh Time</label>
+                        <input type="time" name="editrefreshTime">
+                    </div>
+
+                    <!-- Required Meta Fields -->
+                    <div class="form-group">
+                        <label>Created By *</label>
+                        <input type="text" name="editcreatedBy" id="editcreatedBy" readonly required
+                            style="background-color: #e2e8f0; 
+                            color: #475569; 
+                            cursor: not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label>Created On *</label>
+                        <input type="date" name="editcreatedOn" readonly required
+                            style="background-color: #e2e8f0; 
+                            color: #475569; 
+                            cursor: not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label>Modified By </label>
+                        <input type="text" name="editmodifiedBy">
+                    </div>
+                    <div class="form-group">
+                        <label>Modified On </label>
+                        <input type="datetime-local" name="editmodifiedOn">
+                    </div>
+
+                    <!-- Optional Sign Off Fields -->
+                    <div class="form-group">
+                        <label>Sign Off By</label>
+                        <input type="text" name="editsignOffBy">
+                    </div>
+                    <div class="form-group">
+                        <label>Sign Off Date</label>
+                        <input type="date" name="editsignOffDate">
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="cancelEditScopeForm">Cancel</button>
+                    <button type="submit" id="updateScopetBtn">Update Work Scope</button>
                 </div>
             </form>
         </div>
@@ -217,7 +325,6 @@
             });
         });
         async function loadProjectIdentities() {
-
             try {
                 const response = await fetch("/api/scope/projects");
 
@@ -227,36 +334,52 @@
 
                 const projects = await response.json();
 
-                const dropdown = document.getElementById("projectIdentity");
-                const companyName = document.getElementById("companyName");
+                const dropdownIds = [
+                    {
+                        select: document.getElementById("projectIdentity"),
+                        company: document.getElementById("companyName")
+                    },
+                    {
+                        select: document.getElementById("editprojectIdentity"),
+                        company: document.getElementById("editcompanyName")
+                    }
+                ];
 
-                dropdown.innerHTML =
-                    '<option value="">Select Project Identity</option>';
+                dropdownIds.forEach(({ select, company }) => {
+                    if (!select) return;
 
-                projects.forEach(project => {
+                    select.innerHTML =
+                        '<option value="">Select Project Identity</option>';
 
-                    const option = document.createElement("option");
+                    projects.forEach(project => {
+                        const identity =
+                            project.ProjectIdentity ??
+                            project.Project_Identity ?? "";
 
-                    option.value = project.ProjectIdentity;
-                    option.textContent = project.ProjectIdentity;
+                        const client =
+                            project.ClientName ??
+                            project.Client_Name ?? "";
 
-                    // Store associated company name
-                    option.dataset.client = project.Client_Name;
+                        if (!identity) return;
 
-                    dropdown.appendChild(option);
-                });
+                        const option = document.createElement("option");
+                        option.value = identity;
+                        option.textContent = identity;
+                        option.dataset.client = client;
 
-                // Autofill company name on selection
-                dropdown.addEventListener("change", function () {
+                        select.appendChild(option);
+                    });
 
-                    const selectedOption = this.options[this.selectedIndex];
-
-                    companyName.value = selectedOption.dataset.client || "";
-
+                    select.addEventListener("change", function () {
+                        if (company) {
+                            company.value =
+                                this.selectedOptions[0]?.dataset.client || "";
+                        }
+                    });
                 });
 
             } catch (error) {
-                console.error("Error loading projects:", error);
+                console.error("Error loading project identities:", error);
             }
         }
 
@@ -305,7 +428,7 @@
                 editButton.className = "edit-btn";
                 editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
                 editButton.addEventListener("click", function() {
-                    window.openEditWorkScopeModal(workScope);
+                    window.openEditScopeModal(workScope);
                 });
 
                 actionCell.appendChild(editButton);
@@ -387,6 +510,11 @@
             // Open popup
             openWorkForm.addEventListener("click", function () {
                 resetAddWorkForm();
+                const loggedInUser = localStorage.getItem("loggedInUser");
+                workForm.elements["createdBy"].value = loggedInUser || "";
+                const today = new Date();
+                const createdOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+                workForm.elements["createdOn"].value = createdOn || "";
                 WorkModal.style.display = "flex";
             });
 
@@ -448,6 +576,123 @@
                 }
             });
         </script>
+    <!-- EDIT SCOPE MODAL SCRIPT -->
+    <script>
+        const editWorkModal = document.getElementById("editWorkModal");
+        const closeEditScopeForm = document.getElementById("closeEditScopeForm");
+        const cancelEditScopeForm = document.getElementById("cancelEditScopeForm");
+        const editScopeForm = document.getElementById("editScopeForm");
+        const editScopeFormMessage = document.getElementById("editScopeFormMessage");
+        const updateScopetBtn = document.getElementById("updateScopetBtn");
+
+        function setEditScopeMessage(message, isError) {
+            editScopeFormMessage.textContent = message;
+            editScopeFormMessage.style.color = isError ? "#b91c1c" : "#166534";
+        }
+
+      window.openEditScopeModal = async function (project) {
+            await window.projectIdentitiesPromise;
+
+            setEditScopeMessage("", false);
+
+            const recordId = project.id ?? project._rowId ?? "";
+
+            editScopeForm.elements["projectId"].value = recordId;
+            editScopeForm.elements["serialNumber"].value = recordId;
+
+            const identity =
+                project.ProjectIdentity ??
+                project.Project_Identity ?? "";
+
+            editScopeForm.elements["editprojectIdentity"].value = identity;
+
+            editScopeForm.elements["editcompanyName"].value =
+                project.ClientName ?? project.Client_Name ?? "";
+
+            editScopeForm.elements["editreportDashboard"].value =
+                project.Report ?? project.Report_Dashboard ?? "";
+
+            editScopeForm.elements["editclientPoc"].value =
+                project["Client POC"] ?? project.Client_POC ?? "";
+
+            // Keep your remaining field assignments here.
+
+            editWorkModal.style.display = "flex";
+        };
+
+        closeEditScopeForm.addEventListener("click", function () {
+            editWorkModal.style.display = "none";
+        });
+
+        cancelEditScopeForm.addEventListener("click", function () {
+            editWorkModal.style.display = "none";
+        });
+
+        editWorkModal.addEventListener("click", function (event) {
+            if (event.target === editWorkModal) {
+                editWorkModal.style.display = "none";
+            }
+        });
+
+        editScopeForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            updateScopetBtn.disabled = true;
+            setEditScopeMessage("Updating project...", false);
+
+            const formData = new FormData(editScopeForm);
+            const payload = Object.fromEntries(formData.entries());
+
+            const apiBase = "" ;
+            const targetId = payload.projectId ? encodeURIComponent(payload.projectId) : "no-id";
+
+            const loggedInUser = localStorage.getItem("loggedInUser") || "";
+
+            const now = new Date();
+            const modifiedOn = [
+                now.getFullYear(),
+                String(now.getMonth() + 1).padStart(2, "0"),
+                String(now.getDate()).padStart(2, "0")
+            ].join("-") + " " + [
+                String(now.getHours()).padStart(2, "0"),
+                String(now.getMinutes()).padStart(2, "0"),
+                String(now.getSeconds()).padStart(2, "0")
+            ].join(":");
+
+            editScopeForm.elements["editmodifiedBy"].value = loggedInUser;
+            editScopeForm.elements["editmodifiedOn"].value = modifiedOn.replace(" ", "T").slice(0, 16);
+            try {
+                const response = await fetch(`${apiBase}/api/projects/${targetId}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = JSON.parse(rawText);
+                } catch (_) {
+                    data = { error: `Server returned HTTP ${response.status}. Restart node server.js.` };
+                }
+
+                if (!response.ok) {
+                    setEditScopeMessage(data.error || `Update failed (HTTP ${response.status}).`, true);
+                    return;
+                }
+
+                setEditScopeMessage("Project updated successfully!", false);
+                window.loadWorkScopes();
+                setTimeout(function () {
+                    editWorkModal.style.display = "none";
+                }, 600);
+            } catch (error) {
+                console.error("Work Scope update failed:", error);
+                setEditScopeMessage("Cannot reach http://localhost:{port}. Run 'node server.js' in your terminal.", true);
+            } finally {
+                updateScopetBtn.disabled = false;
+            }
+        });
+    </script>
         <script src="../static/js/navbar.js"></script>
 </body>
 

@@ -1192,6 +1192,7 @@
             // 5. GET MICROSOFT ACCESS TOKEN
             // =====================================
 
+            
             async function getAccessToken() {
 
                 await authInitPromise;
@@ -1200,49 +1201,59 @@
                     throw new Error("Microsoft authentication is unavailable.");
                 }
 
+                // Check whether an account is already signed in
                 if (!currentAccount) {
 
-                    const loginResponse = await msalInstance.loginPopup(
-                        LOGIN_REQUEST
-                    );
+                    const accounts = msalInstance.getAllAccounts();
 
-                    currentAccount = loginResponse.account;
-                    msalInstance.setActiveAccount(currentAccount);
+                    if (accounts.length > 0) {
+                        currentAccount = accounts[0];
+                        msalInstance.setActiveAccount(currentAccount);
+                    }
                 }
 
                 const tokenRequest = {
-                    scopes: ["Mail.Send"],
+                    scopes: ["User.Read", "Mail.Send"],
                     account: currentAccount
                 };
 
                 try {
 
-                    const response = await msalInstance.acquireTokenSilent(
-                        tokenRequest
-                    );
+                    // First attempt: silent authentication
+                    if (currentAccount) {
+                        const response = await msalInstance.acquireTokenSilent(tokenRequest);
+                        return response.accessToken;
+                    }
+
+                } catch (error) {
+
+                    console.warn("Silent authentication failed. Opening login popup:", error);
+
+                }
+
+                // Fallback: interactive popup authentication
+                try {
+
+                    const response = await msalInstance.acquireTokenPopup({
+                        scopes: ["User.Read", "Mail.Send"],
+                        account: currentAccount
+                    });
+
+                    currentAccount = response.account;
+                    msalInstance.setActiveAccount(currentAccount);
+
+                    console.log("Microsoft account:", currentAccount.username);
 
                     return response.accessToken;
 
                 } catch (error) {
 
-                    if (
-                        error instanceof msal.InteractionRequiredAuthError
-                    ) {
-
-                        const response = await msalInstance.acquireTokenPopup(
-                            tokenRequest
-                        );
-
-                        currentAccount = response.account || currentAccount;
-
-                        msalInstance.setActiveAccount(currentAccount);
-
-                        return response.accessToken;
-                    }
+                    console.error("Microsoft popup authentication failed:", error);
 
                     throw error;
                 }
             }
+
 
 
             // =====================================
