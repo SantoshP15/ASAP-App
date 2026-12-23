@@ -8,8 +8,8 @@
     <title>Project Master | Employee Dashboard</title>
 
     <!-- Dashboard CSS -->
-     <link rel="stylesheet" href="../static/client.css">"
     <!-- <link rel="stylesheet" href="../static/project.css"> -->
+    <link rel="stylesheet" href="../static/css/expense.css">"
     <link rel="stylesheet" href="../static/css/navbar.css">
 
     <!-- Font Awesome -->
@@ -700,14 +700,23 @@
     </script>
     <script src="../static/js/navbar.js"></script>
 
-    <!-- CUSTOM SEARCHABLE DROPDOWN SCRIPT -->
+   <!-- CUSTOM IN-MODAL DROPDOWN (ADD + EDIT EXPENSE MODALS) -->
     <script>
         (function () {
-            function setupCustomSelect(selectEl, config) {
+            const controllers = [];
+
+            function setupCustomSelect(selectEl) {
                 if (!selectEl || selectEl.dataset.customInit === "true") return null;
                 selectEl.dataset.customInit = "true";
 
-                const opts = config || {};
+                const isClientField =
+                    selectEl.id === "locationSelect" ||
+                    selectEl.id === "editClientSelect" ||
+                    /client/i.test(selectEl.name || "") ||
+                    selectEl.options.length > 8;
+
+                const placeholderFallback = isClientField ? "Select Client..." : "Select Type...";
+
                 const wrap = document.createElement("div");
                 wrap.className = "custom-select-wrap";
                 selectEl.parentNode.insertBefore(wrap, selectEl);
@@ -732,11 +741,11 @@
                 menu.setAttribute("role", "listbox");
 
                 let searchBox = null;
-                if (opts.searchable) {
+                if (isClientField) {
                     searchBox = document.createElement("input");
                     searchBox.type = "text";
                     searchBox.className = "custom-select-search";
-                    searchBox.placeholder = opts.searchPlaceholder || "Search...";
+                    searchBox.placeholder = "Search client...";
                     searchBox.autocomplete = "off";
                     menu.appendChild(searchBox);
                 }
@@ -749,7 +758,7 @@
                 function syncLabel() {
                     const selected = selectEl.options[selectEl.selectedIndex];
                     const text = selected ? selected.textContent.trim() : "";
-                    labelSpan.textContent = text || opts.emptyText || "Select...";
+                    labelSpan.textContent = text || placeholderFallback;
                     trigger.classList.toggle("is-placeholder", !selectEl.value);
                 }
 
@@ -802,6 +811,7 @@
                 }
 
                 function openMenu() {
+                    // Close any other open dropdown first
                     document.querySelectorAll(".custom-select-wrap.is-open").forEach(function (other) {
                         if (other !== wrap) {
                             other.classList.remove("is-open");
@@ -839,9 +849,7 @@
                 }
 
                 document.addEventListener("click", function (e) {
-                    if (!wrap.contains(e.target)) {
-                        closeMenu();
-                    }
+                    if (!wrap.contains(e.target)) closeMenu();
                 });
 
                 selectEl.addEventListener("change", function () {
@@ -864,51 +872,69 @@
                     });
                 }
 
-                // Auto-update when your API fills <option> tags dynamically
+                // Update automatically when the API fills <option> tags
                 if (window.MutationObserver) {
-                    const observer = new MutationObserver(function () {
+                    const optionObserver = new MutationObserver(function () {
                         syncLabel();
                         if (wrap.classList.contains("is-open")) {
                             renderOptions(searchBox ? searchBox.value : "");
                         }
                     });
-                    observer.observe(selectEl, {
+                    optionObserver.observe(selectEl, {
                         childList: true,
                         subtree: true,
                         attributes: true,
-                        attributeFilter: ["disabled"]
+                        attributeFilter: ["disabled", "selected"]
                     });
                 }
 
                 syncLabel();
-                return { sync: syncLabel, close: closeMenu };
+                const ctrl = { el: selectEl, sync: syncLabel, close: closeMenu };
+                controllers.push(ctrl);
+                return ctrl;
+            }
+
+            function syncAll() {
+                controllers.forEach(function (c) { c.sync(); });
+            }
+
+            function closeAll() {
+                controllers.forEach(function (c) { c.close(); });
             }
 
             document.addEventListener("DOMContentLoaded", function () {
-                const clientCtrl = setupCustomSelect(document.getElementById("locationSelect"), {
-                    searchable: true,
-                    searchPlaceholder: "Search client...",
-                    emptyText: "Select Client..."
-                });
+                // Attach to every <select> in both Add and Edit modals
+                document.querySelectorAll(".modal select").forEach(setupCustomSelect);
 
-                const typeCtrl = setupCustomSelect(
-                    document.querySelector('#newExpenseForm select[name="expenseType"]'),
-                    {
-                        searchable: false,
-                        emptyText: "Select Type..."
-                    }
-                );
-
-                // Re-sync labels right after opening/resetting the Add Expense modal
-                const openBtn = document.getElementById("openExpenseModalBtn");
-                if (openBtn) {
-                    openBtn.addEventListener("click", function () {
-                        setTimeout(function () {
-                            if (clientCtrl) clientCtrl.sync();
-                            if (typeCtrl) typeCtrl.sync();
-                        }, 0);
+                // Re-sync whenever any modal opens (catches programmatic .value = ... in Edit modal)
+                if (window.MutationObserver) {
+                    document.querySelectorAll(".modal").forEach(function (modalEl) {
+                        const modalObserver = new MutationObserver(function () {
+                            const visible =
+                                modalEl.style.display === "flex" ||
+                                modalEl.style.display === "block";
+                            if (visible) {
+                                syncAll();
+                                setTimeout(syncAll, 50);
+                                setTimeout(syncAll, 200);
+                            } else {
+                                closeAll();
+                            }
+                        });
+                        modalObserver.observe(modalEl, {
+                            attributes: true,
+                            attributeFilter: ["style", "class"]
+                        });
                     });
                 }
+
+                // Extra sync right after clicking Add or any Edit button
+                document.addEventListener("click", function (e) {
+                    if (e.target.closest("#openExpenseModalBtn, .edit-btn")) {
+                        setTimeout(syncAll, 0);
+                        setTimeout(syncAll, 150);
+                    }
+                });
             });
         })();
     </script>
