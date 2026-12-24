@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Project Master | Employee Dashboard</title>
+    <title>Client Master | Employee Dashboard</title>
 
     <!-- Dashboard CSS -->
     <link rel="stylesheet" href="../static/client.css">
@@ -61,11 +61,19 @@
 
                 <div class="form-group">
                     <label>Contact Number</label>
-                    <input type="tel" name="contactNumber" placeholder="Enter contact number" required>
+                    <input type="tel" name="contactNumber" 
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    inputmode="numeric"
+                    placeholder="Enter contact number" required>
                 </div>
                 <div class="form-group">
                     <label>Contact Number 2</label>
-                    <input type="tel" name="contactNo2" placeholder="Enter alternate contact number">
+                    <input type="tel" name="contactNo2" 
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    inputmode="numeric"
+                    placeholder="Enter alternate contact number">
                 </div>
 
                 <div class="form-group">
@@ -87,9 +95,10 @@
 
                 <div class="form-group">
                     <label>Type of Client</label>
-                    <select name="clientType">
-                        <option value="">Select client type</option>
-                        
+                    <select name="clientType" id="clientType">
+                            <option value="">-- Select --</option>
+                            <option value="powerplatform">Power Platform</option>
+                            <option value="tally">Tally</option>
                     </select>
                 </div>
 
@@ -160,11 +169,19 @@
 
                 <div class="form-group">
                     <label>Contact Number</label>
-                    <input type="tel" name="contactNumber" required>
+                    <input type="tel" name="contactNumber"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    inputmode="numeric"
+                    required>
                 </div>
                 <div class="form-group">
                     <label>Contact Number 2</label>
-                    <input type="tel" name="contactNo2">
+                    <input type="tel" name="contactNo2"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    inputmode="numeric"
+                    >
                 </div>
 
                 <div class="form-group">
@@ -186,7 +203,13 @@
 
                 <div class="form-group">
                     <label>Type of Client</label>
-                    <input type="text" name="clientType" placeholder="Enter client type">
+                    <select name="clientType" id="clientType">
+                    <!-- <input type="text" name="clientType" placeholder="Enter client type"> -->
+                            <option value="">-- Select --</option>
+                            <option value="powerplatform">Power Platform</option>
+                            <option value="tally">Tally</option>
+                    </select>
+                    
                 </div>
 
                 <div class="form-group">
@@ -280,6 +303,39 @@
             const cancelClientForm = document.getElementById("cancelClientForm");
             const clientForm = document.getElementById("clientForm");
             const saveClientButton = clientForm.querySelector('button[type="submit"]');
+
+
+            // Enter key: Move to the next field instead of saving
+            clientForm.addEventListener("keydown", function (event) {
+
+                if (event.key !== "Enter") return;
+
+                // Allow Enter to create a new line in textarea
+                if (event.target.tagName === "TEXTAREA") return;
+
+                event.preventDefault();
+
+                // Get all enabled and visible form fields
+                const fields = Array.from(
+                    clientForm.querySelectorAll("input, select, textarea")
+                ).filter(field =>
+                    !field.disabled &&
+                    field.type !== "hidden" &&
+                    field.type !== "submit" &&
+                    field.type !== "button" &&
+                    field.type !== "checkbox" &&
+                    field.type !== "radio" &&
+                    field.offsetParent !== null
+                );
+
+                const currentIndex = fields.indexOf(event.target);
+
+                // Focus the next field
+                if (currentIndex >= 0 && currentIndex < fields.length - 1) {
+                    fields[currentIndex + 1].focus();
+                }
+            });
+
 
             function setClientFormMessage(message, isError) {
                 clientFormMessage.textContent = message;
@@ -508,6 +564,38 @@
         const editClientForm = document.getElementById("editClientForm");
         const editClientFormMessage = document.getElementById("editClientFormMessage");
         const updateClientBtn = document.getElementById("updateClientBtn");
+
+
+        // Enter key navigation for Edit Client form
+        editClientForm.addEventListener("keydown", function (event) {
+
+            if (event.key !== "Enter") return;
+
+            // Allow Enter for new lines in textarea
+            if (event.target.tagName === "TEXTAREA") return;
+
+            event.preventDefault();
+
+            const fields = Array.from(
+                editClientForm.querySelectorAll("input, select, textarea")
+            ).filter(field =>
+                !field.disabled &&
+                field.type !== "hidden" &&
+                field.type !== "submit" &&
+                field.type !== "button" &&
+                field.type !== "checkbox" &&
+                field.type !== "radio" &&
+                field.offsetParent !== null
+            );
+
+            const currentIndex = fields.indexOf(event.target);
+
+            if (currentIndex >= 0 && currentIndex < fields.length - 1) {
+                fields[currentIndex + 1].focus();
+            }
+
+        });
+
 
         function setEditClientMessage(message, isError) {
             editClientFormMessage.textContent = message;

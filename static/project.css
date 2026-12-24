@@ -233,6 +233,55 @@ body {
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
+/* =========================
+   SEARCH BAR
+========================= */
+
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 360px;
+}
+
+.search-container input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1e293b;
+    background-color: #f8fafc;
+    outline: none;
+}
+
+.search-container input:focus {
+    border-color: #154ea3;
+    background-color: #ffffff;
+}
+
+.search-container button {
+    width: 42px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #154ea3;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.search-container button:hover {
+    background-color: #0f3b7a;
+}
 
 .project-table table {
     width: 100%;
@@ -306,6 +355,10 @@ body {
     position: absolute;
     top: 20px;
     right: 25px;
+    background: none;
+    border: none;
+    padding: 0;
+    line-height: 1;
     font-size: 28px;
     font-weight: bold;
     color: #a0aec0;
@@ -404,40 +457,54 @@ body {
 
 /* ========================= FORM ACTIONS ========================= */
 
-.form-actions {
-    margin-top: 25px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-}
-
+.form-actions,
 .form-buttons {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: 12px;
     margin-top: 22px;
+    padding-top: 16px;
 }
 
+.form-actions button,
 .form-buttons button {
-    padding: 10px 20px;
+    padding: 10px 24px;
     border: none;
-    border-radius: 5px;
-    cursor: pointer;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
 }
 
+.form-actions button[type="button"],
 .form-buttons button[type="button"] {
-    background-color: #ddd;
-    color: #333;
+    background-color: #e2e8f0;
+    color: #334155;
 }
 
+.form-actions button[type="button"]:hover,
+.form-buttons button[type="button"]:hover {
+    background-color: #cbd5e1;
+}
+
+.form-actions button[type="submit"],
 .form-buttons button[type="submit"] {
     background-color: #154ea3;
-    color: white;
+    color: #ffffff;
 }
 
+.form-actions button[type="submit"]:hover,
 .form-buttons button[type="submit"]:hover {
     background-color: #0f3b7a;
+}
+
+.form-actions button:disabled,
+.form-buttons button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .submit-btn {
@@ -538,4 +605,21 @@ body {
 .send-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+/* =========================
+   LOCK BACKGROUND SCROLL WHEN MODAL IS OPEN
+========================= */
+
+html:has(.modal[style*="display: flex"]),
+body:has(.modal[style*="display: flex"]),
+html:has(.modal[style*="display: block"]),
+body:has(.modal[style*="display: block"]),
+body.modal-open {
+    overflow: hidden;
+}
+
+.modal,
+.modal-content {
+    overscroll-behavior: contain;
 }

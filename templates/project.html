@@ -103,11 +103,11 @@
                     </div>
                     <div class="form-group">
                         <label>Client Contact</label>
-                        <input type="number" name="contactNumber">
+                        <input type="tel" name="contactNumber"maxlength="10" pattern="[0-9]{10}" inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label>Client EmailId</label>
-                        <input type="number" name="clientemailid">
+                        <input type="email" name="clientemailid">
                     </div>
                     <div class="form-group">
                         <label>ASAP POC </label>
@@ -161,11 +161,11 @@
                         </div>
                     <div class="form-group">
                         <label>Start Date *</label>
-                        <input type="date" name="editStartDate" required>
+                        <input type="date" name="editStartDate" min="1000-01-01"  max="9999-12-31" required>
                     </div>
                     <div class="form-group">
                         <label>End Date *</label>
-                        <input type="date" name="editEndDate" required>
+                        <input type="date" name="editEndDate" min="1000-01-01"  max="9999-12-31" required>
                     </div>
                     <div class="form-group">
                         <label>Client POC </label>
@@ -173,11 +173,11 @@
                     </div>
                     <div class="form-group">
                         <label>Client Contact</label>
-                        <input type="number" name="editcontactNumber">
+                        <input type="tel" name="editcontactNumber" maxlength="10" pattern="[0-9]{10}" inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label>Client EmailId</label>
-                        <input type="number" name="editclientemailid">
+                        <input type="email" name="editclientemailid">
                     </div>
                     <div class="form-group">
                         <label>ASAP POC </label>
@@ -634,5 +634,87 @@
         });
     </script>
     <script src="../static/js/navbar.js"></script>
+    <!-- LIMIT DATE YEAR TO 4 DIGITS -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('input[type="date"]').forEach(function (dateInput) {
+            dateInput.min = "1000-01-01";
+            dateInput.max = "9999-12-31";
+
+            dateInput.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+    });   
+</script>
+<!-- ALLOW ONLY 10 DIGITS IN CLIENT CONTACT (NO LETTERS OR ARROWS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const contactFields = document.querySelectorAll(
+            'input[name="contactNumber"], input[name="editcontactNumber"]'
+        );
+
+        contactFields.forEach(function (input) {
+            input.type = "tel";
+            input.inputMode = "numeric";
+            input.maxLength = 10;
+            input.setAttribute("pattern", "[0-9]{10}");
+            input.setAttribute("title", "Please enter a 10-digit contact number");
+
+            // Block letters and symbols immediately while typing
+            input.addEventListener("keydown", function (event) {
+                if (event.ctrlKey || event.metaKey || event.altKey) {
+                    return;
+                }
+                if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
+                    event.preventDefault();
+                }
+            });
+
+            // Strip any non-digits from paste, autofill, or mobile keyboards
+            input.addEventListener("input", function () {
+                this.value = this.value.replace(/\D/g, "").slice(0, 10);
+            });
+        });
+    });
+</script>
+<!-- PRESS ENTER TO MOVE TO NEXT FIELD (ADD & EDIT PROJECT MODALS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const forms = document.querySelectorAll("#newProjectForm, #editProjectForm");
+
+        forms.forEach(function (form) {
+            form.addEventListener("keydown", function (event) {
+                if (event.key !== "Enter") return;
+
+                const current = event.target;
+                if (!current.matches('input:not([type="hidden"]), select')) return;
+
+                const fields = Array.from(
+                    form.querySelectorAll('input:not([type="hidden"]), select')
+                ).filter(function (field) {
+                    return !field.disabled && field.offsetParent !== null;
+                });
+
+                const index = fields.indexOf(current);
+                if (index === -1) return;
+
+                event.preventDefault();
+
+                if (index < fields.length - 1) {
+                    fields[index + 1].focus();
+                } else {
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) submitBtn.focus();
+                }
+            });
+        });
+    });
+</script>
 </body>
 </html>

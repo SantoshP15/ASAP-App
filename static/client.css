@@ -165,7 +165,6 @@ body {
 }
 .project-table {
     width: 100%;
-    height: 350px; 
     margin-top: 20px;
     background-color: #ffffff;
     border-radius: 8px;
@@ -312,13 +311,15 @@ body {
 
 .modal-content {
     background-color: #ffffff;
-    width: 650px;
-    max-width: 100%;
+    margin: 3% auto;
+    padding: 30px;
+    border-radius: 8px;
+    width: 80%;
+    max-width: 800px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    position: relative;
     max-height: 90vh;
     overflow-y: auto;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
 }
 
 .modal-header {
@@ -346,36 +347,59 @@ body {
 
 .form-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+    width: 100%;
 }
 
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    width: 100%;
+    min-width: 0;
 }
 
 .form-group label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #333;
+    font-size: 13px;
+    color: #000000;
+    font-weight: normal;
+    margin-bottom: 6px;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
+    display: block;
     width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-    font-size: 14px;
+    max-width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: #334155;
+    background-color: #ffffff;
 }
 
 .form-group textarea {
     min-height: 75px;
+    height: auto;
     resize: vertical;
+}
+
+.form-group select {
+    cursor: pointer;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #154ea3;
+    box-shadow: 0 0 0 2px rgba(21, 78, 163, 0.1);
 }
 
 .full-width {
@@ -394,7 +418,9 @@ body {
     border: none;
     border-radius: 5px;
     cursor: pointer;
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
+    font-weight: 600;
 }
 
 .form-buttons button[type="button"] {
@@ -411,7 +437,12 @@ body {
     background-color: #0f3b7a;
 }
 
-@media (max-width: 600px) {
+.form-buttons button[type="submit"] {
+    background-color: #154ea3;
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
     .form-grid {
         grid-template-columns: 1fr;
     }
@@ -421,7 +452,8 @@ body {
     }
 
     .modal-content {
-        padding: 18px;
+        width: 95%;
+        padding: 20px;
     }
 }
 
@@ -984,4 +1016,18 @@ body {
     .custom-select-option {
         font-size: 16px;
     }
+}
+/* Display Client Details - show approximately 5 rows */
+.project-table {
+    max-height: 320px;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+/* Keep table headings visible while scrolling */
+.project-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #154ea3;
 }

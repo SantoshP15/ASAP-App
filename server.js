@@ -99,6 +99,7 @@ const db = mysql.createPool({
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
+    connectTimeout: 10000,
     dateStrings: true
 })
 
@@ -1076,7 +1077,6 @@ app.post("/api/scope", (req, res) => {
     const createdOn = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
 
     if (!companyName) return res.status(400).json({ error: "Company name is required." });
-    // if (!contactNumber) return res.status(400).json({ error: "Contact number is required." });
     if (!isValidDate(signOffDate)) return res.status(400).json({ error: "Invalid sign-off date. Use YYYY-MM-DD." });
 
     const sql = `
