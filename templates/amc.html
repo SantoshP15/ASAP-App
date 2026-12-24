@@ -92,11 +92,11 @@
                     </div>
                     <div class="form-group">
                         <label>AMC Start Date *</label>
-                        <input type="date" name="amcStartDate" required>
+                        <input type="date" name="amcStartDate" min="1000-01-01" max="9999-12-31" required>
                     </div>
                     <div class="form-group">
                         <label>AMC End Date *</label>
-                        <input type="date" name="amcEndDate" required>
+                        <input type="date" name="amcEndDate" min="1000-01-01" max="9999-12-31" required>
                     </div>
                     <div class="form-group">
                         <label>Line of Bussiness</label>
@@ -136,15 +136,15 @@
                     </div>
                     <div class="form-group">
                         <label>Contact Number 1</label>
-                        <input type="number" name="contactNumber1">
+                        <input type="tel" name="contactNumber1" maxlength="10" pattern="[0-9]{10}" inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label>Contact Number 2</label>
-                        <input type="number" name="contactNumber2">
+                        <input type="tel" name="contactNumber2" maxlength="10" pattern="[0-9]{10}" inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label>Contact Number 3</label>
-                        <input type="number" name="contactNumber3">
+                        <input type="tel" name="contactNumber3" maxlength="10" pattern="[0-9]{10}" inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label>AMC TDL Attachment</label>
@@ -209,11 +209,11 @@
                     </div>
                     <div class="form-group">
                         <label>AMC Start Date *</label>
-                        <input type="date" name="amcStartDate" required>
+                        <input type="date" name="amcStartDate" min="1000-01-01" max="9999-12-31" required>
                     </div>
                     <div class="form-group">
                         <label>AMC End Date *</label>
-                        <input type="date" name="amcEndDate" required>
+                        <input type="date" name="amcEndDate" min="1000-01-01" max="9999-12-31" required>
                     </div>
                     <div class="form-group">
                         <label>Line of Bussiness</label>
@@ -253,15 +253,15 @@
                     </div>
                     <div class="form-group">
                         <label>Contact Number 1</label>
-                        <input type="number" name="contactNumber1">
+                        <input type="tel" name="contactNumber1" maxlength="10" pattern="[0-9]{10}" inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label>Contact Number 2</label>
-                        <input type="number" name="contactNumber2">
+                        <input type="tel" name="contactNumber2" maxlength="10" pattern="[0-9]{10}" inputmode="numeric">
                     </div>
                     <div class="form-group">
                         <label>Contact Number 3</label>
-                        <input type="number" name="contactNumber3">
+                        <input type="tel" name="contactNumber3" maxlength="10" pattern="[0-9]{10}" inputmode="numeric">
                     </div>
                     <div class="form-group full-width">
                         <label>AMC TDL Attachment</label>
@@ -285,7 +285,11 @@
                     </div>
                     <div class="form-group">
                         <label>AMC Status</label>
-                        <input type="text" name="amcStatus">
+                        <input type="text" name="amcStatus" readonly tabindex="-1"
+                        style="background-color: #f1f5f9; color: #475569;
+                        border: 1px solid #cbd5e1;
+                        cursor: not-allowed; font-weight: 600;
+                        box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);">
                     </div>
                     <div class="form-group">
                         <label>Renewal Action</label>
@@ -293,7 +297,11 @@
                     </div>
                     <div class="form-group">
                         <label>Expiry Month</label>
-                        <input type="text" name="expiryMonth">
+                        <input type="text" name="expiryMonth" readonly tabindex="-1"
+                        style="background-color: #f1f5f9; color: #475569;
+                        border: 1px solid #cbd5e1;
+                        cursor: not-allowed; font-weight: 600;
+                        box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);">
                     </div>
                     <div class="form-group">
                         <label>Date Check</label>
@@ -754,5 +762,236 @@
         });
     </script>
     <script src="../static/js/navbar.js"></script>
+    <!-- LIMIT DATE YEAR TO 4 DIGITS -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('input[type="date"]').forEach(function (dateInput) {
+            dateInput.min = "1000-01-01";
+            dateInput.max = "9999-12-31";
+
+            dateInput.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+    });
+</script>
+<!-- ALLOW ONLY 10 DIGITS IN CONTACT NUMBERS (NO LETTERS OR SCROLL ARROWS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const contactFields = document.querySelectorAll(
+            'input[name="contactNumber1"], input[name="contactNumber2"], input[name="contactNumber3"]'
+        );
+
+        contactFields.forEach(function (input) {
+            input.type = "tel";
+            input.inputMode = "numeric";
+            input.maxLength = 10;
+            input.setAttribute("pattern", "[0-9]{10}");
+            input.setAttribute("title", "Please enter a 10-digit contact number");
+
+            // Block letters and symbols immediately while typing
+            input.addEventListener("keydown", function (event) {
+                if (event.ctrlKey || event.metaKey || event.altKey) {
+                    return;
+                }
+                if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
+                    event.preventDefault();
+                }
+            });
+
+            // Strip any non-digits from paste, autofill, or mobile keyboards and cap at 10 digits
+            input.addEventListener("input", function () {
+                this.value = this.value.replace(/\D/g, "").slice(0, 10);
+            });
+        });
+    });
+</script>
+<!-- AUTO-CALCULATE AMC STATUS, DAYS REMAINING & EXPIRY MONTH -->
+<script>
+    (function () {
+        function parseLocalDate(dateStr) {
+            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+            const parts = dateStr.split("-").map(Number);
+            const year = parts[0];
+            const month = parts[1];
+            const day = parts[2];
+
+            if (year < 1000 || year > 9999) return null;
+
+            const dt = new Date(year, month - 1, day);
+            if (
+                dt.getFullYear() !== year ||
+                dt.getMonth() !== month - 1 ||
+                dt.getDate() !== day
+            ) {
+                return null;
+            }
+
+            dt.setHours(0, 0, 0, 0);
+            return dt;
+        }
+
+        function lockComputedField(field) {
+            if (!field) return;
+            field.readOnly = true;
+            field.tabIndex = -1;
+            field.style.backgroundColor = "#f1f5f9";
+            field.style.color = "#475569";
+            field.style.border = "1px solid #cbd5e1";
+            field.style.cursor = "not-allowed";
+            field.style.fontWeight = "600";
+            field.style.boxShadow = "inset 0 1px 2px rgba(0, 0, 0, 0.04)";
+        }
+
+        function updateAmcFields(form) {
+            if (!form) return;
+
+            const startInput = form.elements["amcStartDate"];
+            const endInput = form.elements["amcEndDate"];
+            const daysInput = form.elements["daysRemaining"];
+            const statusInput = form.elements["amcStatus"];
+            const expiryInput = form.elements["expiryMonth"];
+
+            if (!endInput || !daysInput || !statusInput || !expiryInput) return;
+
+            // Clear any previous date-range error
+            endInput.setCustomValidity("");
+
+            const startDate = startInput ? parseLocalDate(startInput.value) : null;
+            const endDate = parseLocalDate(endInput.value);
+
+            // Keep fields empty until a valid AMC End Date is selected
+            if (!endDate) {
+                daysInput.value = "";
+                statusInput.value = "";
+                expiryInput.value = "";
+                return;
+            }
+
+            // Block saving if End Date is earlier than Start Date
+            if (startDate && endDate < startDate) {
+                endInput.setCustomValidity("AMC End Date cannot be earlier than AMC Start Date.");
+                daysInput.value = "";
+                statusInput.value = "";
+                expiryInput.value = "";
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const diffDays = Math.round((endDate.getTime() - today.getTime()) / 86400000);
+
+            // Days Remaining (0 once expired)
+            daysInput.value = diffDays < 0 ? 0 : diffDays;
+
+            // Expiry Month (e.g., "March 2027")
+            expiryInput.value = endDate.toLocaleString("en-US", {
+                month: "long",
+                year: "numeric"
+            });
+
+            // AMC Status
+            if (diffDays < 0) {
+                statusInput.value = "Expired";
+            } else if (startDate && startDate > today) {
+                statusInput.value = "Upcoming";
+            } else {
+                statusInput.value = "Active";
+            }
+        }
+
+        window.updateAmcFields = updateAmcFields;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const forms = document.querySelectorAll("#newProjectForm, #editProjectForm");
+
+            forms.forEach(function (form) {
+                // Keep all 3 calculated fields read-only while still sending them via FormData
+                lockComputedField(form.elements["daysRemaining"]);
+                lockComputedField(form.elements["amcStatus"]);
+                lockComputedField(form.elements["expiryMonth"]);
+
+                const startInput = form.elements["amcStartDate"];
+                const endInput = form.elements["amcEndDate"];
+
+                [startInput, endInput].forEach(function (dateInput) {
+                    if (!dateInput) return;
+                    dateInput.addEventListener("input", function () {
+                        updateAmcFields(form);
+                    });
+                    dateInput.addEventListener("change", function () {
+                        updateAmcFields(form);
+                    });
+                });
+
+                form.addEventListener("reset", function () {
+                    setTimeout(function () {
+                        updateAmcFields(form);
+                    }, 0);
+                });
+            });
+
+            // Sync calculated fields when opening Add or Edit modal
+            document.addEventListener("click", function (event) {
+                if (event.target.closest("#openModalBtn")) {
+                    setTimeout(function () {
+                        updateAmcFields(document.getElementById("newProjectForm"));
+                    }, 0);
+                } else if (event.target.closest(".edit-btn")) {
+                    setTimeout(function () {
+                        updateAmcFields(document.getElementById("editProjectForm"));
+                    }, 0);
+                }
+            });
+        });
+    })();
+</script>
+<!-- PRESS ENTER TO MOVE TO NEXT FIELD (ADD & EDIT AMC MODALS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const forms = document.querySelectorAll("#newProjectForm, #editProjectForm");
+
+        forms.forEach(function (form) {
+            form.addEventListener("keydown", function (event) {
+                if (event.key !== "Enter") return;
+
+                const current = event.target;
+                if (!current.matches('input:not([type="hidden"]), select')) return;
+
+                const fields = Array.from(
+                    form.querySelectorAll('input:not([type="hidden"]), select')
+                ).filter(function (field) {
+                    return !field.disabled && !field.readOnly && field.offsetParent !== null;
+                });
+
+                const index = fields.indexOf(current);
+                if (index === -1) {
+                    if (current.readOnly) event.preventDefault();
+                    return;
+                }
+
+                event.preventDefault();
+
+                if (index < fields.length - 1) {
+                    const nextField = fields[index + 1];
+                    nextField.focus();
+                    nextField.scrollIntoView({ block: "nearest" });
+                } else {
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.focus();
+                        submitBtn.scrollIntoView({ block: "nearest" });
+                    }
+                }
+            });
+        });
+    });
+</script>
 </body>
 </html>

@@ -126,11 +126,11 @@
                         <div class="history-filter">
                             <div class="date-from">
                                 <label for="from">From:</label>
-                                <input type="date" id="from" name="from">
+                                <input type="date" id="from" name="from" min="1000-01-01" max="9999-12-31">
                             </div>
                             <div class="date-to">
                                 <label for="to">To:</label>
-                                <input type="date" id="to" name="to">
+                                <input type="date" id="to" name="to" min="1000-01-01" max="9999-12-31">
                             </div>
                         </div>
                         
@@ -345,12 +345,36 @@
                 });
             }
 
+            function setLocationValue(savedLocation) {
+                const valueToSet = String(savedLocation || "").trim();
+                if (!locationField || !valueToSet) return;
+
+                // Match exact or different-case option already in the dropdown
+                let matchedOption = Array.from(locationField.options).find(function (opt) {
+                    return opt.value.trim().toLowerCase() === valueToSet.toLowerCase();
+                });
+
+                // Add the saved location if it isn't in the client list yet
+                if (!matchedOption) {
+                    matchedOption = document.createElement("option");
+                    matchedOption.value = valueToSet;
+                    matchedOption.textContent = valueToSet;
+                    locationField.appendChild(matchedOption);
+                }
+
+                Array.from(locationField.options).forEach(function (opt) {
+                    opt.selected = (opt === matchedOption);
+                });
+                locationField.value = matchedOption.value;
+                locationField.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+
             function restoreTodayAttendance(record, rowElement) {
                 currentRecordId = record.id;
                 currentRow = rowElement;
 
                 if (locationField && record.location) {
-                    locationField.value = record.location;
+                    setLocationValue(record.location);
                     locationField.disabled = true;
                     locationField.classList.add("locked-input");
                 }
@@ -372,7 +396,6 @@
                     markOutBtn.disabled = false;
                 }
             }
-
             async function loadAttendanceTable() {
                 tableBody.innerHTML = "";
                 const role = isAdmin ? "admin" : "employee";
@@ -420,8 +443,12 @@
                 }
             }
 
-            loadClientLocations();
-            loadAttendanceTable();
+            async function initAttendance() {
+                await loadClientLocations();
+                await loadAttendanceTable();
+            }
+            initAttendance();
+
 
             
            // --- PUNCH ACTIONS AND BUTTON LOCKING LOGIC ---
@@ -842,6 +869,7 @@
                     trigger.setAttribute("aria-expanded", "false");
                 }
             });
+            selectEl.addEventListener("change", syncTriggerState);
 
             const observer = new MutationObserver(function (mutations) {
                 renderCustomOptions(searchInput.value);
@@ -863,5 +891,44 @@
             syncTriggerState();
         });
     </script>
+    <!-- LIMIT DATE YEAR TO 4 DIGITS -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('input[type="date"]').forEach(function (dateInput) {
+            dateInput.min = "1000-01-01";
+            dateInput.max = "9999-12-31";
+
+            dateInput.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+
+        const searchBtn = document.getElementById("searchAttendance");
+        const fromInput = document.getElementById("from");
+        const toInput = document.getElementById("to");
+
+        if (searchBtn) {
+            searchBtn.addEventListener("click", function (event) {
+                for (const input of [fromInput, toInput]) {
+                    if (!input || !input.value) continue;
+
+                    const year = input.value.split("-")[0];
+                    if (year.length !== 4 || !input.checkValidity()) {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        input.reportValidity();
+                        input.focus();
+                        return;
+                    }
+                }
+            }, true);
+        }
+    });
+</script>
 </body>
 </html>
