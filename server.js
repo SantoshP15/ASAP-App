@@ -1062,7 +1062,7 @@ app.post("/api/scope", (req, res) => {
     const createdBy = clean(body.createdBy) || null;
     // const createdOn = clean(body.createdOn) || null;
     const modifiedBy = clean(body.modifiedBy) || null;
-    const modifiedOn = clean(body.modifiedOn) || "Active";
+    const modifiedOn = clean(body.editmodifiedOn) || null;
     const signOffBy = clean(body.signOffBy) || null;
     const signOffDate = clean(body.signOffDate) || null;
 

@@ -11,10 +11,10 @@ const db = mysql.createPool({
 
 async function createUser() {
 
-    const username = "aniketk13";
-    const plainPassword = "Aniket@123";
-    const role = "Tally Developer";
-    const displayName = "Aniket Khatu";
+    const username = "jayn34";
+    const plainPassword = "Jay@3456";
+    const role = "Tally Support Executive";
+    const displayName = "Jay Narvankar";
 
     // Generate hashed password
     const hashedPassword = await bcrypt.hash(plainPassword, 10);
