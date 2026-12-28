@@ -615,6 +615,34 @@
             editScopeForm.elements["editclientPoc"].value =
                 project["Client POC"] ?? project.Client_POC ?? "";
 
+            editScopeForm.elements["edittimeLine"].value =
+                project["TimeLine"] ?? project.TimeLine ?? "";
+
+            editScopeForm.elements["editmaxScreens"].value =
+                project["MaxScreens"] ?? project.MaxScreens ?? "";
+
+            editScopeForm.elements["editshareWith"].value =
+                project["ShareWith"] ?? project.ShareWith ?? "";
+
+            editScopeForm.elements["editnoOfRefresh"].value =
+                project["NoOfRefresh"] ?? project.NoOfRefresh ?? "";
+            
+            editScopeForm.elements["editrefreshTime"].value =
+                project["RefreshTime"] ?? project.RefreshTime ?? "";
+
+            editScopeForm.elements["editcreatedBy"].value =
+                project["CreatedBy"] ?? project.CreatedBy ?? "";
+            
+            editScopeForm.elements["editcreatedOn"].value =
+                project["CreatedOn"] ?? project.CreatedOn ?? "";
+            
+            editScopeForm.elements["editsignOffBy"].value =
+                project["SignOffBy"] ?? project.SignOffBy ?? "";
+            
+            editScopeForm.elements["editsignOffDate"].value =
+                project["SignOffDate"] ?? project.SignOffDate ?? "";
+
+
             // Keep your remaining field assignments here.
 
             editWorkModal.style.display = "flex";

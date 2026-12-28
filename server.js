@@ -430,7 +430,17 @@ app.get("/api/scope", (req, res) => {
         w.\`Created_By\` AS CreatedName,
         w.\`Created_On\` AS CreatedOn,
         w.\`Sign_Off_Date\` AS SignOffDate,
-        w.\`Project_Identity\` as ProjectIdentity
+        w.\`Project_Identity\` as ProjectIdentity,
+        w.\`Time_Line\` as TimeLine,
+        w.\`Max_Screens\` as MaxScreens,
+        w.\`Share_With\` as ShareWith,
+        w.\`No_Of_Refresh\` as NoOfRefresh,
+        w.\`Refresh_Time\`as RefreshTime,
+        w.\`Created_By\` as CreatedBy,
+        w.\`Created_On\` as CreatedOn,
+        w.\`Sign_Off_By\` as SignOffBy,
+        w.\`Sign_Off_Date\` as SignOffDate
+
     FROM WorkScopeMaster w
     LEFT JOIN ProjectMaster p
         ON w.\`Project_Identity\` = CONCAT(p.Prefix, '-', p.ID)
