@@ -84,16 +84,16 @@
         <div class="form-group"><label>Server Name *</label><input name="serverName" required></div>
         <div class="form-group"><label>Static IP</label><input name="staticIp" placeholder="e.g. 103.170.114.68"></div>
         <div class="form-group"><label>Port</label><input name="port" placeholder="e.g. 3389"></div>
-        <div class="form-group"><label>Local IP</label><input name="localIp" placeholder="e.g. 192.168.1.10"></div>
+        <div class="form-group"><label>Local IP</label><input  name="localIp" placeholder="e.g. 192.168.1.10"></div>
         <div class="form-group"><label>Primary Username</label><input name="userName"></div>
         <div class="form-group"><label>Primary Password</label><input type="password" name="password"></div>
-        <div class="form-group"><label>Start Date</label><input type="date" name="startDate"></div>
-        <div class="form-group"><label>Renew Date</label><input type="date" name="renewDate"></div>
+        <div class="form-group"><label>Start Date</label><input type="date" name="startDate" min="1000-01-01" max="9999-12-31"></div>
+        <div class="form-group"><label>Renew Date</label><input type="date" name="renewDate" min="1000-01-01" max="9999-12-31"></div>
         <div class="form-group"><label>RAM</label><input name="ram" placeholder="e.g. 16 GB"></div>
         <div class="form-group"><label>Hard Disk</label><input name="hardDisk" placeholder="e.g. 500 GB SSD"></div>
         <div class="form-group"><label>Core</label><input name="core" placeholder="e.g. 4 Core"></div>
         <div class="form-group"><label>Contact Person Name</label><input name="contactPersonName"></div>
-        <div class="form-group"><label>Contact No.</label><input name="contactNo" type="tel"></div>
+        <div class="form-group"><label>Contact No.</label><input name="contactNo" type="tel"maxlength="10" pattern="[0-9]{10}"inputmode="numeric"></div>
         <div class="form-group full-span"><label>Remark</label><textarea name="remark" rows="2"></textarea></div>
       </div>
       <div class="form-actions">
@@ -121,8 +121,8 @@
         <div class="form-group"><label>Local IP</label><input name="localIp"></div>
         <div class="form-group"><label>Primary Username</label><input name="userName"></div>
         <div class="form-group"><label>Primary Password</label><input type="password" name="password" placeholder="Leave blank to keep current password"></div>
-        <div class="form-group"><label>Start Date</label><input type="date" name="startDate"></div>
-        <div class="form-group"><label>Renew Date</label><input type="date" name="renewDate"></div>
+        <div class="form-group"><label>Start Date</label><input type="date" name="startDate" min="1000-01-01" max="9999-12-31"></div>
+        <div class="form-group"><label>Renew Date</label><input type="date" name="renewDate" min="1000-01-01" max="9999-12-31"></div>
         <div class="form-group"><label>RAM</label><input name="ram"></div>
         <div class="form-group"><label>Hard Disk</label><input name="hardDisk"></div>
         <div class="form-group"><label>Core</label><input name="core"></div>
@@ -436,6 +436,158 @@
   }
 
   loadCloudServers();
+</script>
+<!-- PRESS ENTER TO MOVE TO NEXT FIELD (ADD, EDIT & USERS MODALS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const forms = document.querySelectorAll("#addCloudForm, #editCloudForm, #addUserForm");
+
+        forms.forEach(function (form) {
+            form.addEventListener("keydown", function (event) {
+                if (event.key !== "Enter") return;
+
+                const current = event.target;
+                if (!current.matches('input:not([type="hidden"]), select, textarea')) return;
+
+                // Allow Shift + Enter to add a new line inside Remark
+                if (current.tagName === "TEXTAREA" && event.shiftKey) return;
+
+                const fields = Array.from(
+                    form.querySelectorAll('input:not([type="hidden"]), select, textarea')
+                ).filter(function (field) {
+                    return !field.disabled && !field.readOnly && field.offsetParent !== null;
+                });
+
+                const index = fields.indexOf(current);
+                if (index === -1) {
+                    if (current.readOnly) event.preventDefault();
+                    return;
+                }
+
+                event.preventDefault();
+
+                if (index < fields.length - 1) {
+                    const nextField = fields[index + 1];
+                    nextField.focus();
+                    nextField.scrollIntoView({ block: "nearest" });
+                } else {
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.focus();
+                        submitBtn.scrollIntoView({ block: "nearest" });
+                    }
+                }
+            });
+        });
+    });
+</script>
+<!-- ALLOW ONLY NUMERIC INPUT FOR STATIC IP, PORT & LOCAL IP (ADD & EDIT MODALS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Port: digits only (0-9), max 5 digits, no scroll arrows
+        document.querySelectorAll('input[name="port"]').forEach(function (input) {
+            input.type = "text";
+            input.inputMode = "numeric";
+            input.maxLength = 5;
+            input.setAttribute("pattern", "[0-9]{1,5}");
+            input.setAttribute("title", "Please enter a valid numeric port (e.g. 3389)");
+
+            input.addEventListener("keydown", function (event) {
+                if (event.ctrlKey || event.metaKey || event.altKey) return;
+                if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
+                    event.preventDefault();
+                }
+            });
+
+            input.addEventListener("input", function () {
+                const cleaned = this.value.replace(/\D/g, "").slice(0, 5);
+                if (this.value !== cleaned) {
+                    this.value = cleaned;
+                }
+            });
+        });
+
+        // Static IP & Local IP: digits (0-9) and dots (.) only for IPv4 format, no scroll arrows
+        document.querySelectorAll('input[name="staticIp"], input[name="localIp"]').forEach(function (input) {
+            input.type = "text";
+            input.inputMode = "decimal";
+            input.maxLength = 15;
+            input.setAttribute(
+                "pattern",
+                "((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
+            );
+            input.setAttribute("title", "Please enter a valid IP address (e.g. 192.168.1.10)");
+
+            input.addEventListener("keydown", function (event) {
+                if (event.ctrlKey || event.metaKey || event.altKey) return;
+                if (event.key.length === 1 && !/^[0-9.]$/.test(event.key)) {
+                    event.preventDefault();
+                }
+            });
+
+            input.addEventListener("input", function () {
+                let cleaned = this.value
+                    .replace(/[^0-9.]/g, "")
+                    .replace(/^\.+/, "")
+                    .replace(/\.{2,}/g, ".");
+
+                const parts = cleaned.split(".").slice(0, 4).map(function (octet) {
+                    return octet.slice(0, 3);
+                });
+
+                cleaned = parts.join(".").slice(0, 15);
+                if (this.value !== cleaned) {
+                    this.value = cleaned;
+                }
+            });
+        });
+    });
+</script>
+<!-- LIMIT START DATE & RENEW DATE YEAR TO 4 DIGITS -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('input[name="startDate"], input[name="renewDate"]').forEach(function (dateInput) {
+            dateInput.min = "1000-01-01";
+            dateInput.max = "9999-12-31";
+
+            dateInput.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+    });
+</script>
+<!-- ALLOW ONLY 10 DIGITS IN CONTACT NO. (ADD & EDIT MODALS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('input[name="contactNo"]').forEach(function (input) {
+            input.type = "tel";
+            input.inputMode = "numeric";
+            input.maxLength = 10;
+            input.setAttribute("pattern", "[0-9]{10}");
+            input.setAttribute("title", "Please enter a 10-digit contact number");
+
+            // Block letters and symbols while typing
+            input.addEventListener("keydown", function (event) {
+                if (event.ctrlKey || event.metaKey || event.altKey) return;
+                if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
+                    event.preventDefault();
+                }
+            });
+
+            // Strip non-digits from paste, autofill, or mobile keyboards and cap at 10 digits
+            input.addEventListener("input", function () {
+                const cleaned = this.value.replace(/\D/g, "").slice(0, 10);
+                if (this.value !== cleaned) {
+                    this.value = cleaned;
+                }
+            });
+        });
+    });
 </script>
 </body>
 </html>

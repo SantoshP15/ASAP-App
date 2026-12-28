@@ -132,7 +132,7 @@
                 errorBox.style.display = "none";
                 localStorage.setItem("lastLogin", new Date().toISOString());
                 localStorage.setItem("userRole", data.role);
-                localStorage.setItem("loggedInUser", data.displayName);
+                localStorage.setItem("loggedInUser", data.employee_name);
 
                 window.location.href = "./attendance.html";
             } catch (err) {

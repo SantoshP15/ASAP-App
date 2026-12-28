@@ -200,7 +200,7 @@ app.post("/api/login", (req, res) => {
         res.json({
             success: true,
             username: user.username,
-            displayName,
+            employee_name: employeeName,
             role
         });
     });

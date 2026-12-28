@@ -3,24 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+ 
     <title>Database Master | Database Credentials</title>
-
+ 
     <!-- Dashboard CSS -->
     <link rel="stylesheet" href="../static/project.css">
     <link rel="stylesheet" href="../static/css/navbar.css">
-
+ 
     <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 <body>
     <div class="dashboard">    
-
+ 
         <div id="navbar-container"></div>
-        <button type="button" id="toggleSidebarBtn" class="sidebar-emoji-btn" title="Hide Sidebar" aria-label="Toggle Sidebar">&#9664;</button> 
-
-        
+        <button type="button" id="toggleSidebarBtn" class="sidebar-emoji-btn" title="Hide Sidebar" aria-label="Toggle Sidebar">&#9664;</button>
+ 
+       
         <header class="header">
             <h1>ASAP ADVIISORS</h1>
             <!-- <p>Database Credentials</p> -->
@@ -64,10 +64,10 @@
                 </table>
             </div>
             </div>  
-        </main>   
+        </main>  
         </div>
-        
-
+       
+ 
     <!-- 1. PASTE THE MODAL HTML HERE -->
     <div id="dbModal" class="modal">
         <div class="modal-content">
@@ -83,7 +83,7 @@
                                     Select client
                                 </option>
                             </select>
-
+ 
                             <small id="locationError" class="field-error"></small>
                     </div>
                     <div class="form-group">
@@ -104,16 +104,16 @@
                     </div>
                     <div class="form-group">
                         <label>Created On </label>
-                        <input type="date" name="createdOn">
+                        <input type="date" name="createdOn" readonly>
                     </div>
                     <div class="form-group">
                         <label>Modified By</label>
-                        <input type="text" name="modifiedBy">
+                        <input type="text" name="modifiedBy" readonly>
                     </div>
                     <div class="form-group">
                         <label>Modified On (Date & Time)</label>
                         <!-- 'datetime-local' allows picking both date and time -->
-                        <input type="datetime-local" name="modifiedOn">
+                        <input type="datetime-local" name="modifiedOn" readonly>
                     </div>
                 </div>
                 <div class="form-actions">
@@ -123,23 +123,23 @@
             </form>
         </div>
     </div>
-
+ 
      <!-- Edit Project Popup -->
     <div id="editDbModal" class="modal">
         <div class="modal-content">
-
+ 
             <div class="modal-header">
                 <h2>Edit Database Credentialss</h2>
                 <button type="button" id="closeEditDatabaseForm" class="close-btn">
                     &times;
                 </button>
             </div>
-
+ 
             <form id="editDatabaseForm">
                 <p id="editDatabaseFormMessage" role="status" aria-live="polite"></p>
                 <input type="hidden" name="databaseid">
                 <input type="hidden" name="serialNumber">
-
+ 
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Company Name *</label>
@@ -163,16 +163,16 @@
                     </div>
                     <div class="form-group">
                         <label>Created On </label>
-                        <input type="datetime" name="editcreatedOn">
+                        <input type="datetime" name="editcreatedOn" readonly>
                     </div>
                     <div class="form-group">
                         <label>Modified By *</label>
-                        <input type="text" name="editmodifiedBy">
+                        <input type="text" name="editmodifiedBy" readonly>
                     </div>
                     <div class="form-group">
                         <label>Modified On (Date & Time) *</label>
                         <!-- 'datetime-local' allows picking both date and time -->
-                        <input type="datetime" name="editmodifiedOn">
+                        <input type="datetime" name="editmodifiedOn" min="1000-01-01T00:00" max="9999-12-31T23:59" readonly>
                     </div>
                 </div>
                 <div class="form-buttons">
@@ -182,7 +182,7 @@
             </form>
         </div>
     </div>
-
+ 
     <!-- ADD DATABSE CREDENTIALS SCRIPT -->
     <script>
             const DatabaseModal = document.getElementById("dbModal");
@@ -200,7 +200,7 @@
                 DatabaseFormMessage.textContent = message;
                 DatabaseFormMessage.style.color = isError ? "#b91c1c" : "#166534";
             }
-
+ 
             function resetAddDatabaseForm() {
                 DatabaseForm.reset();
                 DatabaseForm.querySelectorAll("input, select, textarea").forEach(function (field) {
@@ -211,24 +211,24 @@
                 setDatabaseFormMessage("", false);
             }
             async function loadClientLocations() {
-
-                try {   
-                    
+ 
+                try {  
+                   
                     const response = await fetch(
                         `${apiBase}/api/client-locations`,
                         { cache: "no-store" }
                     );
-
+ 
                     if (!response.ok) {
                         throw new Error("Unable to fetch client locations");
                     }
-
+ 
                     const locations = await response.json();
                     console.log("Client API Response:", locations);
                     if (!Array.isArray(locations)) {
                         throw new Error("Client locations response is not an array.");
                     }
-
+ 
                     clientLocations = [
                         ...new Set(
                             locations
@@ -236,9 +236,9 @@
                                 .filter(Boolean)
                         )
                     ].sort((a, b) => a.localeCompare(b));
-
+ 
                     renderClientDropdown();
-
+ 
                 } catch (error) {
                     console.error("Client location loading error:", error);
                     clientField.innerHTML =
@@ -246,17 +246,17 @@
                 }
             }
             loadClientLocations();
-
+ 
             function renderClientDropdown() {
                 clientField.innerHTML = "";
-
+ 
                 const placeholder = document.createElement("option");
                 placeholder.value = "";
                 placeholder.textContent = "Select location";
                 placeholder.disabled = true;
                 placeholder.selected = true;
                 clientField.appendChild(placeholder);
-
+ 
                 clientLocations.forEach(location => {
                     const option = document.createElement("option");
                     option.value = location;
@@ -264,28 +264,28 @@
                     clientField.appendChild(option);
                 });
             }
-
+ 
             // Open popup
             openDatabaseForm.addEventListener("click", function () {
                 resetAddDatabaseForm();
                 const storedUser = localStorage.getItem("loggedInUser");
-
+ 
                 DatabaseForm.elements["createdBy"].value = storedUser || "";
                 DatabaseModal.style.display = "flex";
             });
-
+ 
             // Close popup using X button
             closeDatabaseForm.addEventListener("click", function () {
                 DatabaseModal.style.display = "none";
                 resetAddDatabaseForm();
             });
-
+ 
             // Close popup using Cancel button
             cancelDatabaseForm.addEventListener("click", function () {
                 DatabaseModal.style.display = "none";
                 resetAddDatabaseForm();
             });
-
+ 
             // Close popup by clicking outside
             DatabaseModal.addEventListener("click", function (event) {
                 if (event.target === DatabaseModal) {
@@ -293,18 +293,18 @@
                     resetAddDatabaseForm();
                 }
             });
-
-            
+ 
+           
             DatabaseForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
                 saveDatabaseButton.disabled = true;
                 setDatabaseFormMessage("Saving database...", false);
-
+ 
                 const formData = new FormData(DatabaseForm);
                 const database = Object.fromEntries(formData.entries());
                 const apiBase = "";
                 // window.location.port === "3000" ? "" : "http://localhost:3000";
-
+ 
                 try {
                     console.log("Database Payload:", database);
                     const response = await fetch(`${apiBase}/api/database`, {
@@ -313,18 +313,18 @@
                         body: JSON.stringify(database)
                     });
                     const data = await response.json();
-
+ 
                     console.log("Server Response:", data);
-
+ 
                     if (!response.ok) {
                         setDatabaseFormMessage(data.error || "Unable to save database.", true);
                         saveDatabaseButton.disabled = false;
                         return;
                     }
-
+ 
                     setDatabaseFormMessage("Database added successfully!", false);
                     await window.loadDatabase();
-
+ 
                     setTimeout(function () {
                         DatabaseModal.style.display = "none";
                         resetAddDatabaseForm();
@@ -336,20 +336,20 @@
                 }
             });
     </script>
-
+ 
     <!-- USERNAME DISPLAY SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             // Get the saved username from login
             const storedUser = localStorage.getItem("loggedInUser");
-            
+           
             // If a user is found, update the top right corner
             if (storedUser) {
                 const headerName = document.getElementById("displayUserName");
                 if (headerName) {
                     headerName.innerText = storedUser;
                 }
-                
+               
                 // Optional: If you want to update the "Good Morning, Santosh!" on the dashboard too:
                 const greetingName = document.getElementById("greetingName");
                 if (greetingName) {
@@ -374,34 +374,34 @@
             const searchInput = document.getElementById("searchInput");
             // Select all rows inside the database table body
             const tableRows = document.querySelectorAll(".project-table tbody tr");
-
+ 
             // Listen for every keystroke in the search box
             searchInput.addEventListener("keyup", function() {
                 // Convert the typed search query to lowercase for easy matching
                 const searchQuery = searchInput.value.toLowerCase();
-
+ 
                 // Loop through all table rows
                 tableRows.forEach(function(row) {
                     // Get all the text inside the current row
                     const rowText = row.textContent.toLowerCase();
-
+ 
                     // If the row's text includes the search query, show it. Otherwise, hide it.
                     if (rowText.includes(searchQuery)) {
-                        row.style.display = ""; 
+                        row.style.display = "";
                     } else {
-                        row.style.display = "none"; 
+                        row.style.display = "none";
                     }
                 });
             });
         });
     </script>
-
+ 
     <!-- DISPLAY DATABASE CREDENTIALS SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const searchInput = document.getElementById("searchInput");
             const tableBody = document.querySelector(".project-table tbody");
-            
+           
             const columns = [
                 "DatabaseID",
                 "CompanyName",
@@ -410,17 +410,17 @@
                 "Username"
             ];
             const dateColumns = new Set(["CreatedOn", "ModifiedOn"]);
-
+ 
             function displayValue(value, column) {
                 if (value === null || value === undefined) return "";
                 const text = String(value);
                 return dateColumns.has(column) ? text.slice(0, 10) : text;
             }
-            
-
+           
+ 
             function renderDatabase(database) {
                 tableBody.replaceChildren();
-
+ 
                 if (database.length === 0) {
                     const row = tableBody.insertRow();
                     const cell = row.insertCell();
@@ -428,7 +428,7 @@
                     cell.textContent = "No database credentials found.";
                     return;
                 }
-
+ 
                 database.forEach(function(database) {
                     const row = tableBody.insertRow();
                     columns.forEach(function(column) {
@@ -436,7 +436,7 @@
                         cell.textContent = displayValue(database[column], column);
                     });
                 const  actionCell = row.insertCell();
-
+ 
                 const editButton = document.createElement("button");
                 editButton.type = "button";
                 editButton.className = "edit-btn";
@@ -444,15 +444,15 @@
                 editButton.addEventListener("click", function() {
                     window.openEditDatabaseModal(database);
                 });
-
+ 
                 actionCell.appendChild(editButton);
                 });
             }
            
-
+ 
            window.loadDatabase = function () {
                 const apiBase = "" ;
-
+ 
                 return fetch(`${apiBase}/api/database`, { cache: "no-store" })
                     .then(function (response) {
                         if (!response.ok) {
@@ -464,9 +464,9 @@
                         if (!Array.isArray(database)) {
                             throw new Error("API did not return a database array.");
                         }
-
+ 
                         renderDatabase(database);
-
+ 
                         const searchQuery = searchInput.value.toLowerCase();
                         if (searchQuery) {
                             tableBody.querySelectorAll("tr").forEach(function (row) {
@@ -477,7 +477,7 @@
                     .catch(function (error) {
                         console.error("Database Credentials loading error:", error);
                         tableBody.replaceChildren();
-
+ 
                         const row = tableBody.insertRow();
                         const cell = row.insertCell();
                         cell.colSpan = columns.length + 1;
@@ -485,7 +485,7 @@
                     });
             };
             window.loadDatabase();
-
+ 
             searchInput.addEventListener("input", function() {
                 const searchQuery = searchInput.value.toLowerCase();
                 tableBody.querySelectorAll("tr").forEach(function(row) {
@@ -494,8 +494,8 @@
             });
         });
     </script>
-
-
+ 
+ 
     <!-- EDIT DATABASE CREDENTIALS SCRIPT -->
     <script>
         const editDatabaseModal = document.getElementById("editDbModal");
@@ -504,89 +504,91 @@
         const editDatabaseForm = document.getElementById("editDatabaseForm");
         const editDatabaseFormMessage = document.getElementById("editDatabaseFormMessage");
         const updateDatabasetBtn = document.getElementById("updateDatabasetBtn");
-
+ 
         function setEditDatabaseMessage(message, isError) {
             editDatabaseFormMessage.textContent = message;
             editDatabaseFormMessage.style.color = isError ? "#b91c1c" : "#166534";
         }
-
+ 
         window.openEditDatabaseModal = function(database) {
-
+ 
             setEditDatabaseMessage("", false);
-
+ 
             editDatabaseForm.elements["databaseid"].value = database.id || "";
-
+ 
             editDatabaseForm.elements["serialNumber"].value = database.id || "";
-
+ 
             editDatabaseForm.elements["editcompanyName"].value = database.CompanyName || "";
-
+ 
             editDatabaseForm.elements["editdbName"].value = database.DatabaseName || "";
-
+ 
             editDatabaseForm.elements["edituserName"].value = database.Username || "";
-
+ 
             editDatabaseForm.elements["editpassword"].value = database.Password || "";
-
+ 
             editDatabaseForm.elements["editcreatedBy"].value = database.CreatedBy || "";
-
+ 
             editDatabaseForm.elements["editcreatedOn"].value = database.Createdon || "";
                 // database.CreatedOn ? String(database.CreatedOn).slice(0, 10) : "";
-
+ 
             editDatabaseForm.elements["editmodifiedBy"].value = database.ModifiedBy || "";
-
-            editDatabaseForm.elements["editmodifiedOn"].value = database.Modifiedon || "";
+ 
+            editDatabaseForm.elements["editmodifiedOn"].value = database.Modifiedon
+    ? String(database.Modifiedon).trim().replace(" ", "T").slice(0, 16)
+    : "";
                 // database.Modifiedon ? String(database.ModifiedOn).replace(" ", "T").slice(0, 16) : "";
-            
+           
             editDatabaseModal.style.display = "flex";
         };
-
+ 
         closeEditDatabaseForm.addEventListener("click", function () {
             editDatabaseModal.style.display = "none";
         });
-
+ 
         cancelEditDatabaseForm.addEventListener("click", function () {
             editDatabaseModal.style.display = "none";
         });
-
+ 
         editDatabaseModal.addEventListener("click", function (event) {
             if (event.target === editDatabaseModal) {
                 editDatabaseModal.style.display = "none";
             }
         });
-
+ 
         editDatabaseForm.addEventListener("submit", async function (event) {
             event.preventDefault();
             updateDatabasetBtn.disabled = true;
             setEditDatabaseMessage("Updating credentials...", false);
-
+ 
             const formData = new FormData(editDatabaseForm);
             const payload = Object.fromEntries(formData.entries());
-
+ 
             const loggedInUser = localStorage.getItem("loggedInUser");
-
+ 
             // Automatically set Modified By
             payload.editmodifiedBy = loggedInUser || "";
-
+ 
             const now = new Date();
-
+ 
             const localDateTime =
                 now.getFullYear() + "-" +
                 String(now.getMonth() + 1).padStart(2, "0") + "-" +
                 String(now.getDate()).padStart(2, "0") + "T" +
                 String(now.getHours()).padStart(2, "0") + ":" +
                 String(now.getMinutes()).padStart(2, "0");
-
+ 
             payload.editmodifiedOn = localDateTime;
-
+ 
             const apiBase = "" ;
             const targetId = payload.databaseid ? encodeURIComponent(payload.databaseid) : "";
-
+ 
             try {
                 const response = await fetch(`${apiBase}/api/database/${targetId}`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload)
                 });
-
+ 
                 const rawText = await response.text();
                 let data = {};
                 try {
@@ -594,12 +596,12 @@
                 } catch (_) {
                     data = { error: `Server returned HTTP ${response.status}. Restart node server.js.` };
                 }
-
+ 
                 if (!response.ok) {
                     setEditDatabaseMessage(data.error || `Update failed (HTTP ${response.status}).`, true);
                     return;
                 }
-
+ 
                 setEditDatabaseMessage("Project updated successfully!", false);
                 window.loadDatabase();
                 setTimeout(function () {
@@ -613,7 +615,81 @@
             }
         });
     </script>
-
+ 
     <script src="../static/js/navbar.js"></script>
+    <!-- PRESS ENTER TO MOVE TO NEXT FIELD (ADD & EDIT DATABASE MODALS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const forms = document.querySelectorAll("#newDbForm, #editDatabaseForm");
+ 
+        forms.forEach(function (form) {
+            form.addEventListener("keydown", function (event) {
+                if (event.key !== "Enter") return;
+ 
+                const current = event.target;
+                if (!current.matches('input:not([type="hidden"]), select')) return;
+ 
+                const fields = Array.from(
+                    form.querySelectorAll('input:not([type="hidden"]), select')
+                ).filter(function (field) {
+                    return !field.disabled && !field.readOnly && field.offsetParent !== null;
+                });
+ 
+                const index = fields.indexOf(current);
+                if (index === -1) {
+                    if (current.readOnly) event.preventDefault();
+                    return;
+                }
+ 
+                event.preventDefault();
+ 
+                if (index < fields.length - 1) {
+                    const nextField = fields[index + 1];
+                    nextField.focus();
+                    nextField.scrollIntoView({ block: "nearest" });
+                } else {
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.focus();
+                        submitBtn.scrollIntoView({ block: "nearest" });
+                    }
+                }
+            });
+        });
+    });
+</script>
+<!-- LIMIT MODIFIED ON YEAR TO 4 DIGITS -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('input[type="datetime-local"]').forEach(function (input) {
+            input.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+    });
+</script>
+<!-- ALLOW ONLY NUMBERS AND DATE/TIME SEPARATORS IN EDIT MODIFIED ON -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modifiedInput = document.querySelector('input[name="editmodifiedOn"]');
+        if (!modifiedInput) return;
+ 
+        modifiedInput.addEventListener("keydown", function (event) {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.key.length === 1 && !/^[0-9\-:\s]$/.test(event.key)) {
+                event.preventDefault();
+            }
+        });
+ 
+        modifiedInput.addEventListener("input", function () {
+            this.value = this.value.replace(/[^0-9\-:\s]/g, "");
+        });
+    });
+</script>
 </body>
 </html>
