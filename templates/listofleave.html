@@ -68,7 +68,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td colspan="7">Loading leaves...</td>
+                           <td colspan="7" class="table-message-cell">Loading leaves...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -94,7 +94,7 @@
 
                     <div class="form-group">
                         <label>Email</label>
-                        <input type="email" id="email" name="email" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+                        <input type="email" name="email">
                     </div>
 
                     <!-- Application Date (Auto-filled and locked) -->
@@ -117,22 +117,12 @@
 
                     <div class="form-group">
                         <label>From Date</label>
-                        <input type="date" name="fromDate" min="1000-01-01"  max="9999-12-31" required>
+                        <input type="date" name="fromDate" min="1000-01-01" max="9999-12-31" required>
                     </div>
 
                     <div class="form-group">
                         <label>To Date</label>
-                        <input type="date" name="toDate" min="1000-01-01"  max="9999-12-31" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Leave Category</label>
-                        <select name="leavecategory" required style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
-                            <option value="">Select Leave Category...</option>
-                            <option value="Sick Leave">Sick Leave</option>
-                            <option value="Casual Leave">Casual Leave</option>
-                            <option value="Block Leave">Block Leave</option>
-                        </select>
+                        <input type="date" name="toDate" min="1000-01-01" max="9999-12-31" required>
                     </div>
 
                     <!-- Reason -->
@@ -190,11 +180,6 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Leave Category</label>
-                        <input type="text" name="leavecategory" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
-                    </div>
-
-                    <div class="form-group">
                         <label>From Date</label>
                         <input type="date" name="fromDate" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
                     </div>
@@ -242,7 +227,46 @@
             </form>
         </div>
     </div>
+    <!-- JAVASCRIPT FOR LEAVE MODAL -->
+    <!-- <script>
+        const leaveModal = document.getElementById("leaveModal");
+        const openLeaveBtn = document.getElementById("openLeaveModalBtn");
+        const closeLeaveBtn = document.getElementById("closeLeaveModal");
+        const leaveForm = document.getElementById("newLeaveForm");
+        const applicationDateField = document.getElementById("applicationDate");
 
+        // Open Modal and auto-fill today's date
+        openLeaveBtn.addEventListener("click", function() {
+            leaveModal.style.display = "block";
+            
+            // Get today's real date and format it for the input box
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            applicationDateField.value = `${yyyy}-${mm}-${dd}`;
+        });
+
+        // Close Modal via X button
+        closeLeaveBtn.addEventListener("click", function() {
+            leaveModal.style.display = "none";
+        });
+
+        // Close Modal by clicking outside
+        window.addEventListener("click", function(event) {
+            if (event.target == leaveModal) {
+                leaveModal.style.display = "none";
+            }
+        });
+
+        // Handle Form Submission
+        leaveForm.addEventListener("submit", function(event) {
+            event.preventDefault(); 
+            alert("Leave application submitted successfully!");
+            leaveForm.reset();
+            leaveModal.style.display = "none";
+        });
+    </script> -->
     <!-- LOGGED-IN USER REFRESH -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
@@ -301,69 +325,8 @@
                 });
             });
         });
-
-        async function loadProjectIdentities() {
-            try {
-                const response = await fetch("/api/scope/projects");
-
-                if (!response.ok) {
-                    throw new Error("Failed to load project identities");
-                }
-
-                const projects = await response.json();
-
-                const dropdownIds = [
-                    {
-                        select: document.getElementById("projectIdentity"),
-                        company: document.getElementById("companyName")
-                    },
-                    {
-                        select: document.getElementById("editprojectIdentity"),
-                        company: document.getElementById("editcompanyName")
-                    }
-                ];
-
-                dropdownIds.forEach(({ select, company }) => {
-                    if (!select) return;
-
-                    select.innerHTML =
-                        '<option value="">Select Project Identity</option>';
-
-                    projects.forEach(project => {
-                        const identity =
-                            project.ProjectIdentity ??
-                            project.Project_Identity ?? "";
-
-                        const client =
-                            project.ClientName ??
-                            project.Client_Name ?? "";
-
-                        if (!identity) return;
-
-                        const option = document.createElement("option");
-                        option.value = identity;
-                        option.textContent = identity;
-                        option.dataset.client = client;
-
-                        select.appendChild(option);
-                    });
-
-                    select.addEventListener("change", function () {
-                        if (company) {
-                            company.value =
-                                this.selectedOptions[0]?.dataset.client || "";
-                        }
-                    });
-                });
-
-            } catch (error) {
-                console.error("Error loading project identities:", error);
-            }
-        }
     </script>
 
-
-    <!-- EMPLOYEE NAMES DROPDOWNK -->
     <script>
         async function loadEmployees() {
 
@@ -377,7 +340,7 @@
                 const employees = await response.json();
 
                 const dropdown = document.getElementById("employeename");
-                const email = document.getElementById("email");
+                const companyName = document.getElementById("companyName");
 
                 dropdown.innerHTML =
                     '<option value="">Select Employee</option>';
@@ -390,7 +353,7 @@
                     option.textContent = employee.name;
 
                     // Store associated company name
-                    option.dataset.email = employee.EmailID;
+                    option.dataset.client = employee.Client_Name;
 
                     dropdown.appendChild(option);
                 });
@@ -400,7 +363,7 @@
 
                     const selectedOption = this.options[this.selectedIndex];
 
-                    email.value = selectedOption.dataset.email || "";
+                    companyName.value = selectedOption.dataset.client || "";
 
                 });
 
@@ -528,10 +491,14 @@
             const filterButtons = document.querySelectorAll(".filters button");
 
             const columns = [
-                "Name", "ApplicationDate", "FromDate",
-                "ToDate", "Status", "ApprovedBy"
-            ];
+    "Name", "ApplicationDate", "FromDate",
+    "ToDate", "Status", "ApprovedBy"
+];
 
+const columnLabels = [
+    "Name", "Application Date", "From",
+    "To", "Application Status", "Reviewed By."
+];
             const dateColumns = new Set([
                 "ApplicationDate", "FromDate", "ToDate"
             ]);
@@ -574,6 +541,7 @@
                     const cell = row.insertCell();
 
                     cell.colSpan = 7;
+                    cell.className = "table-message-cell";
                     cell.textContent = "No leave applications found.";
                     return;
                 }
@@ -582,12 +550,15 @@
 
                     const row = tableBody.insertRow();
 
-                    columns.forEach(function (column) {
+                    columns.forEach(function (column, index) {
                         const cell = row.insertCell();
+                        cell.setAttribute("data-label", columnLabels[index]);
                         cell.textContent = displayValue(leave[column], column);
                     });
 
                     const actionCell = row.insertCell();
+                    actionCell.setAttribute("data-label", "Action");
+                    actionCell.className = "action-cell";
 
                     const editButton = document.createElement("button");
                     editButton.type = "button";
@@ -638,6 +609,7 @@
                     const cell = row.insertCell();
 
                     cell.colSpan = 7;
+                    cell.textContent = "Unable to load leave applications.";
                     cell.textContent = "Unable to load leave applications.";
 
                 }
@@ -710,8 +682,6 @@
                 formatDate(leave.ApplicationDate);
 
             grantLeaveForm.elements["leaveType"].value = leave.LeaveType || "";
-
-            grantLeaveForm.elements["leavecategory"].value = leave.LeaveCategory || "";
 
             grantLeaveForm.elements["fromDate"].value =
                 formatDate(leave.FromDate);
@@ -834,5 +804,254 @@
 
     </script>
     <script src="../static/js/navbar.js"></script>
+    <!-- CUSTOM IN-MODAL DROPDOWN (APPLY LEAVE MODAL) -->
+<script>
+    (function () {
+        const controllers = [];
+
+        function setupCustomSelect(selectEl) {
+            if (!selectEl || selectEl.dataset.customInit === "true") return null;
+            selectEl.dataset.customInit = "true";
+
+            const isEmployeeField =
+                selectEl.id === "employeename" ||
+                /employee/i.test(selectEl.name || "") ||
+                selectEl.options.length > 6;
+
+            const placeholderFallback = isEmployeeField
+                ? "Select Employee"
+                : "Select Leave Type...";
+
+            const wrap = document.createElement("div");
+            wrap.className = "custom-select-wrap";
+            selectEl.parentNode.insertBefore(wrap, selectEl);
+            wrap.appendChild(selectEl);
+
+            selectEl.classList.add("custom-select-native");
+            selectEl.setAttribute("tabindex", "-1");
+
+            const trigger = document.createElement("button");
+            trigger.type = "button";
+            trigger.className = "custom-select-trigger";
+            trigger.setAttribute("aria-haspopup", "listbox");
+            trigger.setAttribute("aria-expanded", "false");
+
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "custom-select-label";
+            trigger.appendChild(labelSpan);
+            wrap.appendChild(trigger);
+
+            const menu = document.createElement("div");
+            menu.className = "custom-select-menu";
+            menu.setAttribute("role", "listbox");
+
+            let searchBox = null;
+            if (isEmployeeField) {
+                searchBox = document.createElement("input");
+                searchBox.type = "text";
+                searchBox.className = "custom-select-search";
+                searchBox.placeholder = "Search employee...";
+                searchBox.autocomplete = "off";
+                menu.appendChild(searchBox);
+            }
+
+            const list = document.createElement("div");
+            list.className = "custom-select-options";
+            menu.appendChild(list);
+            wrap.appendChild(menu);
+
+            function syncLabel() {
+                const selected = selectEl.options[selectEl.selectedIndex];
+                const text = selected ? selected.textContent.trim() : "";
+                labelSpan.textContent = text || placeholderFallback;
+                trigger.classList.toggle("is-placeholder", !selectEl.value);
+            }
+
+            function closeMenu() {
+                wrap.classList.remove("is-open");
+                trigger.setAttribute("aria-expanded", "false");
+            }
+
+            function renderOptions(query) {
+                const q = (query || "").trim().toLowerCase();
+                list.innerHTML = "";
+                let shown = 0;
+
+                Array.from(selectEl.options).forEach(function (opt) {
+                    const text = opt.textContent.trim();
+                    if (!opt.value || !text) return;
+                    if (q && !text.toLowerCase().includes(q)) return;
+
+                    const item = document.createElement("button");
+                    item.type = "button";
+                    item.className = "custom-select-option";
+                    item.setAttribute("role", "option");
+                    item.textContent = text;
+
+                    if (opt.disabled) item.disabled = true;
+                    if (opt.value === selectEl.value) {
+                        item.classList.add("is-selected");
+                    }
+
+                    item.addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        if (opt.disabled) return;
+                        selectEl.value = opt.value;
+                        selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+                        trigger.classList.remove("is-invalid");
+                        syncLabel();
+                        closeMenu();
+                    });
+
+                    list.appendChild(item);
+                    shown++;
+                });
+
+                if (shown === 0) {
+                    const empty = document.createElement("div");
+                    empty.className = "custom-select-empty";
+                    empty.textContent = "No matching options";
+                    list.appendChild(empty);
+                }
+            }
+
+            function openMenu() {
+                document.querySelectorAll(".custom-select-wrap.is-open").forEach(function (other) {
+                    if (other !== wrap) {
+                        other.classList.remove("is-open");
+                        const btn = other.querySelector(".custom-select-trigger");
+                        if (btn) btn.setAttribute("aria-expanded", "false");
+                    }
+                });
+                if (searchBox) searchBox.value = "";
+                renderOptions("");
+                wrap.classList.add("is-open");
+                trigger.setAttribute("aria-expanded", "true");
+                setTimeout(function () {
+                    menu.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                }, 40);
+            }
+
+            trigger.addEventListener("click", function (e) {
+                e.stopPropagation();
+                if (selectEl.disabled) return;
+                if (wrap.classList.contains("is-open")) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            });
+
+            menu.addEventListener("click", function (e) {
+                e.stopPropagation();
+            });
+
+            if (searchBox) {
+                searchBox.addEventListener("input", function () {
+                    renderOptions(searchBox.value);
+                });
+            }
+
+            document.addEventListener("click", function (e) {
+                if (!wrap.contains(e.target)) closeMenu();
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") closeMenu();
+            });
+
+            selectEl.addEventListener("change", function () {
+                trigger.classList.remove("is-invalid");
+                syncLabel();
+            });
+
+            selectEl.addEventListener("invalid", function () {
+                trigger.classList.add("is-invalid");
+                trigger.focus();
+            });
+
+            if (selectEl.form) {
+                selectEl.form.addEventListener("reset", function () {
+                    setTimeout(function () {
+                        trigger.classList.remove("is-invalid");
+                        syncLabel();
+                        closeMenu();
+                    }, 0);
+                });
+            }
+
+            if (window.MutationObserver) {
+                const optionObserver = new MutationObserver(function () {
+                    syncLabel();
+                    if (wrap.classList.contains("is-open")) {
+                        renderOptions(searchBox ? searchBox.value : "");
+                    }
+                });
+                optionObserver.observe(selectEl, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ["disabled", "selected"]
+                });
+            }
+
+            syncLabel();
+            const ctrl = { sync: syncLabel, close: closeMenu };
+            controllers.push(ctrl);
+            return ctrl;
+        }
+
+        function syncAll() {
+            controllers.forEach(function (c) { c.sync(); });
+        }
+
+        function closeAll() {
+            controllers.forEach(function (c) { c.close(); });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("#leaveModal select").forEach(setupCustomSelect);
+
+            const leaveModalEl = document.getElementById("leaveModal");
+            if (leaveModalEl && window.MutationObserver) {
+                const modalObserver = new MutationObserver(function () {
+                    const visible =
+                        leaveModalEl.style.display === "flex" ||
+                        leaveModalEl.style.display === "block";
+                    if (visible) {
+                        syncAll();
+                        setTimeout(syncAll, 100);
+                    } else {
+                        closeAll();
+                    }
+                });
+                modalObserver.observe(leaveModalEl, {
+                    attributes: true,
+                    attributeFilter: ["style", "class"]
+                });
+            }
+        });
+    })();
+</script>
+<!-- LIMIT LEAVE DATE YEARS TO 4 DIGITS (APPLY LEAVE MODAL) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(
+            '#newLeaveForm input[name="fromDate"], #newLeaveForm input[name="toDate"]'
+        ).forEach(function (dateInput) {
+            dateInput.min = "1000-01-01";
+            dateInput.max = "9999-12-31";
+
+            dateInput.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+    });
+</script>
 </body>
 </html>
