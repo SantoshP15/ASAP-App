@@ -100,8 +100,10 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Type of Client</label>
-                        <input type="text" name="typeOfClient">
+                        <label>Project No.</label>
+                        <select name="typeOfClient" id="addTypeOfClient" required>
+                            <option value="">Select Project No.</option>
+                        </select>
                     </div>  
                     <div class="form-group">
                         <label>Contact Person *</label>
@@ -113,7 +115,7 @@
                     </div>
                     <div class="form-group">
                         <label>Date *</label>
-                        <input type="date" name="reportDate" required>
+                        <input type="date" name="reportDate" min="1000-01-01"  max="9999-12-31" required>
                     </div>
                     
                     <!-- Description field spanning both columns -->
@@ -200,8 +202,10 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Type of Client</label>
-                        <input type="text" name="typeOfClient">
+                        <label>Project No.</label>
+                        <select name="typeOfClient" id="editTypeOfClient" required>
+                            <option value="">Select Project No.</option>
+                        </select>
                     </div>  
                     <div class="form-group">
                         <label>Contact Person</label>
@@ -213,7 +217,7 @@
                     </div>
                     <div class="form-group">
                         <label>Date</label>
-                        <input type="date" name="reportDate">
+                        <input type="date" name="reportDate" min="1000-01-01"  max="9999-12-31">
                     </div>
                     
                     <!-- Description field spanning both columns -->
@@ -512,35 +516,20 @@
                 }
             }
 
-            function renderClientDropdown() {
+            // function renderClientDropdown() {
+            //     [addClientField, editClientField].forEach(field => {
+            //         if (!field) return;
 
-                [addClientField, editClientField].forEach(dropdown => {
+            //         field.innerHTML = '<option value="">Select Client</option>';
 
-                    if (!dropdown) return;
-
-                    const previousValue = dropdown.value;
-
-                    dropdown.innerHTML = "";
-
-                    const placeholder = document.createElement("option");
-                    placeholder.value = "";
-                    placeholder.textContent = "Select Client";
-                    placeholder.disabled = true;
-
-                    dropdown.appendChild(placeholder);
-
-                    clientLocations.forEach(location => {
-                        const option = document.createElement("option");
-                        option.value = location;
-                        option.textContent = location;
-                        dropdown.appendChild(option);
-                    });
-
-                    dropdown.value = clientLocations.includes(previousValue)
-                        ? previousValue
-                        : "";
-                });
-            }
+            //         clientLocations.forEach(client => {
+            //             const option = document.createElement("option");
+            //             option.value = client.location;
+            //             option.textContent = client.location;
+            //             field.appendChild(option);
+            //         });
+            //     });
+            // }
 
             function renderTallyExecutiveDropdown() {
 
@@ -613,45 +602,83 @@
 
             loadTallyExecutives();
 
+            // const addClientField = document.getElementById("addlocationSelect");
+            // const editClientField = document.getElementById("editlocationSelect");
+
+            const addTypeOfClient = document.getElementById("addTypeOfClient");
+            const editTypeOfClient = document.getElementById("editTypeOfClient");
+
+            // let clientLocations = [];
+
             async function loadClientLocations() {
                 try {
-                    const response = await fetch(`${apiBase}/api/client-locations`, {
-                        cache: "no-store"
-                    });
+                    const response = await fetch("/api/clientlocationsscope");
 
                     if (!response.ok) {
-                        throw new Error("Unable to fetch client locations");
+                        throw new Error("Failed to fetch clients");
                     }
 
-                    const locations = await response.json();
-
-                    if (!Array.isArray(locations)) {
-                        throw new Error("Invalid client locations response");
-                    }
-
-                    clientLocations = [
-                        ...new Set(
-                            locations.map(location =>
-                                typeof location === "string"
-                                    ? location.trim()
-                                    : String(location.location || "").trim()
-                            ).filter(Boolean)
-                        )
-                    ].sort((a, b) => a.localeCompare(b));
+                    clientLocations = await response.json();
 
                     renderClientDropdown();
 
                 } catch (error) {
-                    console.error("Client location loading error:", error);
-
-                    addClientField.innerHTML =
-                        '<option value="">Unable to load locations</option>';
-
-                    editClientField.innerHTML =
-                        '<option value="">Unable to load locations</option>';
+                    console.error("Failed to load client locations:", error);
                 }
             }
 
+            function renderClientDropdown() {
+
+                const uniqueClients = [
+                    ...new Set(clientLocations.map(client => client.location))
+                ];
+
+                [addClientField, editClientField].forEach(field => {
+
+                    field.innerHTML = '<option value="">Select Client</option>';
+
+                    uniqueClients.forEach(clientName => {
+                        const option = document.createElement("option");
+
+                        option.value = clientName;
+                        option.textContent = clientName;
+
+                        field.appendChild(option);
+                    });
+                });
+            }
+
+            function updateProjectDropdown(clientName, projectDropdown) {
+
+                projectDropdown.innerHTML =
+                    '<option value="">Select Project No.</option>';
+
+                const filteredProjects = clientLocations.filter(
+                    client => client.location === clientName
+                );
+
+                filteredProjects.forEach(item => {
+
+                    const option = document.createElement("option");
+
+                    option.value = item.projectNo;
+                    option.textContent = `${item.projectNo} (${item.idType})`;
+
+                    projectDropdown.appendChild(option);
+                });
+            }
+
+            // Add modal
+            addClientField.addEventListener("change", function () {
+                updateProjectDropdown(this.value, addTypeOfClient);
+            });
+
+            // Edit modal
+            editClientField.addEventListener("change", function () {
+                updateProjectDropdown(this.value, editTypeOfClient);
+            });
+
+            // Load data
             loadClientLocations();
 
             // Open Add Service Report
@@ -664,6 +691,8 @@
 
                 serviceModal.style.display = "flex";
             });
+
+            
 
             // Close using X
             closeServiceForm.addEventListener("click", function () {
@@ -811,8 +840,13 @@
                 editServiceReportForm.elements["clientName"].value =
                     serviceReport.ClientName || "";
 
+                updateProjectDropdown(
+                    serviceReport.ClientName || "",
+                    editTypeOfClient
+                );
+
                 editServiceReportForm.elements["typeOfClient"].value =
-                    serviceReport.TypeOfClient || "";
+                    serviceReport.Project_No || "";
 
                 editServiceReportForm.elements["contactPerson"].value =
                     serviceReport.ContactPerson || "";
@@ -941,6 +975,8 @@
         type="text/javascript"
         src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js">
     </script>
+
+    <!-- EMAIL AUTOMATION SCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 

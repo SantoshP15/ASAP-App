@@ -245,20 +245,40 @@ app.get("/api/employees", (req, res) => {
 app.get("/api/servicereports", (req, res) => {
     const sql = `
         SELECT
-            s.id AS id,
-            CONCAT(s.Prefix, '-', s.id) AS ServiceReportID,
-            s.ServiceReportNo,
-            s.ReportDate,
-            s.TallyExecutive,
-            s.ClientName,
-            s.Description,
-            p.\`Client Name\`,
-            CONCAT(p.Prefix, '-', p.ID) as Project_No,
-            s.EmailTo,
-            s.EmailCc
-        FROM ServiceReportMaster s
-        left join ProjectMaster p on s.ClientName=p.\`Client Name\`
-        ORDER BY s.id ASC
+        s.id AS id,
+        CONCAT(s.Prefix, '-', s.id) AS ServiceReportID,
+        s.ServiceReportNo,
+        s.ReportDate,
+        s.TallyExecutive,
+        s.ClientName,
+        s.ContactPerson,
+        s.Duration,
+        s.Designation,
+        s.Description,
+        s.TypeOfClient,
+        COALESCE(p.\`Client Name\`, a.Client_Name) AS Client_Name,
+        CASE
+            WHEN p.ID IS NOT NULL
+                THEN CONCAT(p.Prefix, '-', p.ID)
+            WHEN a.Sr_No IS NOT NULL
+                THEN CONCAT(a.Prefix, '-', a.Sr_No)
+            ELSE NULL
+        END AS Project_No,
+
+        s.EmailTo,
+        s.EmailCc
+
+    FROM ServiceReportMaster s
+
+    LEFT JOIN ProjectMaster p
+        ON TRIM(s.ClientName) = TRIM(p.\`Client Name\`)
+        AND CONCAT(p.Prefix, '-', p.ID) = s.TypeOfClient
+
+    LEFT JOIN AMCMaster a
+        ON TRIM(s.ClientName) = TRIM(a.Client_Name)
+        AND CONCAT(a.Prefix, '-', a.Sr_No) = s.TypeOfClient
+
+    ORDER BY s.id ASC;
     `;
 
     db.query(sql, (err, results) => {
@@ -272,29 +292,6 @@ app.get("/api/servicereports", (req, res) => {
         res.json(results);
     });
 });
-// app.get("/api/next-servicereport-number", (req, res) => {
-//     const sql = `
-//         SELECT COALESCE(
-//             MAX(CAST(SUBSTRING_INDEX(ServiceReportNo, '-', -1) AS UNSIGNED)),
-//             0
-//         ) + 1 AS nextNumber
-//         FROM ServiceReportMaster
-//         WHERE ServiceReportNo REGEXP '^SERV-[0-9]+$'
-//     `;
-
-//     db.query(sql, (err, results) => {
-//         if (err) {
-//             console.error("Error generating service report number:", err);
-//             return res.status(500).json({
-//                 error: "Unable to generate service report number."
-//             });
-//         }
-
-//         res.json({
-//             serviceReportNo: `SERV-${results[0].nextNumber}`
-//         });
-//     });
-// });
 
 app.get("/api/clients", (req, res) => {
     const sql = `
@@ -532,17 +529,69 @@ app.get("/api/getexpenses", (req, res) => {
 
 app.get("/api/client-locations", (req, res) => {
     const sql = `
-        SELECT DISTINCT TRIM(\`Company Name\`) AS location
-        FROM ClientMaster
-        WHERE \`Company Name\` IS NOT NULL AND TRIM(\`Company Name\`) <> ''
-        ORDER BY location
+        SELECT DISTINCT
+            TRIM(cm.\`Company Name\`) AS location,
+            CONCAT(pm.Prefix, '-', pm.ID) AS projectNo
+        FROM ClientMaster cm
+        LEFT JOIN ProjectMaster pm
+            ON TRIM(cm.\`Company Name\`) = TRIM(pm.\`Client Name\`)
+        WHERE cm.\`Company Name\` IS NOT NULL
+          AND TRIM(cm.\`Company Name\`) <> ''
+        ORDER BY location, projectNo
     `;
 
     db.query(sql, (err, results) => {
         if (err) {
             console.error("Failed to load client locations:", err.message);
-            return res.status(500).json({ error: "Unable to load client locations." });
+            return res.status(500).json({
+                error: "Unable to load client locations."
+            });
         }
+
+        res.json(results);
+    });
+});
+
+app.get("/api/clientlocationsscope", (req, res) => {
+
+    const sql = `
+        SELECT
+            TRIM(cm.\`Company Name\`) AS location,
+            CONCAT(pm.Prefix,'-', pm.ID) AS projectNo,
+            'Project' AS idType
+        FROM ClientMaster cm
+        INNER JOIN ProjectMaster pm
+            ON TRIM(cm.\`Company Name\`) = TRIM(pm.\`Client Name\`)
+
+        WHERE cm.\`Company Name\` IS NOT NULL
+          AND TRIM(cm.\`Company Name\`) <> ''
+
+        UNION ALL
+
+        SELECT
+            TRIM(cm.\`Company Name\`) AS location,
+            CONCAT(am.Prefix,'-', am.Sr_No) AS projectNo,
+            'AMC' AS idType
+        FROM ClientMaster cm
+        INNER JOIN AMCMaster am
+            ON TRIM(cm.\`Company Name\`) = TRIM(am.Client_Name)
+
+        WHERE cm.\`Company Name\` IS NOT NULL
+          AND TRIM(cm.\`Company Name\`) <> ''
+
+        ORDER BY location, projectNo
+    `;
+
+    db.query(sql, (err, results) => {
+
+        if (err) {
+            console.error("Failed to load client locations:", err.message);
+
+            return res.status(500).json({
+                error: "Unable to load client locations."
+            });
+        }
+
         res.json(results);
     });
 });

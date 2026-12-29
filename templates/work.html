@@ -39,7 +39,7 @@
                     </button>
                 </div>
             </div>
-            <div class="table-box">
+            <div class="table-box responsive-cards">
                 <div class="search-container">
                     <input type="text" placeholder="Search workscope..." id="searchInput">
                     <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -59,7 +59,7 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="7">Loading Scope...</td>
+                                <td colspan="7" class="table-message-cell">Loading Scope...</td>
                             </tr>
                         </tbody>
 
@@ -396,6 +396,10 @@
                 "ClientName", "Report", "Client POC", "CreatedName",
                 "CreatedOn", "SignOffDate"
             ];
+            const columnLabels = [
+             "Client Name", "Report", "Client POC", "Created By",
+             "Created On", "Sign Off Date"
+            ];
             const dateColumns = new Set(["CreatedOn", "SignOffDate"]);
 
             function displayValue(value, column) {
@@ -404,36 +408,42 @@
                 return dateColumns.has(column) ? text.slice(0, 10) : text;
             }
 
-            function renderWorkScopes(workScopes) {
-                tableBody.replaceChildren();
+           function renderWorkScopes(workScopes) {
+    tableBody.replaceChildren();
 
-                if (workScopes.length === 0) {
-                    const row = tableBody.insertRow();
-                    const cell = row.insertCell();
-                    cell.colSpan = columns.length;
-                    cell.textContent = "No work scopes found.";
-                    return;
-                }
+    if (workScopes.length === 0) {
+        const row = tableBody.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = columns.length + 1;
+        cell.className = "table-message-cell";
+        cell.textContent = "No work scopes found.";
+        return;
+    }
 
-                workScopes.forEach(function(workScope) {
-                    const row = tableBody.insertRow();
-                    columns.forEach(function(column) {
-                        const cell = row.insertCell();
-                        cell.textContent = displayValue(workScope[column], column);
-                    });
-                const  actionCell = row.insertCell();
+    workScopes.forEach(function (workScope) {
+        const row = tableBody.insertRow();
+        columns.forEach(function (column, index) {
+            const cell = row.insertCell();
+            cell.setAttribute("data-label", columnLabels[index]);
+            cell.textContent = displayValue(workScope[column], column);
+        });
 
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "edit-btn";
-                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                editButton.addEventListener("click", function() {
-                    window.openEditScopeModal(workScope);
-                });
+        const actionCell = row.insertCell();
+        actionCell.setAttribute("data-label", "Action");
+        actionCell.className = "action-cell";
 
-                actionCell.appendChild(editButton);
-                });
-            }
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "edit-btn";
+        editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+        editButton.addEventListener("click", function () {
+            window.openEditScopeModal(workScope);
+        });
+
+        actionCell.appendChild(editButton);
+    });
+}
+            
 
            window.loadWorkScopes = function () {
                 const apiBase = "" ;
@@ -466,6 +476,7 @@
                         const row = tableBody.insertRow();
                         const cell = row.insertCell();
                         cell.colSpan = columns.length + 1;
+                        cell.className = "table-message-cell";
                         cell.textContent = "Unable to load work scopes. Please try again later.";
                     });
             };
@@ -722,9 +733,9 @@
         });
     </script>
         <script src="../static/js/navbar.js"></script>
-<!-- WORK SCOPE FIELD VALIDATION (NUMERIC, SUFFIX & 4-DIGIT YEARS) -->
+        <!-- WORK SCOPE FIELD VALIDATION (NUMERIC, SUFFIX & 4-DIGIT YEARS) -->
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function () {
         // 1. Time Line: must start with digits, optional letters/spaces suffix (e.g. 15 Days, 2 Weeks)
         document.querySelectorAll('input[name="timeLine"], input[name="edittimeLine"]').forEach(function (input) {
             input.addEventListener("keydown", function (event) {
@@ -852,6 +863,88 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 </script>
+<!-- Aligned Project Identity dropdown (Add & Edit Work Scope modals) -->
+<script>
+    document.querySelectorAll("#projectIdentity, #editprojectIdentity").forEach(function (select) {
+        const wrap = document.createElement("div");
+        wrap.className = "dd-wrap";
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        select.classList.add("dd-native");
+        select.setAttribute("tabindex", "-1");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dd-btn";
+        wrap.appendChild(btn);
+
+        const menu = document.createElement("div");
+        menu.className = "dd-menu";
+        wrap.appendChild(menu);
+
+        function updateLabel() {
+            const opt = select.options[select.selectedIndex];
+            btn.textContent = (opt && opt.textContent.trim()) || "Select Project";
+            btn.classList.toggle("is-empty", !select.value);
+        }
+
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (wrap.classList.contains("open")) {
+                wrap.classList.remove("open");
+                return;
+            }
+            document.querySelectorAll(".dd-wrap.open").forEach(function (other) {
+                if (other !== wrap) other.classList.remove("open");
+            });
+            menu.innerHTML = "";
+            Array.from(select.options).forEach(function (opt) {
+                if (!opt.value) return;
+                const item = document.createElement("div");
+                item.className = "dd-item" + (opt.value === select.value ? " active" : "");
+                item.textContent = opt.textContent.trim();
+                item.addEventListener("click", function () {
+                    select.value = opt.value;
+                    select.dispatchEvent(new Event("change", { bubbles: true }));
+                    updateLabel();
+                    wrap.classList.remove("open");
+                });
+                menu.appendChild(item);
+            });
+            if (!menu.children.length) {
+                menu.innerHTML = '<div class="dd-item">No projects loaded</div>';
+            }
+            wrap.classList.add("open");
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!wrap.contains(e.target)) wrap.classList.remove("open");
+        });
+
+        select.addEventListener("change", updateLabel);
+        if (select.form) {
+            select.form.addEventListener("reset", function () {
+                setTimeout(updateLabel, 0);
+                wrap.classList.remove("open");
+            });
+        }
+
+        const modal = select.closest(".modal");
+        if (modal && window.MutationObserver) {
+            new MutationObserver(function () {
+                if (modal.style.display === "flex" || modal.style.display === "block") {
+                    updateLabel();
+                    setTimeout(updateLabel, 100);
+                } else {
+                    wrap.classList.remove("open");
+                }
+            }).observe(modal, { attributes: true, attributeFilter: ["style"] });
+        }
+
+        updateLabel();
+    });
+</script>
+
 </body>
 
 </html>

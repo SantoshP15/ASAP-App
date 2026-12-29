@@ -40,7 +40,7 @@
                 </div>
 
             </div>
-            <div class="table-box">
+            <div class="table-box responsive-cards">
                 <div class="search-container">
                     <input type="text" placeholder="Search projects..." id="searchInput">
                     <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -62,7 +62,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td colspan="9">Loading AMC Details...</td>
+                            <td colspan="9" class="table-message-cell">Loading AMC Details...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -449,6 +449,17 @@
                 "ASAPPOC",
                 "LineOfBusiness"
             ];
+
+            const columnLabels = [
+                 "Project Id",
+                 "Client Name",
+                 "Start Date",
+                 "End Date",
+                 "Client POC",
+                 "Client Contact",
+                 "ASAP POC",
+                 "Line Of Business"
+];
             const dateColumns = new Set(["StartDate", "EndDate"]);
 
             function displayValue(value, column) {
@@ -459,35 +470,40 @@
             
 
             function renderProjects(projects) {
-                tableBody.replaceChildren();
+    tableBody.replaceChildren();
 
-                if (projects.length === 0) {
-                    const row = tableBody.insertRow();
-                    const cell = row.insertCell();
-                    cell.colSpan = columns.length;
-                    cell.textContent = "No projects found.";
-                    return;
-                }
+    if (projects.length === 0) {
+        const row = tableBody.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = columns.length + 1;
+        cell.className = "table-message-cell";
+        cell.textContent = "No projects found.";
+        return;
+    }
 
-                projects.forEach(function(project) {
-                    const row = tableBody.insertRow();
-                    columns.forEach(function(column) {
-                        const cell = row.insertCell();
-                        cell.textContent = displayValue(project[column], column);
-                    });
-                const  actionCell = row.insertCell();
+    projects.forEach(function (project) {
+        const row = tableBody.insertRow();
+        columns.forEach(function (column, index) {
+            const cell = row.insertCell();
+            cell.setAttribute("data-label", columnLabels[index]);
+            cell.textContent = displayValue(project[column], column);
+        });
 
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "edit-btn";
-                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                editButton.addEventListener("click", function() {
-                    window.openEditProjectModal(project);
-                });
+        const actionCell = row.insertCell();
+        actionCell.setAttribute("data-label", "Action");
+        actionCell.className = "action-cell";
 
-                actionCell.appendChild(editButton);
-                });
-            }
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "edit-btn";
+        editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+        editButton.addEventListener("click", function () {
+            window.openEditProjectModal(project);
+        });
+
+        actionCell.appendChild(editButton);
+    });
+}
            
 
            window.loadProjects = function () {
@@ -521,6 +537,7 @@
                         const row = tableBody.insertRow();
                         const cell = row.insertCell();
                         cell.colSpan = columns.length + 1;
+                        cell.className = "table-message-cell";
                         cell.textContent = "Unable to load projects. Please try again later.";
                     });
             };
@@ -716,6 +733,73 @@
                 }
             });
         });
+    });
+</script>
+<!-- Aligned Client dropdown -->
+<script>
+    document.querySelectorAll("#locationSelect, #editlocationSelect").forEach(function (select) {
+        const wrap = document.createElement("div");
+        wrap.className = "dd-wrap";
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        select.classList.add("dd-native");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dd-btn";
+        wrap.appendChild(btn);
+
+        const menu = document.createElement("div");
+        menu.className = "dd-menu";
+        wrap.appendChild(menu);
+
+        function updateLabel() {
+            const opt = select.options[select.selectedIndex];
+            btn.textContent = (opt && opt.textContent.trim()) || "Select client";
+            btn.classList.toggle("is-empty", !select.value);
+        }
+
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (wrap.classList.contains("open")) {
+                wrap.classList.remove("open");
+                return;
+            }
+            menu.innerHTML = "";
+            Array.from(select.options).forEach(function (opt) {
+                if (!opt.value) return;
+                const item = document.createElement("div");
+                item.className = "dd-item" + (opt.value === select.value ? " active" : "");
+                item.textContent = opt.textContent.trim();
+                item.addEventListener("click", function () {
+                    select.value = opt.value;
+                    select.dispatchEvent(new Event("change", { bubbles: true }));
+                    updateLabel();
+                    wrap.classList.remove("open");
+                });
+                menu.appendChild(item);
+            });
+            if (!menu.children.length) {
+                menu.innerHTML = '<div class="dd-item">No clients loaded</div>';
+            }
+            wrap.classList.add("open");
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!wrap.contains(e.target)) wrap.classList.remove("open");
+        });
+
+        select.addEventListener("change", updateLabel);
+        if (select.form) {
+            select.form.addEventListener("reset", function () {
+                setTimeout(updateLabel, 0);
+                wrap.classList.remove("open");
+            });
+        }
+        document.addEventListener("click", function (e) {
+            if (e.target.closest(".edit-btn")) setTimeout(updateLabel, 0);
+        });
+        updateLabel();
     });
 </script>
 </body>
