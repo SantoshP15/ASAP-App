@@ -82,7 +82,7 @@
                     </div>
                     <div class="form-group">
                         <label>Date</label>
-                        <input type="date" name="expenseDate">
+                        <input type="date" name="expenseDate" min="1000-01-01" max="9999-12-31">
                     </div>
                     <div class="form-group">
                         <label>Client <span style="color:#ef4444;">*</span></label>
@@ -151,7 +151,7 @@
                     </div>
                     <div class="form-group">
                         <label>Date</label>
-                        <input type="date" name="expenseDate">
+                        <input type="date" name="expenseDate" min="1000-01-01" max="9999-12-31">
                     </div>
                     <div class="form-group">
                         <label>Client <span style="color:#ef4444;">*</span></label>
@@ -192,7 +192,7 @@
 
                 <div class="form-buttons">
                     <button type="button" id="cancelEditExpenseForm">Cancel</button>
-                    <button type="submit">Save Expense</button>
+                    <button type="submit" id="updateExpenseBtn">Save Expense</button>
                 </div>
             </form>
         </div>
@@ -347,7 +347,6 @@
                     resetAddExpenseForm();
                 }
             });
-            });
 
             // Save New Expense & refresh table without reloading page
             expenseForm.addEventListener("submit", async function (event) {
@@ -389,7 +388,7 @@
                     saveExpenseButton.disabled = false;
                 }
             });
-            
+        });  
     </script>
 
 
@@ -938,6 +937,32 @@
             });
         })();
     </script>
+    <!-- LIMIT EXPENSE DATE YEAR TO 4 DIGITS (ADD & EDIT MODALS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('input[name="expenseDate"]').forEach(function (dateInput) {
+            dateInput.min = "1000-01-01";
+            dateInput.max = "9999-12-31";
+
+            dateInput.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+    });
+</script>
+<!-- Disable mouse-wheel scroll on Expense Amount -->
+<script>
+    document.querySelectorAll('input[name="expenseAmount"]').forEach(function (input) {
+        input.addEventListener("wheel", function (event) {
+            event.preventDefault();
+        }, { passive: false });
+    });
+</script>
 </body>
 
 </html>

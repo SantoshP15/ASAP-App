@@ -99,11 +99,11 @@
                     </div>
                     <div class="form-group">
                         <label>Time Line *</label>
-                        <input type="text" name="timeLine" required>
+                        <input type="text" name="timeLine" placeholder="e.g. 15 Days" pattern="[0-9]+(\s*[A-Za-z ]*)?" title="Start with a number followed by a unit suffix (e.g. 15 Days, 2 Weeks)" required>
                     </div>
                     <div class="form-group">
                         <label>Max Screens *</label>
-                        <input type="number" name="maxScreens" required>
+                        <input type="number" name="maxScreens" inputmode="numeric" pattern="[0-9]+" title="Please enter numbers only" required>
                     </div>
 
                     <!-- Optional Fields -->
@@ -113,7 +113,7 @@
                     </div>
                     <div class="form-group">
                         <label>No. of Refresh</label>
-                        <input type="number" name="noOfRefresh">
+                        <input type="number" name="noOfRefresh" inputmode="numeric" pattern="[0-9]+" title="Please enter numbers only">
                     </div>
                     <div class="form-group">
                         <label>Refresh Time</label>
@@ -141,7 +141,7 @@
                     </div>
                     <div class="form-group">
                         <label>Modified On *</label>
-                        <input type="datetime-local" name="modifiedOn">
+                        <input type="datetime-local" name="modifiedOn" min="1000-01-01T00:00" max="9999-12-31T23:59">
                     </div>
 
                     <!-- Optional Sign Off Fields -->
@@ -151,7 +151,7 @@
                     </div>
                     <div class="form-group">
                         <label>Sign Off Date</label>
-                        <input type="date" name="signOffDate">
+                        <input type="date" name="signOffDate" min="1000-01-01" max="9999-12-31">
                     </div>
                 </div>
                 <div class="form-actions">
@@ -200,11 +200,11 @@
                     </div>
                     <div class="form-group">
                         <label>Time Line *</label>
-                        <input type="text" name="edittimeLine" required>
+                        <input type="text" name="edittimeLine" placeholder="e.g. 15 Days" pattern="[0-9]+(\s*[A-Za-z ]*)?" title="Start with a number followed by a unit suffix (e.g. 15 Days, 2 Weeks)" required>
                     </div>
                     <div class="form-group">
                         <label>Max Screens *</label>
-                        <input type="number" name="editmaxScreens" required>
+                        <input type="number" name="editmaxScreens" inputmode="numeric" pattern="[0-9]+" title="Please enter numbers only" required>
                     </div>
 
                     <!-- Optional Fields -->
@@ -214,7 +214,7 @@
                     </div>
                     <div class="form-group">
                         <label>No. of Refresh</label>
-                        <input type="number" name="editnoOfRefresh">
+                        <input type="number" name="editnoOfRefresh" inputmode="numeric" pattern="[0-9]+" title="Please enter numbers only">
                     </div>
                     <div class="form-group">
                         <label>Refresh Time</label>
@@ -242,7 +242,7 @@
                     </div>
                     <div class="form-group">
                         <label>Modified On </label>
-                        <input type="datetime-local" name="editmodifiedOn">
+                        <input type="datetime-local" name="editmodifiedOn" min="1000-01-01T00:00" max="9999-12-31T23:59">
                     </div>
 
                     <!-- Optional Sign Off Fields -->
@@ -252,7 +252,7 @@
                     </div>
                     <div class="form-group">
                         <label>Sign Off Date</label>
-                        <input type="date" name="editsignOffDate">
+                        <input type="date" name="editsignOffDate" min="1000-01-01" max="9999-12-31">
                     </div>
                 </div>
 
@@ -722,6 +722,136 @@
         });
     </script>
         <script src="../static/js/navbar.js"></script>
+<!-- WORK SCOPE FIELD VALIDATION (NUMERIC, SUFFIX & 4-DIGIT YEARS) -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+        // 1. Time Line: must start with digits, optional letters/spaces suffix (e.g. 15 Days, 2 Weeks)
+        document.querySelectorAll('input[name="timeLine"], input[name="edittimeLine"]').forEach(function (input) {
+            input.addEventListener("keydown", function (event) {
+                if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
+
+                const isStartingAtFront = this.selectionStart === 0 && !/^[0-9]/.test(this.value);
+                if (isStartingAtFront && !/^[0-9]$/.test(event.key)) {
+                    event.preventDefault();
+                    return;
+                }
+                if (!/^[0-9A-Za-z ]$/.test(event.key)) {
+                    event.preventDefault();
+                }
+            });
+
+            input.addEventListener("input", function () {
+                const stripped = this.value.replace(/^[^0-9]+/, "");
+                const match = stripped.match(/^(\d+)(.*)$/);
+                const cleaned = match
+                    ? match[1] + match[2].replace(/[^A-Za-z ]/g, "").replace(/\s{2,}/g, " ")
+                    : "";
+                if (this.value !== cleaned) {
+                    this.value = cleaned;
+                }
+            });
+
+            input.addEventListener("blur", function () {
+                this.value = this.value.trim();
+            });
+        });
+
+        // 2. Max Screens & No. of Refresh: digits only, no letters or scroll arrows
+        document.querySelectorAll(
+            'input[name="maxScreens"], input[name="editmaxScreens"], input[name="noOfRefresh"], input[name="editnoOfRefresh"]'
+        ).forEach(function (input) {
+            input.type = "text";
+            input.inputMode = "numeric";
+            input.setAttribute("pattern", "[0-9]+");
+            input.setAttribute("title", "Please enter numbers only");
+
+            input.addEventListener("keydown", function (event) {
+                if (event.ctrlKey || event.metaKey || event.altKey) return;
+                if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
+                    event.preventDefault();
+                }
+            });
+
+            input.addEventListener("input", function () {
+                const cleaned = this.value.replace(/\D/g, "");
+                if (this.value !== cleaned) {
+                    this.value = cleaned;
+                }
+            });
+        });
+
+        // 3. Modified On: restrict year to 4 digits
+        document.querySelectorAll('input[name="modifiedOn"], input[name="editmodifiedOn"]').forEach(function (input) {
+            input.min = "1000-01-01T00:00";
+            input.max = "9999-12-31T23:59";
+
+            input.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+
+        // 4. Sign Off Date: restrict year to 4 digits
+        document.querySelectorAll('input[name="signOffDate"], input[name="editsignOffDate"]').forEach(function (input) {
+            input.min = "1000-01-01";
+            input.max = "9999-12-31";
+
+            input.addEventListener("input", function () {
+                if (!this.value) return;
+                const parts = this.value.split("-");
+                if (parts.length === 3 && parts[0].length > 4) {
+                    parts[0] = parts[0].slice(0, 4);
+                    this.value = parts.join("-");
+                }
+            });
+        });
+    });
+</script>
+<!-- PRESS ENTER TO MOVE TO NEXT FIELD (ADD & EDIT WORK SCOPE MODALS) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const forms = document.querySelectorAll("#newWorkForm, #editScopeForm");
+
+        forms.forEach(function (form) {
+            form.addEventListener("keydown", function (event) {
+                if (event.key !== "Enter") return;
+
+                const current = event.target;
+                if (!current.matches('input:not([type="hidden"]), select')) return;
+
+                const fields = Array.from(
+                    form.querySelectorAll('input:not([type="hidden"]), select')
+                ).filter(function (field) {
+                    return !field.disabled && !field.readOnly && field.offsetParent !== null;
+                });
+
+                const index = fields.indexOf(current);
+                if (index === -1) {
+                    if (current.readOnly) event.preventDefault();
+                    return;
+                }
+
+                event.preventDefault();
+
+                if (index < fields.length - 1) {
+                    const nextField = fields[index + 1];
+                    nextField.focus();
+                    nextField.scrollIntoView({ block: "nearest" });
+                } else {
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.focus();
+                        submitBtn.scrollIntoView({ block: "nearest" });
+                    }
+                }
+            });
+        });
+    });
+</script>
 </body>
 
 </html>
