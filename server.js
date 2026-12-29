@@ -461,12 +461,14 @@ app.get("/api/getleave", (req, res) => {
     SELECT
         CONCAT(l.Prefix, '-', l.id) AS LeaveCode,
         l.\`Name\` AS Name,
+        l.\`Email\` as Email,
         l.\`ApplicationDate\` AS ApplicationDate,
         l.\`FromDate\` AS FromDate,
         l.\`ToDate\` AS ToDate,
         l.\`Status\` AS Status,
         l.\`Approved_By\` AS ApprovedBy,
         l.\`LeaveType\` AS LeaveType,
+        l.\`Leave_Category\` as LeaveCategory,
         l.\`Reason\` AS Reason,
         l.\`Rejection_Reason\` AS RejectionReason
     FROM LeaveApplications l
@@ -1131,6 +1133,7 @@ app.post("/api/leave", (req, res) => {
     const email = clean(body.email);
 
     const leaveType = clean(body.leaveType) || null;
+    const leaveCategory=clean(body.leavecategory) || null;
     const fromDate = clean(body.fromDate) || null;
     const toDate = clean(body.toDate) || null;
     const reason = clean(body.reason) || null;
@@ -1154,15 +1157,16 @@ app.post("/api/leave", (req, res) => {
         \`Email\`,
         \`ApplicationDate\`,
         \`LeaveType\`,
+        \`Leave_Category\`,
         \`FromDate\`,
         \`ToDate\`,
         \`Reason\`,
         \`Approved_By\`,
         \`Status\`
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
     const values = [
-        'LEV', employeename, email, applicationDate, leaveType, fromDate, toDate, reason, null, 'Pending'
+        'LEV', employeename, email, applicationDate, leaveType,leaveCategory, fromDate, toDate, reason, null, 'Pending'
     ];
 
     db.query(sql, values, (err, result) => {
@@ -1976,7 +1980,7 @@ app.get("/api/scope/projects", (req, res) => {
 app.get("/api/employeeslist", (req, res) => {
 
     const sql = `
-        select \`name\` from employeemaster;
+        select \`name\`,\`EmailID\` from employeemaster;
     `;
 
     db.query(sql, (err, results) => {

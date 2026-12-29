@@ -94,7 +94,7 @@
 
                     <div class="form-group">
                         <label>Email</label>
-                        <input type="email" name="email">
+                        <input type="email" id="email" name="email" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
                     </div>
 
                     <!-- Application Date (Auto-filled and locked) -->
@@ -117,12 +117,22 @@
 
                     <div class="form-group">
                         <label>From Date</label>
-                        <input type="date" name="fromDate" required>
+                        <input type="date" name="fromDate" min="1000-01-01"  max="9999-12-31" required>
                     </div>
 
                     <div class="form-group">
                         <label>To Date</label>
-                        <input type="date" name="toDate" required>
+                        <input type="date" name="toDate" min="1000-01-01"  max="9999-12-31" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Leave Category</label>
+                        <select name="leavecategory" required style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                            <option value="">Select Leave Category...</option>
+                            <option value="Sick Leave">Sick Leave</option>
+                            <option value="Casual Leave">Casual Leave</option>
+                            <option value="Block Leave">Block Leave</option>
+                        </select>
                     </div>
 
                     <!-- Reason -->
@@ -180,6 +190,11 @@
                     </div>
 
                     <div class="form-group">
+                        <label>Leave Category</label>
+                        <input type="text" name="leavecategory" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                    </div>
+
+                    <div class="form-group">
                         <label>From Date</label>
                         <input type="date" name="fromDate" readonly disabled style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
                     </div>
@@ -227,46 +242,7 @@
             </form>
         </div>
     </div>
-    <!-- JAVASCRIPT FOR LEAVE MODAL -->
-    <!-- <script>
-        const leaveModal = document.getElementById("leaveModal");
-        const openLeaveBtn = document.getElementById("openLeaveModalBtn");
-        const closeLeaveBtn = document.getElementById("closeLeaveModal");
-        const leaveForm = document.getElementById("newLeaveForm");
-        const applicationDateField = document.getElementById("applicationDate");
 
-        // Open Modal and auto-fill today's date
-        openLeaveBtn.addEventListener("click", function() {
-            leaveModal.style.display = "block";
-            
-            // Get today's real date and format it for the input box
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const dd = String(today.getDate()).padStart(2, '0');
-            applicationDateField.value = `${yyyy}-${mm}-${dd}`;
-        });
-
-        // Close Modal via X button
-        closeLeaveBtn.addEventListener("click", function() {
-            leaveModal.style.display = "none";
-        });
-
-        // Close Modal by clicking outside
-        window.addEventListener("click", function(event) {
-            if (event.target == leaveModal) {
-                leaveModal.style.display = "none";
-            }
-        });
-
-        // Handle Form Submission
-        leaveForm.addEventListener("submit", function(event) {
-            event.preventDefault(); 
-            alert("Leave application submitted successfully!");
-            leaveForm.reset();
-            leaveModal.style.display = "none";
-        });
-    </script> -->
     <!-- LOGGED-IN USER REFRESH -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
@@ -325,6 +301,65 @@
                 });
             });
         });
+
+        async function loadProjectIdentities() {
+            try {
+                const response = await fetch("/api/scope/projects");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load project identities");
+                }
+
+                const projects = await response.json();
+
+                const dropdownIds = [
+                    {
+                        select: document.getElementById("projectIdentity"),
+                        company: document.getElementById("companyName")
+                    },
+                    {
+                        select: document.getElementById("editprojectIdentity"),
+                        company: document.getElementById("editcompanyName")
+                    }
+                ];
+
+                dropdownIds.forEach(({ select, company }) => {
+                    if (!select) return;
+
+                    select.innerHTML =
+                        '<option value="">Select Project Identity</option>';
+
+                    projects.forEach(project => {
+                        const identity =
+                            project.ProjectIdentity ??
+                            project.Project_Identity ?? "";
+
+                        const client =
+                            project.ClientName ??
+                            project.Client_Name ?? "";
+
+                        if (!identity) return;
+
+                        const option = document.createElement("option");
+                        option.value = identity;
+                        option.textContent = identity;
+                        option.dataset.client = client;
+
+                        select.appendChild(option);
+                    });
+
+                    select.addEventListener("change", function () {
+                        if (company) {
+                            company.value =
+                                this.selectedOptions[0]?.dataset.client || "";
+                        }
+                    });
+                });
+
+            } catch (error) {
+                console.error("Error loading project identities:", error);
+            }
+        }
     </script>
 
     <script>
@@ -340,7 +375,7 @@
                 const employees = await response.json();
 
                 const dropdown = document.getElementById("employeename");
-                const companyName = document.getElementById("companyName");
+                const email = document.getElementById("email");
 
                 dropdown.innerHTML =
                     '<option value="">Select Employee</option>';
@@ -353,7 +388,7 @@
                     option.textContent = employee.name;
 
                     // Store associated company name
-                    option.dataset.client = employee.Client_Name;
+                    option.dataset.email = employee.EmailID;
 
                     dropdown.appendChild(option);
                 });
@@ -363,7 +398,7 @@
 
                     const selectedOption = this.options[this.selectedIndex];
 
-                    companyName.value = selectedOption.dataset.client || "";
+                    email.value = selectedOption.dataset.email || "";
 
                 });
 
@@ -673,6 +708,8 @@
                 formatDate(leave.ApplicationDate);
 
             grantLeaveForm.elements["leaveType"].value = leave.LeaveType || "";
+
+            grantLeaveForm.elements["leavecategory"].value = leave.LeaveCategory || "";
 
             grantLeaveForm.elements["fromDate"].value =
                 formatDate(leave.FromDate);
