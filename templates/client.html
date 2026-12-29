@@ -78,7 +78,9 @@
 
                 <div class="form-group">
                     <label>ASAP Executive</label>
-                    <input type="text" name="asapExecutive" placeholder="Enter ASAP executive">
+                    <select name="asapExecutive" id="asapExecutive" required>
+                        <option value="">Select ASAP Executive</option>
+                    </select>
                 </div>
 
 
@@ -109,7 +111,7 @@
 
                 <div class="form-group">
                     <label>TSS Expiry Date</label>
-                    <input type="date" name="tssExpiryDate">
+                    <input type="date" name="tssExpiryDate" min="1000-01-01"  max="9999-12-31">
                 </div>
 
                 <div class="form-group">
@@ -124,7 +126,9 @@
 
                 <div class="form-group">
                     <label>Created By</label>
-                    <input type="text" name="createdBy" placeholder="Enter name">
+                    <input type="text" name="createdBy" placeholder="Enter name"
+                    readonly style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;"
+                    >
                 </div>
 
                 <div class="form-group">
@@ -186,7 +190,9 @@
 
                 <div class="form-group">
                     <label>ASAP Executive</label>
-                    <input type="text" name="asapExecutive">
+                    <select name="asapExecutive" id="editasapExecutive" required>
+                        <option value="">Select ASAP Executive</option>
+                    </select>
                 </div>
 
 
@@ -219,7 +225,7 @@
 
                 <div class="form-group">
                     <label>TSS Expiry Date</label>
-                    <input type="date" name="tssExpiryDate">
+                    <input type="date" name="tssExpiryDate" min="1000-01-01"  max="9999-12-31">
                 </div>
 
                 <div class="form-group">
@@ -294,6 +300,60 @@
         </div>
     
 
+
+        
+        <!-- EMPLOYEE NAMES DROPDOWNK -->
+        <script>
+            let employeesLoaded = false;
+
+            async function loadEmployees() {
+
+                if (employeesLoaded) return;
+
+                try {
+                    const response = await fetch("/api/employeeslist");
+
+                    if (!response.ok) {
+                        throw new Error("Failed to load employees");
+                    }
+
+                    const employees = await response.json();
+
+                    const dropdowns = [
+                        document.getElementById("asapExecutive"),
+                        document.getElementById("editasapExecutive")
+                    ];
+
+                    dropdowns.forEach(dropdown => {
+
+                        if (!dropdown) return;
+
+                        dropdown.innerHTML =
+                            '<option value="">Select ASAP Executive</option>';
+
+                        employees.forEach(employee => {
+
+                            const name = (employee.name || "").trim();
+
+                            if (!name) return;
+
+                            const option = document.createElement("option");
+                            option.value = name;
+                            option.textContent = name;
+
+                            dropdown.appendChild(option);
+                        });
+                    });
+
+                    employeesLoaded = true;
+
+                } catch (error) {
+                    console.error("Error loading ASAP Executives:", error);
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", loadEmployees);
+        </script>
         <!-- Add New Client JavaScript -->
         <script>
             const clientModal = document.getElementById("clientModal");
@@ -357,6 +417,10 @@
                 resetAddClientForm();
                 clientModal.style.display = "flex";
                 document.body.classList.add("modal-open");
+                const storedUser = localStorage.getItem("loggedInUser");
+ 
+                clientForm.elements["createdBy"].value = storedUser || "";
+                clientModal.style.display = "flex";
             });
 
             // Close popup using X button
@@ -452,6 +516,41 @@
         });
     </script>
 
+        <!-- MOBILE NO ALPHABETS RESTRICTION -->
+        <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const mobileFields = document.querySelectorAll(
+                'input[name="contactNumber"],input[name="contactNo2"]'
+            );
+
+            mobileFields.forEach(function (input) {
+
+                input.type = "tel";
+                input.inputMode = "numeric";
+                input.maxLength = 10;
+                input.setAttribute("pattern", "[0-9]{10}");
+
+                // Block alphabets and special characters
+                input.addEventListener("keydown", function (event) {
+                    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+                    if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
+                        event.preventDefault();
+                    }
+                });
+
+                // Handle paste and mobile keyboard input
+                input.addEventListener("input", function () {
+                    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+                });
+
+            });
+
+        });
+        </script>
+
+        <!-- DISPLAY CLIENT MASTER SCRIPT -->
     <script>
         // console.log("Client JavaScript is loaded!");
         // alert("Client JavaScript is working!");
@@ -602,20 +701,27 @@
             editClientFormMessage.style.color = isError ? "#b91c1c" : "#166534";
         }
 
-      window.openEditClientModal = function (client) {
+            window.openEditClientModal = async function (client) {
+
+            // Ensure employee options are loaded before selecting a value
+            await loadEmployees();
+
             setEditClientMessage("", false);
 
-            const recordId = client._rowId ?? client.SrNo ?? client.id ?? client.ID ?? client.ClientID ?? "";
+            const recordId = client._rowId ?? client.SrNo ??
+                client.id ?? client.ID ?? client.ClientID ?? "";
+
             editClientForm.dataset.origCompany = client.CompanyName || "";
-            editClientForm.dataset.origContact = client.ContactNo1 || client.ContactNo || client.ContactNumber || "";
+            editClientForm.dataset.origContact =
+                client.ContactNo1 || client.ContactNo || client.ContactNumber || "";
 
-            const loggedInUser = localStorage.getItem("loggedInUser") ||
-                (document.getElementById("displayUserName") ? document.getElementById("displayUserName").textContent.trim() : "");
+            const loggedInUser = localStorage.getItem("loggedInUser") || "";
 
-            // Convert DD-MM-YYYY from MySQL into YYYY-MM-DD for <input type="date">
             let formattedExpiry = "";
+
             if (client.TSSExpiryDate) {
                 const rawDate = String(client.TSSExpiryDate).slice(0, 10);
+
                 formattedExpiry = /^\d{2}-\d{2}-\d{4}$/.test(rawDate)
                     ? rawDate.split("-").reverse().join("-")
                     : rawDate;
@@ -623,17 +729,63 @@
 
             editClientForm.elements["clientId"].value = recordId;
             editClientForm.elements["companyName"].value = client.CompanyName || "";
-            editClientForm.elements["contactNumber"].value = client.ContactNo1 || client.ContactNo || client.ContactNumber || "";
+            editClientForm.elements["contactNumber"].value =
+                client.ContactNo1 || client.ContactNo || client.ContactNumber || "";
+
             editClientForm.elements["contactNo2"].value = client.ContactNo2 || "";
-            editClientForm.elements["asapExecutive"].value = client.ASAPExecutive || "";
-            editClientForm.elements["serialNumber"].value = client.SerialNo || client.SerialNumber || "";
+
+            // ASAP Executive
+            const executiveDropdown =
+                document.getElementById("editasapExecutive");
+
+            const executiveName = String(
+                client.ASAPExecutive ||
+                client.asapExecutive ||
+                client["ASAP Executive"] ||
+                ""
+            ).trim();
+
+           const matchingOption = Array.from(executiveDropdown.options).find(option =>
+                option.value.trim().toLowerCase() === executiveName.toLowerCase()
+            );
+
+            const firstNameMatch = Array.from(executiveDropdown.options).find(option =>
+                option.value.trim().toLowerCase().startsWith(
+                    executiveName.toLowerCase() + " "
+                )
+            );
+
+            if (matchingOption) {
+                executiveDropdown.value = matchingOption.value;
+            } else if (firstNameMatch) {
+                executiveDropdown.value = firstNameMatch.value;
+            } else {
+                executiveDropdown.value = "";
+            }
+
+            console.log("Executive from database:", executiveName);
+            console.log("Available dropdown values:",
+                Array.from(executiveDropdown.options).map(option => option.value)
+            );
+
+            editClientForm.elements["serialNumber"].value =
+                client.SerialNo || client.SerialNumber || "";
+
             editClientForm.elements["location"].value = client.Location || "";
             editClientForm.elements["contactPerson"].value = client.ContactPerson || "";
-            editClientForm.elements["clientType"].value = client.TypeofClient || client.TypeOfClient || "";
+
+            editClientForm.elements["clientType"].value =
+                client.TypeofClient || client.TypeOfClient || "";
+
             editClientForm.elements["flavour"].value = client.Flavour || "";
             editClientForm.elements["tssExpiryDate"].value = formattedExpiry;
-            editClientForm.elements["tallyNetId"].value = client.TallyNetID || client.TallyNetId || "";
-            editClientForm.elements["completeAddress"].value = client.Address || client.CompleteAddress || "";
+
+            editClientForm.elements["tallyNetId"].value =
+                client.TallyNetID || client.TallyNetId || "";
+
+            editClientForm.elements["completeAddress"].value =
+                client.Address || client.CompleteAddress || "";
+
             editClientForm.elements["createdBy"].value = client.CreatedName || "";
             editClientForm.elements["modifiedBy"].value = loggedInUser;
             editClientForm.elements["status"].value = client.Status || "Active";
