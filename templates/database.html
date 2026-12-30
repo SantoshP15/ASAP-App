@@ -39,7 +39,7 @@
                 </button>
                 </div>
                 </div>
-            <div class="table-box">
+            <div class="table-box responsive-cards">
                 <div class="search-container">
                     <input type="text" placeholder="Search database..." id="searchInput">
                     <button id="searchButton"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -58,7 +58,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td colspan="6">Loading credentials...</td>
+                            <td colspan="6" class="table-message-cell">Loading credentials...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -409,6 +409,13 @@
                 "CreatedBy",
                 "Username"
             ];
+            const columnLabels = [
+                "Database ID",
+                "Client Name",
+                "Database Name",
+                "Created By",
+                "Username"
+            ];
             const dateColumns = new Set(["CreatedOn", "ModifiedOn"]);
  
             function displayValue(value, column) {
@@ -418,34 +425,39 @@
             }
            
  
-            function renderDatabase(database) {
+           function renderDatabase(database) {
                 tableBody.replaceChildren();
- 
+
                 if (database.length === 0) {
                     const row = tableBody.insertRow();
                     const cell = row.insertCell();
-                    cell.colSpan = columns.length+1;
+                    cell.colSpan = columns.length + 1;
+                    cell.className = "table-message-cell";
                     cell.textContent = "No database credentials found.";
                     return;
                 }
- 
-                database.forEach(function(database) {
+
+                database.forEach(function (database) {
                     const row = tableBody.insertRow();
-                    columns.forEach(function(column) {
+                    columns.forEach(function (column, index) {
                         const cell = row.insertCell();
+                        cell.setAttribute("data-label", columnLabels[index]);
                         cell.textContent = displayValue(database[column], column);
                     });
-                const  actionCell = row.insertCell();
- 
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "edit-btn";
-                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                editButton.addEventListener("click", function() {
-                    window.openEditDatabaseModal(database);
-                });
- 
-                actionCell.appendChild(editButton);
+
+                    const actionCell = row.insertCell();
+                    actionCell.setAttribute("data-label", "Actions");
+                    actionCell.className = "action-cell";
+
+                    const editButton = document.createElement("button");
+                    editButton.type = "button";
+                    editButton.className = "edit-btn";
+                    editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+                    editButton.addEventListener("click", function () {
+                        window.openEditDatabaseModal(database);
+                    });
+
+                    actionCell.appendChild(editButton);
                 });
             }
            
@@ -470,6 +482,7 @@
                         const searchQuery = searchInput.value.toLowerCase();
                         if (searchQuery) {
                             tableBody.querySelectorAll("tr").forEach(function (row) {
+                                if (row.querySelector(".table-message-cell")) return;
                                 row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
                             });
                         }
@@ -481,6 +494,7 @@
                         const row = tableBody.insertRow();
                         const cell = row.insertCell();
                         cell.colSpan = columns.length + 1;
+                        cell.className = "table-message-cell";
                         cell.textContent = "Unable to load database credentials. Please try again later.";
                     });
             };
@@ -489,6 +503,7 @@
             searchInput.addEventListener("input", function() {
                 const searchQuery = searchInput.value.toLowerCase();
                 tableBody.querySelectorAll("tr").forEach(function(row) {
+                    if (row.querySelector(".table-message-cell")) return;
                     row.style.display = row.textContent.toLowerCase().includes(searchQuery) ? "" : "none";
                 });
             });
@@ -627,10 +642,11 @@
                 if (event.key !== "Enter") return;
  
                 const current = event.target;
-                if (!current.matches('input:not([type="hidden"]), select')) return;
- 
+                const selector = 'input:not([type="hidden"]), select:not(.dd-native), button.dd-btn';
+                if (!current.matches(selector)) return;
+
                 const fields = Array.from(
-                    form.querySelectorAll('input:not([type="hidden"]), select')
+                    form.querySelectorAll(selector)
                 ).filter(function (field) {
                     return !field.disabled && !field.readOnly && field.offsetParent !== null;
                 });
@@ -690,6 +706,99 @@
             this.value = this.value.replace(/[^0-9\-:\s]/g, "");
         });
     });
+</script>
+<!-- Aligned Company Name dropdown (Add Database Details modal) -->
+<script>
+    (function () {
+        const select = document.getElementById("companyName");
+        if (!select) return;
+
+        const wrap = document.createElement("div");
+        wrap.className = "dd-wrap";
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        select.classList.add("dd-native");
+        select.setAttribute("tabindex", "-1");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dd-btn";
+        wrap.appendChild(btn);
+
+        const menu = document.createElement("div");
+        menu.className = "dd-menu";
+        wrap.appendChild(menu);
+
+        function updateLabel() {
+            const opt = select.options[select.selectedIndex];
+            btn.textContent = (opt && opt.textContent.trim()) || "Select client";
+            btn.classList.toggle("is-empty", !select.value);
+        }
+
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (wrap.classList.contains("open")) {
+                wrap.classList.remove("open");
+                return;
+            }
+            menu.innerHTML = "";
+            Array.from(select.options).forEach(function (opt) {
+                if (!opt.value) return;
+                const item = document.createElement("div");
+                item.className = "dd-item" + (opt.value === select.value ? " active" : "");
+                item.textContent = opt.textContent.trim();
+                item.addEventListener("click", function () {
+                    select.value = opt.value;
+                    select.dispatchEvent(new Event("change", { bubbles: true }));
+                    btn.classList.remove("is-invalid");
+                    updateLabel();
+                    wrap.classList.remove("open");
+                });
+                menu.appendChild(item);
+            });
+            if (!menu.children.length) {
+                menu.innerHTML = '<div class="dd-item">No clients loaded</div>';
+            }
+            wrap.classList.add("open");
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!wrap.contains(e.target)) wrap.classList.remove("open");
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") wrap.classList.remove("open");
+        });
+
+        select.addEventListener("change", function () {
+            btn.classList.remove("is-invalid");
+            updateLabel();
+        });
+
+        select.addEventListener("invalid", function () {
+            btn.classList.add("is-invalid");
+            btn.focus();
+        });
+
+        if (select.form) {
+            select.form.addEventListener("reset", function () {
+                setTimeout(function () {
+                    btn.classList.remove("is-invalid");
+                    updateLabel();
+                    wrap.classList.remove("open");
+                }, 0);
+            });
+        }
+
+        if (window.MutationObserver) {
+            new MutationObserver(updateLabel).observe(select, {
+                childList: true,
+                subtree: true
+            });
+        }
+
+        updateLabel();
+    })();
 </script>
 </body>
 </html>

@@ -134,6 +134,7 @@
                 localStorage.setItem("userRole", data.role);
                 localStorage.setItem("loggedInUser", data.employee_name);
                 localStorage.setItem("loggedInEmployeeEmail", data.employee_email || "");
+                localStorage.setItem("isGrantLeave", data.isGrantLeave);
 
                 window.location.href = "./attendance.html";
             } catch (err) {

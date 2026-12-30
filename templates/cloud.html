@@ -65,7 +65,7 @@
             <th>Renew Date</th><th>RAM</th><th>Hard Disk</th><th>Core</th>
             <th>Contact Person</th><th>Contact No.</th><th>Remark</th><th>Actions</th>
           </tr></thead>
-          <tbody id="cloudTableBody"><tr><td colspan="16">Loading cloud servers...</td></tr></tbody>
+          <tbody id="cloudTableBody"><tr><td colspan="16" class="table-message-cell">Loading cloud servers...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -219,6 +219,7 @@
       const td = tr.insertCell();
       td.colSpan = 16;
       td.className = "table-message-cell";
+      td.textContent = "No cloud servers found.";
       return;
     }
     rows.forEach(server => {
@@ -254,6 +255,7 @@
   function applySearch() {
     const q = searchInput.value.trim().toLowerCase();
     tableBody.querySelectorAll("tr").forEach(row => {
+      if (row.querySelector(".table-message-cell")) return;
       row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
     });
   }
@@ -268,9 +270,9 @@
       renderCloudServers(cloudRows);
     } catch (error) {
       console.error("Cloud server loading error:", error);
-      tableBody.innerHTML = '<tr><td colspan="16">Unable to load cloud servers. Check the GET /api/cloudmaster endpoint.</td></tr>';
-    }
+      tableBody.innerHTML = '<tr><td colspan="16" class="table-message-cell">Unable to load cloud servers. Check the GET /api/cloudmaster endpoint.</td></tr>';
   }
+}
 
   document.getElementById("openAddCloudModal").addEventListener("click", () => {
     document.getElementById("addCloudForm").reset();
@@ -374,16 +376,17 @@
         name.appendChild(nameInput);
         const password = document.createElement("div");
         password.innerHTML = "<label>Password</label>";
+        const passwordWrap = document.createElement("div");
+      passwordWrap.className = "user-password-field";
         const passwordInput = document.createElement("input");
         passwordInput.type = "password";
         passwordInput.value = user.Password ?? "";
         passwordInput.readOnly = true;
-        password.appendChild(passwordInput);
 
         // Show/Hide password button
         const togglePassword = document.createElement("button");
         togglePassword.type = "button";
-        togglePassword.className = "small-btn";
+       togglePassword.className = "small-btn password-toggle";
         togglePassword.innerHTML = '<i class="fa-solid fa-eye"></i>';
 
         togglePassword.addEventListener("click", () => {
@@ -396,12 +399,13 @@
             }
         });
 
-        password.appendChild(togglePassword);
+       passwordWrap.append(passwordInput, togglePassword);
+      password.appendChild(passwordWrap);
 
        
         // "Password is stored securely and not displayed.";
         const remove = document.createElement("button");
-        remove.type = "button"; remove.className = "secondary-btn"; remove.textContent = "Delete";
+        remove.type = "button"; remove.className = "secondary-btn user-delete-btn"; remove.textContent = "Delete";
         remove.addEventListener("click", () => deleteServerUser(user.id, serverId));
         row.append(name, password, remove);
         list.appendChild(row);

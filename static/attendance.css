@@ -225,6 +225,7 @@ body {
     border: 1px solid #d1d5db;
     border-radius: 6px;
     font-size: 13px;
+    font-family: sans-serif;
     background-color: #f9fafb;
     outline: none;
     transition: border-color 0.2s;
@@ -257,13 +258,18 @@ body {
    HISTORY TABLE
 ================================ */
 .history-table {
+    max-height: 400px;
     overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     margin-top: 16px;
+    border-radius: 6px;
 }
 
 .attendance-history {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     font-family: Inter, sans-serif;
     font-size: 13px;
     min-width: 600px;
@@ -283,10 +289,14 @@ body {
 }
 
 .attendance-history th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #154ea3;
+    color: #ffffff;
     font-weight: 600;
     font-size: 12px;
 }
-
 .attendance-history tbody tr:nth-child(even) {
     background-color: #f8fafc;
 }

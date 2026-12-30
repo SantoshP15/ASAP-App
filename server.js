@@ -6,6 +6,9 @@ const bcrypt = require("bcrypt");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 const port = process.env.PORT || 5000;
+const https = require("https");
+const fs = require("fs");
+
 
 const requiredDbConfig = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
 const missingDbConfig = requiredDbConfig.filter(
@@ -166,44 +169,74 @@ function initializeAttendanceTable(callback) {
 }
 
 // ==============================Login verification against SQL users table
+
 app.post("/api/login", (req, res) => {
     const username = (req.body.username || "").trim();
     const password = typeof req.body.password === "string" ? req.body.password : "";
 
     if (!username || !password) {
-        return res.status(400).json({ error: "Please enter both username and password." });
+        return res.status(400).json({
+            error: "Please enter both username and password."
+        });
     }
 
     const sql = `
-        SELECT u.id, u.username, u.password, u.role, u.display_name,
-               e.Name AS employee_name,
-                e.EmailID AS employee_email
+        SELECT
+            u.id,
+            u.username,
+            u.password,
+            u.role,
+            u.isGrantLeave,
+            u.display_name,
+            e.Name AS employee_name,
+            e.EmailID AS employee_email
         FROM users u
         LEFT JOIN employeemaster e ON e.UserId = u.id
         WHERE LOWER(u.username) = LOWER(?)
         LIMIT 1
     `;
+
     db.query(sql, [username], async (err, results) => {
-        if (err) return res.status(500).json({ error: "Database error" });
+        if (err) {
+            console.error("Login database error:", err);
+            return res.status(500).json({ error: "Database error" });
+        }
+
         if (results.length === 0) {
-            return res.status(401).json({ error: "Invalid username or password1. Please try again." });
+            return res.status(401).json({
+                error: "Invalid username or password. Please try again."
+            });
         }
 
         const user = results[0];
+
         if (!await verifyPassword(password, user.password)) {
-            return res.status(401).json({ error: "Invalid username or password2. Please try again." });
+            return res.status(401).json({
+                error: "Invalid username or password. Please try again."
+            });
         }
 
-        const role = user.role || (user.username.toLowerCase() === "admin" ? "admin" : "employee");
-        const employeeName = typeof user.employee_name === "string" ? user.employee_name.trim() : "";
-        const displayName = employeeName || formatDisplayName(user.username, user.display_name);
+        const role = user.role ||
+            (user.username.toLowerCase() === "admin" ? "admin" : "employee");
+
+        const employeeName = typeof user.employee_name === "string"
+            ? user.employee_name.trim()
+            : "";
+
+        const displayName = employeeName ||
+            formatDisplayName(user.username, user.display_name);
+
         console.log("Employee email fetched:", user.employee_email);
+        console.log("Leave permission:", user.isGrantLeave);
+
         res.json({
             success: true,
             username: user.username,
             employee_name: employeeName,
+            display_name: displayName,
             employee_email: user.employee_email || "",
-            role
+            role: role,
+            isGrantLeave: Number(user.isGrantLeave) || 0
         });
     });
 });
@@ -456,28 +489,51 @@ app.get("/api/scope", (req, res) => {
 });
 
 app.get("/api/getleave", (req, res) => {
-    const sql = `
-    SELECT
-        CONCAT(l.Prefix, '-', l.id) AS LeaveCode,
-        l.\`Name\` AS Name,
-        l.\`Email\` as Email,
-        l.\`ApplicationDate\` AS ApplicationDate,
-        l.\`FromDate\` AS FromDate,
-        l.\`ToDate\` AS ToDate,
-        l.\`Status\` AS Status,
-        l.\`Approved_By\` AS ApprovedBy,
-        l.\`LeaveType\` AS LeaveType,
-        l.\`Leave_Category\` as LeaveCategory,
-        l.\`Reason\` AS Reason,
-        l.\`Rejection_Reason\` AS RejectionReason
-    FROM LeaveApplications l
+
+    const loggedInUser = (req.query.name || "").trim();
+    const loggedInRole = (req.query.role || "").trim().toLowerCase();
+
+    if (!loggedInUser || !loggedInRole) {
+        return res.status(400).json({
+            error: "User name and role are required."
+        });
+    }
+
+    let sql = `
+        SELECT
+            CONCAT(l.Prefix, '-', l.id) AS LeaveCode,
+            l.\`Name\` AS Name,
+            l.\`Email\` AS Email,
+            l.\`ApplicationDate\` AS ApplicationDate,
+            l.\`FromDate\` AS FromDate,
+            l.\`ToDate\` AS ToDate,
+            l.\`Status\` AS Status,
+            l.\`Approved_By\` AS ApprovedBy,
+            l.\`LeaveType\` AS LeaveType,
+            l.\`Leave_Category\` AS LeaveCategory,
+            l.\`Reason\` AS Reason,
+            l.\`Rejection_Reason\` AS RejectionReason
+        FROM LeaveApplications l
     `;
 
-    db.query(sql, (err, results) => {
+    const params = [];
+
+    // Admin can see all employees' leaves
+    if (loggedInRole !== "admin") {
+        sql += ` WHERE LOWER(TRIM(l.Name)) = LOWER(TRIM(?))`;
+        params.push(loggedInUser);
+    }
+
+    sql += ` ORDER BY l.ApplicationDate DESC`;
+
+    db.query(sql, params, (err, results) => {
         if (err) {
-            console.error("Failed to load leave application records:", err.message);
-            return res.status(500).json({ error: "Unable to load leave application records." });
+            console.error("Failed to load leave applications:", err.message);
+            return res.status(500).json({
+                error: "Unable to load leave application records."
+            });
         }
+
         res.json(results);
     });
 });

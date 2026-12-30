@@ -180,6 +180,8 @@ body {
     background-color: #ffffff;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    min-width: 0;
+    max-width: 100%;
 }
 
 .search-container {
@@ -235,17 +237,21 @@ body {
 
 .project-table {
     width: 100%;
+    max-width: 100%;
+    max-height: 420px;
     margin-top: 20px;
     background-color: #ffffff;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     overflow-x: auto;
+    overflow-y: auto;
     -webkit-overflow-scrolling: touch;
 }
 
 .project-table table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     min-width: 750px;
     text-align: left;
 }
@@ -256,14 +262,19 @@ body {
 }
 
 .project-table th {
-    padding: 10px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 10px 14px;
+    background-color: #154ea3;
+    color: #ffffff;
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .project-table td {
-    padding: 14px 18px;
+    padding: 12px 14px;
     font-size: 12px;
     color: #334155;
     border-bottom: 1px solid #e9edf3;
@@ -895,5 +906,76 @@ body.modal-open {
     .form-buttons button {
         padding: 10px 8px;
         font-size: 12.5px;
+    }
+}
+
+/* =========================
+   DESKTOP: 5 VISIBLE ROWS & NO PAGE SCROLL
+========================= */
+
+@media (min-width: 769px) {
+    html,
+    body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .dashboard {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .content {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding: 91px 30px 16px;
+        gap: 16px;
+        overflow: hidden;
+    }
+
+    .title {
+        padding: 14px 20px;
+        flex-shrink: 0;
+    }
+
+    .table-box {
+        display: flex;
+        flex-direction: column;
+        flex: 0 1 auto;
+        min-height: 0;
+        padding: 16px 20px;
+        overflow: hidden;
+    }
+
+    .search-container {
+        flex-shrink: 0;
+    }
+
+    .project-table {
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: 288px; /* 38px header + (5 rows x 50px) */
+        margin-top: 14px;
+        overflow-x: auto;
+        overflow-y: auto;
+    }
+
+    .project-table th {
+        height: 38px;
+        padding: 0 14px;
+        vertical-align: middle;
+    }
+
+    .project-table td {
+        height: 50px;
+        padding: 0 14px;
+        vertical-align: middle;
+    }
+
+    .edit-btn {
+        padding: 6px 14px;
+        line-height: 1.2;
     }
 }

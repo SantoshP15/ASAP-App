@@ -1038,3 +1038,82 @@ body.modal-open {
         white-space: nowrap;
     }
 }
+
+/* database */
+/* Invalid state for aligned custom dropdowns */
+.dd-btn.is-invalid {
+    border-color: #dc2626;
+}
+
+/* Mobile modals for Database Credentials */
+@media (max-width: 768px) {
+    #dbModal,
+    #editDbModal {
+        padding: 16px 12px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #dbModal .modal-content,
+    #editDbModal .modal-content {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        margin: 0;
+        padding: 16px;
+        overflow-y: auto;
+    }
+
+    #dbModal .modal-header,
+    #editDbModal .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    #dbModal .modal-content h2,
+    #editDbModal .modal-content h2 {
+        padding-right: 32px;
+        margin-bottom: 14px;
+        font-size: 18px;
+        line-height: 1.3;
+    }
+
+    #dbModal .close-btn,
+    #editDbModal .close-btn {
+        top: 14px;
+        right: 16px;
+        font-size: 24px;
+    }
+
+    #dbModal .form-grid,
+    #editDbModal .form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #dbModal .form-group label,
+    #editDbModal .form-group label {
+        font-size: 12.5px;
+        margin-bottom: 5px;
+    }
+
+    #dbModal .form-actions,
+    #editDbModal .form-buttons {
+        flex-direction: row;
+        gap: 10px;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    #dbModal .form-actions button,
+    #editDbModal .form-buttons button {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 10px 12px;
+        font-size: 13.5px;
+        white-space: nowrap;
+    }
+}
