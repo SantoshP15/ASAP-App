@@ -200,8 +200,15 @@
     if (!value) return "";
     return String(value).slice(0, 10);
   }
-  function cellText(row, value) {
-    const cell = row.insertCell();
+  const columnLabels = [
+  "Server No.", "Client Name", "Server Name", "Static IP",
+  "Port", "Local IP", "Primary Username", "Start Date",
+  "Renew Date", "RAM", "Hard Disk", "Core",
+  "Contact Person", "Contact No.", "Remark"
+];
+ function cellText(row, value, label) {
+  const cell = row.insertCell();
+  if (label) cell.setAttribute("data-label", label);
     cell.textContent = value ?? "";
     return cell;
   }
@@ -211,19 +218,23 @@
       const tr = tableBody.insertRow();
       const td = tr.insertCell();
       td.colSpan = 16;
-      td.textContent = "No cloud servers found.";
+      td.className = "table-message-cell";
       return;
     }
     rows.forEach(server => {
       const tr = tableBody.insertRow();
       [
         server.ServerNo, server.ClientName, server.ServerName, server.StaticIP,
-        server.Port, server.LocalIP, server.UserName, server.StartDate,
-        server.RenewDate, server.RAM, server.HardDisk, server.Core,
+        server.Port, server.LocalIP, server.UserName, dateValue(server.StartDate),
+      dateValue(server.RenewDate), server.RAM, server.HardDisk, server.Core,
         server.ContactPersonName, server.ContactNo, server.Remark
-      ].forEach(value => cellText(tr, value));
+    ].forEach((value, index) => cellText(tr, value, columnLabels[index]));
 
       const actions = tr.insertCell();
+      actions.setAttribute("data-label", "Actions");
+    actions.className = "action-cell";
+    const btnGroup = document.createElement("div");
+    btnGroup.className = "action-buttons";
       const edit = document.createElement("button");
       edit.type = "button"; edit.className = "edit-btn";
       edit.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
@@ -234,7 +245,8 @@
       users.innerHTML = '<i class="fa-solid fa-users"></i> Users';
       users.addEventListener("click", () => openUsers(server));
 
-      actions.append(edit, users);
+      btnGroup.append(edit, users);
+    actions.appendChild(btnGroup);
     });
     applySearch();
   }
@@ -362,7 +374,6 @@
         name.appendChild(nameInput);
         const password = document.createElement("div");
         password.innerHTML = "<label>Password</label>";
-
         const passwordInput = document.createElement("input");
         passwordInput.type = "password";
         passwordInput.value = user.Password ?? "";

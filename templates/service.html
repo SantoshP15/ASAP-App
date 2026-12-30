@@ -1007,6 +1007,18 @@
             let currentAccount = null;
             let authInitPromise;
 
+            window.msalDebug = {
+                get instance() {
+                    return msalInstance;
+                },
+                get account() {
+                    return currentAccount;
+                },
+                get initPromise() {
+                    return authInitPromise;
+                }
+            };
+
             // async function checkSignedInAccount() {
             //     try {
             //         const account = msalInstance.getActiveAccount();
@@ -1109,7 +1121,11 @@
                             <tr>
                                 <td valign="middle">
                                 <a href="http://www.asapadvisors.co.in/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-                                    <img src="https://www.cfodashboard.in/AsapLogo.png" alt="ASAP Adviisors" style="width:165px; height:auto; border:0; display:block;">
+                                    <img 
+                                    src="https://asapadvisorscoin-my.sharepoint.com/:i:/g/personal/aniket_asapadvisors_co_in/IQBkLLr5KzLkS4KNoTExu47BAfIVAWJhsyGkvWrnfAbFjHg?e=yAmOgT&download=1"
+                                        alt="ASAP Adviisors"
+                                        width="165"
+                                        style="width:165px; height:auto; border:0; display:block; background:transparent;">    
                                 </a>
                                 </td>
                                 <td align="right" valign="middle">
@@ -1190,8 +1206,8 @@
             // 4. INITIALIZE MICROSOFT AUTHENTICATION
             // =====================================
 
+            
             async function initializeMicrosoftAuth() {
-
                 if (typeof msal === "undefined") {
                     throw new Error("Microsoft authentication library not loaded.");
                 }
@@ -1200,28 +1216,18 @@
 
                 await msalInstance.initialize();
 
-                const redirectResponse =
-                    await msalInstance.handleRedirectPromise();
+                await msalInstance.handleRedirectPromise();
 
-                if (redirectResponse?.account) {
-                    currentAccount = redirectResponse.account;
-                } else {
-                    const accounts = msalInstance.getAllAccounts();
-
-                    if (accounts.length > 0) {
-                        currentAccount =
-                            msalInstance.getActiveAccount() || accounts[0];
-                    }
-                }
-
-                if (currentAccount) {
-                    msalInstance.setActiveAccount(currentAccount);
-                }
+                // Do not automatically select the first cached Microsoft account.
+                currentAccount = null;
+                msalInstance.setActiveAccount(null);
             }
 
             authInitPromise = initializeMicrosoftAuth().catch(error => {
                 console.error("Microsoft authentication initialization failed:", error);
+                throw error;
             });
+
 
 
             // =====================================
@@ -1229,66 +1235,102 @@
             // =====================================
 
             
+            
             async function getAccessToken() {
-
                 await authInitPromise;
 
                 if (!msalInstance) {
                     throw new Error("Microsoft authentication is unavailable.");
                 }
 
-                // Check whether an account is already signed in
-                if (!currentAccount) {
+                // Email ID of the currently logged-in ASAP employee
+                const expectedEmail = (
+                    localStorage.getItem("loggedInEmployeeEmail") || ""
+                ).trim().toLowerCase();
 
-                    const accounts = msalInstance.getAllAccounts();
-
-                    if (accounts.length > 0) {
-                        currentAccount = accounts[0];
-                        msalInstance.setActiveAccount(currentAccount);
-                    }
+                if (!expectedEmail) {
+                    throw new Error(
+                        "Employee email not found. Please log in again or contact the administrator."
+                    );
                 }
+
+                const accounts = msalInstance.getAllAccounts();
+
+                // Find only the Microsoft account matching this employee.
+                let matchingAccount = accounts.find(account =>
+                    (account.username || "").trim().toLowerCase() === expectedEmail
+                );
+
+                // If no matching account exists, ask the employee to sign in.
+                if (!matchingAccount) {
+                    const loginResponse = await msalInstance.loginPopup({
+                        scopes: ["User.Read", "Mail.Send"],
+                        prompt: "select_account"
+                    });
+
+                    matchingAccount = loginResponse.account;
+
+                    // Verify the selected Microsoft account.
+                    if (
+                        !matchingAccount ||
+                        (matchingAccount.username || "").trim().toLowerCase() !== expectedEmail
+                    ) {
+                        msalInstance.setActiveAccount(null);
+                        currentAccount = null;
+
+                        throw new Error(
+                            `Please sign in using your registered company email: ${expectedEmail}`
+                        );
+                    }
+
+                    currentAccount = matchingAccount;
+                    msalInstance.setActiveAccount(matchingAccount);
+
+                    return loginResponse.accessToken;
+                }
+
+                // Use the matching employee account only.
+                currentAccount = matchingAccount;
+                msalInstance.setActiveAccount(matchingAccount);
 
                 const tokenRequest = {
                     scopes: ["User.Read", "Mail.Send"],
-                    account: currentAccount
+                    account: matchingAccount
                 };
 
                 try {
-
-                    // First attempt: silent authentication
-                    if (currentAccount) {
-                        const response = await msalInstance.acquireTokenSilent(tokenRequest);
-                        return response.accessToken;
-                    }
-
-                } catch (error) {
-
-                    console.warn("Silent authentication failed. Opening login popup:", error);
-
-                }
-
-                // Fallback: interactive popup authentication
-                try {
-
-                    const response = await msalInstance.acquireTokenPopup({
-                        scopes: ["User.Read", "Mail.Send"],
-                        account: currentAccount
-                    });
-
-                    currentAccount = response.account;
-                    msalInstance.setActiveAccount(currentAccount);
-
-                    console.log("Microsoft account:", currentAccount.username);
-
+                    const response = await msalInstance.acquireTokenSilent(tokenRequest);
                     return response.accessToken;
 
                 } catch (error) {
+                    console.warn("Silent token acquisition failed:", error);
 
-                    console.error("Microsoft popup authentication failed:", error);
+                    const response = await msalInstance.acquireTokenPopup({
+                        ...tokenRequest,
+                        prompt: "select_account"
+                    });
 
-                    throw error;
+                    const verifiedAccount = response.account;
+
+                    if (
+                        !verifiedAccount ||
+                        (verifiedAccount.username || "").trim().toLowerCase() !== expectedEmail
+                    ) {
+                        msalInstance.setActiveAccount(null);
+                        currentAccount = null;
+
+                        throw new Error(
+                            `Please sign in using your registered company email: ${expectedEmail}`
+                        );
+                    }
+
+                    currentAccount = verifiedAccount;
+                    msalInstance.setActiveAccount(verifiedAccount);
+
+                    return response.accessToken;
                 }
             }
+
 
 
 

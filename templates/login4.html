@@ -133,6 +133,7 @@
                 localStorage.setItem("lastLogin", new Date().toISOString());
                 localStorage.setItem("userRole", data.role);
                 localStorage.setItem("loggedInUser", data.employee_name);
+                localStorage.setItem("loggedInEmployeeEmail", data.employee_email || "");
 
                 window.location.href = "./attendance.html";
             } catch (err) {

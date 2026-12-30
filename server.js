@@ -176,7 +176,8 @@ app.post("/api/login", (req, res) => {
 
     const sql = `
         SELECT u.id, u.username, u.password, u.role, u.display_name,
-               e.Name AS employee_name
+               e.Name AS employee_name,
+                e.EmailID AS employee_email
         FROM users u
         LEFT JOIN employeemaster e ON e.UserId = u.id
         WHERE LOWER(u.username) = LOWER(?)
@@ -196,11 +197,12 @@ app.post("/api/login", (req, res) => {
         const role = user.role || (user.username.toLowerCase() === "admin" ? "admin" : "employee");
         const employeeName = typeof user.employee_name === "string" ? user.employee_name.trim() : "";
         const displayName = employeeName || formatDisplayName(user.username, user.display_name);
-
+        console.log("Employee email fetched:", user.employee_email);
         res.json({
             success: true,
             username: user.username,
             employee_name: employeeName,
+            employee_email: user.employee_email || "",
             role
         });
     });
