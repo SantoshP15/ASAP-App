@@ -2677,3 +2677,605 @@ db.getConnection((connectionErr, connection) => {
         });
     });
 });
+const zlib = require('zlib');
+const MAIL_TOP = Math.min(Math.max(Number(process.env.MAIL_TOP) || 25, 1), 100);
+const CACHE_TTL_MS = Math.max(Number(process.env.CACHE_TTL_SECONDS) || 60, 10) * 1000;
+const FORCE_REFRESH_COOLDOWN_MS = 5000;
+const IGNORE_SUBJECTS = (process.env.IGNORE_SUBJECTS || 'Service Report')
+  .split(',')
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
+
+function isIgnoredSubject(subject) {
+  const text = String(subject || '').toLowerCase();
+  return IGNORE_SUBJECTS.some((term) => text.includes(term));
+}
+
+// -----------------------------------------------------------------------------
+// 1. Microsoft Graph Mode & Configuration (Certificate or Client Secret)
+// -----------------------------------------------------------------------------
+function resolveCertPaths() {
+  const certPath = process.env.CERT_PATH ? path.resolve(__dirname, process.env.CERT_PATH) : '';
+  const keyPath = process.env.CERT_KEY_PATH ? path.resolve(__dirname, process.env.CERT_KEY_PATH) : '';
+  return { certPath, keyPath };
+}
+
+function hasCertConfig() {
+  const { certPath, keyPath } = resolveCertPaths();
+  return Boolean(certPath && keyPath && fs.existsSync(certPath) && fs.existsSync(keyPath));
+}
+
+function getAuthMethod() {
+  if (hasCertConfig()) return 'certificate';
+  if (process.env.CLIENT_SECRET) return 'client_secret';
+  return 'none';
+}
+
+function getMissingEnv() {
+  const missing = [];
+  if (!process.env.TENANT_ID) missing.push('TENANT_ID');
+  if (!process.env.CLIENT_ID) missing.push('CLIENT_ID');
+  if (getAuthMethod() === 'none') missing.push('CERT_PATH/CERT_KEY_PATH (or CLIENT_SECRET)');
+  if (!process.env.IT_MAILBOX) missing.push('IT_MAILBOX');
+  return missing;
+}
+
+function hasEntraConfig() {
+  return getMissingEnv().length === 0;
+}
+
+function isDemoMode() {
+  return String(process.env.DEMO_MODE).toLowerCase() === 'true' || !hasEntraConfig();
+}
+
+function createClientAssertion(tokenUrl) {
+  const { certPath, keyPath } = resolveCertPaths();
+  const certPem = fs.readFileSync(certPath);
+  const privateKeyPem = fs.readFileSync(keyPath, 'utf8');
+  const x509 = new crypto.X509Certificate(certPem);
+  const x5t = crypto.createHash('sha1').update(x509.raw).digest('base64url');
+  const x5tS256 = crypto.createHash('sha256').update(x509.raw).digest('base64url');
+
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: 'RS256', typ: 'JWT', x5t, 'x5t#S256': x5tS256 };
+  const payload = {
+    aud: tokenUrl,
+    exp: now + 600,
+    iss: process.env.CLIENT_ID,
+    jti: crypto.randomUUID(),
+    nbf: now - 60,
+    sub: process.env.CLIENT_ID,
+  };
+
+  const b64Header = Buffer.from(JSON.stringify(header)).toString('base64url');
+  const b64Payload = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const signingInput = `${b64Header}.${b64Payload}`;
+  const signature = crypto
+    .sign('RSA-SHA256', Buffer.from(signingInput), privateKeyPem)
+    .toString('base64url');
+
+  return `${signingInput}.${signature}`;
+}
+
+// Sample emails used only when DEMO_MODE=true or CLIENT_SECRET / IT_MAILBOX is missing
+const DEMO_EMAILS = [
+  {
+    id: 'demo-1',
+    subject: 'VPN access not working after password reset',
+    from: { emailAddress: { name: 'Riya Sharma', address: 'riya.sharma@company.com' } },
+    toRecipients: [{ emailAddress: { name: 'IT Support', address: 'support@asapadvisors.co.in' } }],
+    receivedDateTime: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
+    isRead: false,
+    hasAttachments: false,
+    bodyPreview: 'Hi IT Team, I reset my Windows password this morning and now the VPN client keeps rejecting my login...',
+    body: {
+      contentType: 'html',
+      content:
+        '<p>Hi IT Team,</p><p>I reset my Windows password this morning and now the VPN client keeps rejecting my login with <strong>Error 691</strong>.</p><p>Could you please check if my account is locked or needs a sync?</p><p>Thanks,<br>Riya</p>',
+    },
+  },
+  {
+    id: 'demo-2',
+    subject: 'Request: License activation for Microsoft Visio',
+    from: { emailAddress: { name: 'Arjun Mehta', address: 'arjun.mehta@company.com' } },
+    toRecipients: [{ emailAddress: { name: 'IT Support', address: 'support@asapadvisors.co.in' } }],
+    receivedDateTime: new Date(Date.now() - 95 * 60 * 1000).toISOString(),
+    isRead: false,
+    hasAttachments: true,
+    attachments: [
+      {
+        id: 'att-demo-1',
+        name: 'Visio-Manager-Approval.txt',
+        contentType: 'text/plain',
+        size: 184,
+        contentBytes: Buffer.from(
+          'Approval Reference: APR-2026-041\nApproved By: Operations Head\nRequested License: Microsoft Visio Plan 2\nEmployee: Arjun Mehta (EMP-204)\nStatus: Approved\n'
+        ).toString('base64'),
+      },
+    ],
+    bodyPreview: 'Hello Support, manager approval is attached for a Visio Plan 2 license for the Q1 operations workflow...',
+    body: {
+      contentType: 'html',
+      content:
+        '<p>Hello Support,</p><p>Manager approval is attached for a <strong>Visio Plan 2</strong> license for the Q1 operations workflow diagrams.</p><ul><li>Employee ID: EMP-204</li><li>Department: Operations</li><li>Duration: 12 months</li></ul><p>Regards,<br>Arjun</p>',
+    },
+  },
+  {
+    id: 'demo-3',
+    subject: 'Conference Room B projector showing No Signal',
+    from: { emailAddress: { name: 'Neha Verma', address: 'neha.verma@company.com' } },
+    toRecipients: [{ emailAddress: { name: 'IT Support', address: 'support@asapadvisors.co.in' } }],
+    receivedDateTime: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+    isRead: true,
+    hasAttachments: false,
+    bodyPreview: 'We have a client presentation at 4 PM today in Conference Room B and the HDMI cable is not detecting laptops...',
+    body: {
+      contentType: 'html',
+      content:
+        '<p>Hi Team,</p><p>We have a client presentation at <strong>4:00 PM today</strong> in Conference Room B and the HDMI cable is showing <em>No Signal</em> on two different laptops.</p><p>Please send someone over before 3:30 PM if possible.</p><p>Best,<br>Neha</p>',
+    },
+  },
+  {
+    id: 'demo-4',
+    subject: 'New joiner laptop & email setup — Vikram Nair (Monday)',
+    from: { emailAddress: { name: 'HR Onboarding', address: 'hr@company.com' } },
+    toRecipients: [{ emailAddress: { name: 'IT Support', address: 'support@asapadvisors.co.in' } }],
+    receivedDateTime: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(),
+    isRead: true,
+    hasAttachments: false,
+    bodyPreview: 'Reminder: Vikram Nair joins the Finance team on Monday. Please prepare laptop, Outlook ID, and Teams access...',
+    body: {
+      contentType: 'text',
+      content:
+        'Hi IT Team,\n\nReminder: Vikram Nair joins the Finance team on Monday.\nPlease prepare:\n- Windows laptop (standard Finance profile)\n- Company Outlook email ID\n- Microsoft Teams & SharePoint access\n\nThank you,\nHR Onboarding',
+    },
+  },
+];
+
+// -----------------------------------------------------------------------------
+// 2. Token & Inbox Caching
+// -----------------------------------------------------------------------------
+let tokenCache = { accessToken: null, expiresAt: 0 };
+let listCache = { result: null, fetchedAt: 0 };
+const cursorStore = new Map();
+const MAX_CURSORS = 50;
+const PAGE_TARGET_EMAILS = Math.min(Math.max(Number(process.env.PAGE_SIZE) || 50, 10), 200);
+const MAX_GRAPH_PAGES_PER_CALL = 10;
+const detailCache = new Map();
+const DETAIL_CACHE_TTL_MS = 10 * 60 * 1000;
+const DETAIL_CACHE_MAX = 50;
+
+function saveCursor(nextLink) {
+  if (!nextLink) return null;
+  if (cursorStore.size >= MAX_CURSORS) {
+    const oldest = cursorStore.keys().next().value;
+    cursorStore.delete(oldest);
+  }
+  const token = crypto.randomUUID();
+  cursorStore.set(token, { nextLink, createdAt: Date.now() });
+  return token;
+}
+
+function stripCidImages(html) {
+  return String(html || '').replace(/<img\b[^>]*\bsrc=["']cid:[^"']*["'][^>]*>/gi, '');
+}
+
+function setDetailCache(key, value) {
+  if (detailCache.size >= DETAIL_CACHE_MAX) {
+    const oldestKey = detailCache.keys().next().value;
+    detailCache.delete(oldestKey);
+  }
+  detailCache.set(key, { value, cachedAt: Date.now() });
+}
+
+function sendJsonFast(req, res, payload) {
+  const json = JSON.stringify(payload);
+  const acceptsGzip = /\bgzip\b/i.test(req.headers['accept-encoding'] || '');
+  if (acceptsGzip && json.length > 1024) {
+    zlib.gzip(Buffer.from(json), (err, zipped) => {
+      if (err) {
+        res.setHeader('Content-Type', 'application/json');
+        return res.send(json);
+      }
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Type', 'application/json');
+      res.send(zipped);
+    });
+    return;
+  }
+  res.setHeader('Content-Type', 'application/json');
+  res.send(json);
+}
+
+function friendlyGraphError(rawMessage, statusCode) {
+  const msg = String(rawMessage || '');
+  if (/AADSTS700027|certificate with identifier|Client assertion/i.test(msg)) {
+    return 'Certificate not recognized by Entra ID. Upload certs/public.cer under Certificates & secrets -> Certificates.';
+  }
+  if (/invalid_client|AADSTS7000215/i.test(msg)) {
+    return 'Invalid CLIENT_SECRET. Copy the secret "Value" (not the Secret ID) from Entra ID.';
+  }
+  if (/AADSTS700016|application with identifier/i.test(msg)) {
+    return 'Invalid CLIENT_ID or TENANT_ID. Double-check both IDs in Entra ID Overview.';
+  }
+  if (/AADSTS90002|Tenant .* not found/i.test(msg)) {
+    return 'Invalid TENANT_ID. Check your Directory (tenant) ID in Entra ID.';
+  }
+  if (statusCode === 403 || /ErrorAccessDenied|Access is denied/i.test(msg)) {
+    return 'Access denied. Confirm Mail.Read (Application) has Admin Consent granted and Exchange RBAC allows IT_MAILBOX.';
+  }
+  if (/MailboxNotEnabledForRESTAPI|ErrorInvalidUser|ResourceNotFound/i.test(msg)) {
+    return 'Mailbox not found or not enabled for Graph API. Verify IT_MAILBOX is a valid Microsoft 365 mailbox.';
+  }
+  return msg || `Microsoft Graph request failed (${statusCode})`;
+}
+
+async function getGraphToken() {
+  const now = Date.now();
+  if (tokenCache.accessToken && now < tokenCache.expiresAt) {
+    return tokenCache.accessToken;
+  }
+
+  const tenantId = encodeURIComponent(process.env.TENANT_ID);
+  const url = `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`;
+
+  const authMethod = getAuthMethod();
+  const params = new URLSearchParams({
+    client_id: process.env.CLIENT_ID,
+    scope: 'https://graph.microsoft.com/.default',
+    grant_type: 'client_credentials',
+  });
+
+  if (authMethod === 'certificate') {
+    params.set('client_assertion_type', 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer');
+    params.set('client_assertion', createClientAssertion(url));
+  } else {
+    params.set('client_secret', process.env.CLIENT_SECRET);
+  }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params,
+  });
+
+  const data = await res.json();
+  if (!res.ok || !data.access_token) {
+    const raw = data.error_description || data.error || `Token request failed (${res.status})`;
+    throw new Error(friendlyGraphError(raw, res.status));
+  }
+
+  const ttlMs = Math.max((Number(data.expires_in) || 3600) - 60, 30) * 1000;
+  tokenCache = {
+    accessToken: data.access_token,
+    expiresAt: now + ttlMs,
+  };
+  return tokenCache.accessToken;
+}
+
+async function fetchInboxList(forceRefresh = false, cursorToken = null) {
+  const now = Date.now();
+
+  if (!cursorToken && listCache.result) {
+    const age = now - listCache.fetchedAt;
+    if (!forceRefresh && age < CACHE_TTL_MS) {
+      return { ...listCache.result, fetchedAt: listCache.fetchedAt, cached: true };
+    }
+    if (forceRefresh && age < FORCE_REFRESH_COOLDOWN_MS) {
+      return { ...listCache.result, fetchedAt: listCache.fetchedAt, cached: true };
+    }
+  }
+
+  const token = await getGraphToken();
+  const mailbox = encodeURIComponent(process.env.IT_MAILBOX);
+  const headers = { Authorization: `Bearer ${token}` };
+
+  let nextUrl = null;
+  let folderMeta = null;
+
+  if (cursorToken) {
+    const entry = cursorStore.get(cursorToken);
+    if (!entry) {
+      throw new Error('Pagination expired. Please click Refresh.');
+    }
+    nextUrl = entry.nextLink;
+  } else {
+    nextUrl =
+      `https://graph.microsoft.com/v1.0/users/${mailbox}/mailFolders/Inbox/messages` +
+      `?$top=100` +
+      `&$select=id,subject,from,receivedDateTime,bodyPreview,isRead,hasAttachments` +
+      `&$orderby=receivedDateTime desc`;
+    // Fetch Inbox totals in parallel on initial load
+    folderMeta = fetch(
+      `https://graph.microsoft.com/v1.0/users/${mailbox}/mailFolders/Inbox?$select=totalItemCount,unreadItemCount`,
+      { headers }
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  }
+
+  const emails = [];
+  let pages = 0;
+
+  while (nextUrl && emails.length < PAGE_TARGET_EMAILS && pages < MAX_GRAPH_PAGES_PER_CALL) {
+    const res = await fetch(nextUrl, { headers });
+    const data = await res.json();
+    if (!res.ok) {
+      const raw = data?.error?.message || `Graph API error (${res.status})`;
+      throw new Error(friendlyGraphError(raw, res.status));
+    }
+
+    for (const mail of data.value || []) {
+      if (isIgnoredSubject(mail.subject)) continue;
+      emails.push({
+        id: mail.id,
+        subject: mail.subject || '(No Subject)',
+        fromName: mail.from?.emailAddress?.name || '',
+        fromAddress: mail.from?.emailAddress?.address || 'Unknown',
+        receivedDateTime: mail.receivedDateTime,
+        bodyPreview: mail.bodyPreview || '',
+        isRead: Boolean(mail.isRead),
+        hasAttachments: Boolean(mail.hasAttachments),
+      });
+    }
+
+    nextUrl = data['@odata.nextLink'] || null;
+    pages++;
+  }
+
+  const nextCursor = saveCursor(nextUrl);
+  const meta = folderMeta ? await folderMeta : null;
+  const result = {
+    emails,
+    nextCursor,
+    hasMore: Boolean(nextCursor),
+    inboxTotal: meta?.totalItemCount ?? null,
+    inboxUnread: meta?.unreadItemCount ?? null,
+  };
+
+  if (!cursorToken) {
+    listCache = { result, fetchedAt: now };
+  }
+  return { ...result, fetchedAt: now, cached: false };
+}
+
+async function fetchEmailDetail(id) {
+  const cached = detailCache.get(id);
+  if (cached && Date.now() - cached.cachedAt < DETAIL_CACHE_TTL_MS) {
+    return cached.value;
+  }
+
+  const token = await getGraphToken();
+  const mailbox = encodeURIComponent(process.env.IT_MAILBOX);
+  const messageId = encodeURIComponent(id);
+  const graphUrl =
+    `https://graph.microsoft.com/v1.0/users/${mailbox}/messages/${messageId}` +
+    `?$select=id,subject,from,toRecipients,receivedDateTime,body,isRead,hasAttachments`;
+  const attUrl =
+    `https://graph.microsoft.com/v1.0/users/${mailbox}/messages/${messageId}/attachments` +
+    `?$select=id,name,contentType,size,isInline`;
+
+  // Fetch message and attachment metadata in parallel
+  const [res, attRes] = await Promise.all([
+    fetch(graphUrl, { headers: { Authorization: `Bearer ${token}` } }),
+    fetch(attUrl, { headers: { Authorization: `Bearer ${token}` } }).catch(() => null),
+  ]);
+
+  const mail = await res.json();
+  if (!res.ok) {
+    const raw = mail?.error?.message || `Graph API error (${res.status})`;
+    throw new Error(friendlyGraphError(raw, res.status));
+  }
+
+  let attachments = [];
+  if (mail.hasAttachments && attRes && attRes.ok) {
+    const attData = await attRes.json();
+    attachments = (attData.value || [])
+      .filter((a) => a['@odata.type'] === '#microsoft.graph.fileAttachment' && !a.isInline)
+      .map((a) => ({
+        id: a.id,
+        name: a.name || 'attachment',
+        contentType: a.contentType || 'application/octet-stream',
+        size: Number(a.size) || 0,
+      }));
+  }
+
+  const bodyType = mail.body?.contentType === 'html' ? 'html' : 'text';
+  const bodyContent =
+    bodyType === 'html'
+      ? stripCidImages(mail.body?.content || '')
+      : mail.body?.content || '';
+
+  const detail = {
+    id: mail.id,
+    subject: mail.subject || '(No Subject)',
+    fromName: mail.from?.emailAddress?.name || '',
+    fromAddress: mail.from?.emailAddress?.address || 'Unknown',
+    toAddresses: (mail.toRecipients || [])
+      .map((r) => r.emailAddress?.address)
+      .filter(Boolean),
+    receivedDateTime: mail.receivedDateTime,
+    isRead: Boolean(mail.isRead),
+    hasAttachments: Boolean(mail.hasAttachments),
+    attachments,
+    bodyType,
+    bodyContent,
+  };
+
+  setDetailCache(id, detail);
+  return detail;
+}
+
+async function fetchAttachment(messageId, attachmentId) {
+  const token = await getGraphToken();
+  const mailbox = encodeURIComponent(process.env.IT_MAILBOX);
+  const url =
+    `https://graph.microsoft.com/v1.0/users/${mailbox}/messages/${encodeURIComponent(messageId)}` +
+    `/attachments/${encodeURIComponent(attachmentId)}`;
+
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const att = await res.json();
+  if (!res.ok) {
+    const raw = att?.error?.message || `Graph API error (${res.status})`;
+    throw new Error(friendlyGraphError(raw, res.status));
+  }
+  if (!att.contentBytes) {
+    throw new Error('This attachment type cannot be downloaded directly.');
+  }
+
+  return {
+    name: att.name || 'attachment',
+    contentType: att.contentType || 'application/octet-stream',
+    buffer: Buffer.from(att.contentBytes, 'base64'),
+  };
+}
+
+function sendAttachmentBuffer(res, name, contentType, buffer) {
+  const cleanName = String(name || 'attachment').replace(/[\r\n"]/g, '_');
+  const encodedName = encodeURIComponent(cleanName);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Type', contentType || 'application/octet-stream');
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="${cleanName}"; filename*=UTF-8''${encodedName}`
+  );
+  res.send(buffer);
+}
+
+// -----------------------------------------------------------------------------
+// 3. Middleware
+// -----------------------------------------------------------------------------
+app.disable('x-powered-by');
+
+
+// -----------------------------------------------------------------------------
+// 4. API Routes (Direct Inbox — no sign-in)
+// -----------------------------------------------------------------------------
+app.get('/api/health', (req, res) => {
+  res.json({
+    ok: true,
+    mode: isDemoMode() ? 'demo' : 'live',
+    authMethod: getAuthMethod(),
+    entraConfigured: hasEntraConfig(),
+    missingEnv: getMissingEnv(),
+  });
+});
+
+app.get('/api/it-emails', async (req, res) => {
+  if (isDemoMode()) {
+    const missing = getMissingEnv();
+    const emails = DEMO_EMAILS.map((m) => ({
+      id: m.id,
+      subject: m.subject,
+      fromName: m.from.emailAddress.name,
+      fromAddress: m.from.emailAddress.address,
+      receivedDateTime: m.receivedDateTime,
+      bodyPreview: m.bodyPreview,
+      isRead: m.isRead,
+      hasAttachments: m.hasAttachments,
+    }));
+    return res.json({
+      demoMode: true,
+      missingEnv: missing,
+      mailbox: 'Demo Inbox (sample data)',
+      fetchedAt: Date.now(),
+      emails,
+    });
+  }
+
+  try {
+    const force = req.query.refresh === '1';
+    const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null;
+    const result = await fetchInboxList(force, cursor);
+    res.json({
+      demoMode: false,
+      mailbox: process.env.IT_MAILBOX,
+      fetchedAt: result.fetchedAt,
+      cached: result.cached,
+      hasMore: result.hasMore,
+      nextCursor: result.nextCursor,
+      inboxTotal: result.inboxTotal,
+      inboxUnread: result.inboxUnread,
+      emails: result.emails,
+    });
+  } catch (err) {
+    console.error('Failed to fetch inbox:', err.message);
+    res.status(502).json({
+      error: 'Failed to fetch emails from Microsoft Graph.',
+      details: err.message,
+    });
+  }
+});
+
+app.get('/api/it-emails/:id', async (req, res) => {
+  const id = req.params.id;
+  if (!id || id.length > 512) {
+    return res.status(400).json({ error: 'Invalid email ID.' });
+  }
+
+  if (isDemoMode()) {
+    const mail = DEMO_EMAILS.find((m) => m.id === id);
+    if (!mail) return res.status(404).json({ error: 'Email not found.' });
+    return res.json({
+      id: mail.id,
+      subject: mail.subject,
+      fromName: mail.from.emailAddress.name,
+      fromAddress: mail.from.emailAddress.address,
+      toAddresses: mail.toRecipients.map((r) => r.emailAddress.address),
+      receivedDateTime: mail.receivedDateTime,
+      isRead: mail.isRead,
+      hasAttachments: mail.hasAttachments,
+      attachments: (mail.attachments || []).map((a) => ({
+        id: a.id,
+        name: a.name,
+        contentType: a.contentType,
+        size: a.size,
+      })),
+      bodyType: mail.body.contentType,
+      bodyContent: mail.body.content,
+    });
+  }
+
+  try {
+    const detail = await fetchEmailDetail(id);
+    sendJsonFast(req, res, detail);
+  } catch (err) {
+    console.error('Failed to fetch email detail:', err.message);
+    res.status(502).json({
+      error: 'Failed to load email content from Microsoft Graph.',
+      details: err.message,
+    });
+  }
+});
+
+app.get('/api/it-emails/:id/attachments/:attachmentId', async (req, res) => {
+  const { id, attachmentId } = req.params;
+  if (!id || id.length > 512 || !attachmentId || attachmentId.length > 512) {
+    return res.status(400).json({ error: 'Invalid attachment request.' });
+  }
+
+  if (isDemoMode()) {
+    const mail = DEMO_EMAILS.find((m) => m.id === id);
+    const att = mail?.attachments?.find((a) => a.id === attachmentId);
+    if (!att) return res.status(404).json({ error: 'Attachment not found.' });
+    return sendAttachmentBuffer(res, att.name, att.contentType, Buffer.from(att.contentBytes, 'base64'));
+  }
+
+  try {
+    const att = await fetchAttachment(id, attachmentId);
+    sendAttachmentBuffer(res, att.name, att.contentType, att.buffer);
+  } catch (err) {
+    console.error('Failed to download attachment:', err.message);
+    res.status(502).json({
+      error: 'Failed to download attachment.',
+      details: err.message,
+    });
+  }
+});
+
+// Fallback to single-page index.html
+

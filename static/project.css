@@ -1237,3 +1237,857 @@ body.modal-open {
         line-height: 1.2;
     }
 }
+
+/* =========================
+   SUPPORT EMAILS (#app-view)
+   (Scoped to #app-view / :has(#app-view) so shared pages
+    in project.css keep their existing styles & scrolling.)
+========================= */
+
+#app-view {
+    --brand: #154ea3;
+    --brand-dark: #0f3b7a;
+    --brand-soft: #eef4ff;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --divider: #e9edf3;
+    --text: #334155;
+    --text-strong: #0a1746;
+    --muted: #64748b;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --danger-text: #b91c1c;
+    --radius: 6px;
+
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#app-view [hidden] {
+    display: none !important;
+}
+
+.content:has(#app-view) .title,
+.content:has(#app-view) .table-box.support-app-box {
+    background-color: #ffffff;
+}
+
+.content:has(#app-view) .table-box.support-app-box {
+    padding: 16px;
+}
+
+/* ---------- Buttons & Inputs ---------- */
+
+#app-view .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+#app-view .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#app-view .btn-primary {
+    background-color: var(--brand);
+    color: #ffffff;
+}
+
+#app-view .btn-primary:hover:not(:disabled) {
+    background-color: var(--brand-dark);
+}
+
+#app-view .btn-secondary {
+    background-color: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+#app-view .btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg);
+    border-color: #94a3b8;
+}
+
+#app-view .btn-ghost {
+    background-color: transparent;
+    color: var(--muted);
+}
+
+#app-view .btn-ghost:hover:not(:disabled) {
+    background-color: var(--brand-soft);
+    color: var(--brand);
+}
+
+#app-view .btn-block {
+    width: 100%;
+    height: auto;
+    padding: 10px 16px;
+}
+
+#app-view .link-btn {
+    background: none;
+    border: none;
+    color: var(--brand);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+#app-view .error-banner {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background-color: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* ---------- Toolbar ---------- */
+
+#app-view .toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 12px 16px;
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--divider);
+}
+
+#app-view .search-input {
+    flex: 1 1 260px;
+    max-width: 420px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #1e293b;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#app-view .search-input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 2px rgba(21, 78, 163, 0.12);
+}
+
+#app-view .filter-group {
+    display: inline-flex;
+    height: 40px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+#app-view .filter-btn {
+    background: transparent;
+    border: none;
+    padding: 0 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+#app-view .filter-btn:hover:not(.active) {
+    background-color: var(--brand-soft);
+    color: var(--brand);
+}
+
+#app-view .filter-btn.active {
+    background-color: var(--brand);
+    color: #ffffff;
+}
+
+#app-view #refresh-btn {
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+#app-view .status-text {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+#app-view .app-error {
+    margin: 12px 16px 0;
+}
+
+/* ---------- Workspace Split View ---------- */
+
+#app-view .workspace {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) 1fr;
+    overflow: hidden;
+}
+
+#app-view .list-pane {
+    min-width: 0;
+    min-height: 0;
+    background-color: var(--surface);
+    border-right: 1px solid var(--divider);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+#app-view .email-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#app-view .email-item {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--divider);
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+#app-view .email-item:hover {
+    background-color: #f8fafc;
+}
+
+#app-view .email-item.active {
+    background-color: var(--brand-soft);
+    border-left-color: var(--brand);
+}
+
+#app-view .email-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+#app-view .email-sender {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#app-view .email-item.unread .email-sender,
+#app-view .email-item.unread .email-subject {
+    color: var(--text-strong);
+    font-weight: 700;
+}
+
+#app-view .email-time {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+#app-view .email-subject-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+#app-view .unread-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--brand);
+    flex-shrink: 0;
+}
+
+#app-view .email-subject {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#app-view .attach-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand);
+    background-color: var(--brand-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+#app-view .email-preview {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+#app-view .empty-state {
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+#app-view .load-more-wrap {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--divider);
+    background-color: var(--bg);
+}
+
+/* ---------- Detail Pane ---------- */
+
+#app-view .detail-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background-color: var(--surface);
+    overflow-y: auto;
+}
+
+#app-view .detail-placeholder {
+    margin: auto;
+}
+
+#app-view .detail-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+#app-view .detail-header {
+    flex-shrink: 0;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--divider);
+}
+
+#app-view .back-btn {
+    display: none;
+    margin-bottom: 12px;
+}
+
+#app-view .detail-subject {
+    margin: 0 0 10px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-strong);
+    overflow-wrap: anywhere;
+}
+
+#app-view .detail-meta {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+#app-view .detail-meta strong {
+    color: #1e293b;
+    margin-right: 4px;
+}
+
+#app-view .attachments-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+}
+
+#app-view .attachment-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--brand);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#app-view .attachment-link:hover {
+    background-color: var(--brand-soft);
+    border-color: var(--brand);
+}
+
+#app-view .attachment-size {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+#app-view .detail-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 20px 20px;
+}
+
+#app-view .loading-text {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+#app-view .email-frame {
+    flex: 1 1 auto;
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #ffffff;
+}
+
+#app-view .email-html {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 180px;
+    padding: 16px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-y: auto;
+    overflow-x: auto;
+    overflow-wrap: break-word;
+}
+
+#app-view .email-html img {
+    max-width: 100%;
+    height: auto;
+}
+
+#app-view .email-html a {
+    color: var(--brand);
+}
+
+#app-view .email-html table {
+    max-width: 100%;
+    border-collapse: collapse;
+}
+
+#app-view .email-html p {
+    margin: 0 0 8px;
+}
+
+#app-view .email-text {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: var(--bg);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-y: auto;
+}
+
+/* ---------- Desktop: locked viewport & internal pane scroll ---------- */
+
+@media (min-width: 769px) {
+    html:has(#app-view),
+    body:has(#app-view) {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .dashboard:has(#app-view) {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .content:has(#app-view) {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        min-width: 0;
+        padding: 91px 14px 16px;
+        gap: 16px;
+        overflow: hidden;
+    }
+
+    .content:has(#app-view) .title {
+        padding: 14px 16px;
+        flex-shrink: 0;
+    }
+
+    .content:has(#app-view) .table-box.support-app-box {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #app-view.app-shell {
+        flex: 1 1 auto;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+    }
+}
+
+/* ---------- Tablet (769px - 1024px) ---------- */
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    #app-view .workspace {
+        grid-template-columns: minmax(210px, 260px) 1fr;
+    }
+
+    #app-view .toolbar {
+        padding: 10px 12px;
+    }
+}
+
+/* ---------- Mobile (<= 768px) ---------- */
+
+@media (max-width: 768px) {
+    .content:has(#app-view) {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+        min-width: 0;
+        padding: 90px 12px 12px;
+        gap: 12px;
+    }
+
+    .content:has(#app-view) .title {
+        padding: 16px;
+        flex-shrink: 0;
+    }
+
+    .content:has(#app-view) .title h1 {
+        font-size: 20px;
+    }
+
+    .content:has(#app-view) .table-box.support-app-box {
+        display: flex;
+        flex-direction: column;
+        flex: 1 0 auto;
+        min-width: 0;
+        min-height: 60vh;
+        padding: 12px;
+    }
+
+    #app-view.app-shell {
+        flex: 1 0 auto;
+    }
+
+    #app-view .toolbar {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    #app-view .search-input {
+        flex: 1 1 100%;
+        max-width: 100%;
+        font-size: 16px;
+    }
+
+    #app-view .status-text {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    #app-view .workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+    }
+
+    #app-view .list-pane {
+        border-right: none;
+    }
+
+    #app-view .workspace.showing-detail .list-pane {
+        display: none;
+    }
+
+    #app-view .workspace:not(.showing-detail) .detail-pane {
+        display: none;
+    }
+
+    #app-view .back-btn {
+        display: inline-flex;
+    }
+
+    #app-view .detail-header {
+        padding: 14px 16px;
+    }
+
+    #app-view .detail-subject {
+        font-size: 17px;
+    }
+
+    #app-view .detail-body {
+        padding: 12px 14px 16px;
+    }
+}
+
+/* =========================
+   SUPPORT EMAILS + TICKET TABLE (run.html)
+   Matches AMC Master padding, white cards & 5-row sticky table,
+   and keeps #app-view from collapsing alongside .table-box.
+========================= */
+
+@media (min-width: 769px) {
+    html:has(#app-view):has(.table-box:not(.support-app-box)),
+    body:has(#app-view):has(.table-box:not(.support-app-box)) {
+        height: auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .dashboard:has(#app-view):has(.table-box:not(.support-app-box)) {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) {
+        height: auto;
+        min-height: 100vh;
+        padding: 91px 20px 20px;
+        gap: 16px;
+        overflow: visible;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) .title {
+        padding: 14px 20px;
+        background-color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) #app-view.app-shell {
+        flex: 0 0 auto;
+        height: 420px;
+        min-height: 420px;
+        max-height: none;
+        padding: 0;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) #app-view .toolbar {
+        padding: 12px 20px;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) .table-box:not(.support-app-box) {
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 16px 20px;
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) .table-box:not(.support-app-box) .search-container {
+        flex-shrink: 0;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) .table-box:not(.support-app-box) .project-table {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        max-height: 288px; /* 38px header + (5 rows x 50px) */
+        margin-top: 14px;
+        overflow-x: auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) .table-box:not(.support-app-box) .project-table table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) .table-box:not(.support-app-box) .project-table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        height: 38px;
+        padding: 0 14px;
+        background-color: #154ea3;
+        color: #ffffff;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) .table-box:not(.support-app-box) .project-table td {
+        height: 50px;
+        padding: 0 14px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+}
+
+/* Mobile padding & spacing when #app-view and .table-box appear together */
+@media (max-width: 768px) {
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) #app-view.app-shell {
+        flex: 0 0 auto;
+        min-height: 380px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .content:has(#app-view):has(.table-box:not(.support-app-box)) .table-box:not(.support-app-box) {
+        padding: 14px;
+        background-color: #ffffff;
+    }
+}
+/* =========================
+   SUPPORT EMAILS: ENLARGED DETAIL POPUP (DESKTOP >= 769px)
+========================= */
+
+.detail-popup-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    z-index: 2499;
+}
+
+#app-view .expand-btn {
+    display: none;
+}
+
+@media (min-width: 769px) {
+    /* Subtle "Enlarge" button inside the right pane header */
+    #app-view .expand-btn {
+        display: inline-flex;
+        float: right;
+        margin-left: 12px;
+        margin-bottom: 6px;
+        height: 32px;
+        padding: 0 12px;
+        font-size: 12.5px;
+    }
+
+    #app-view.detail-popup-open .detail-popup-backdrop {
+        display: block;
+    }
+
+    /* Hide sidebar toggle button while popup is open */
+    body:has(#app-view.detail-popup-open) #toggleSidebarBtn,
+    body:has(#app-view.detail-popup-open) .sidebar-emoji-btn {
+        display: none !important;
+    }
+
+    /* Enlarge the right container into a wide centered popup */
+    #app-view.detail-popup-open .detail-pane {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(1150px, 94vw);
+        height: min(88vh, 88dvh);
+        max-width: 94vw;
+        max-height: 90vh;
+        max-height: 90dvh;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+        z-index: 2500;
+        overflow: hidden;
+    }
+
+    /* Show Back button & hide Enlarge button inside the popup */
+    #app-view.detail-popup-open .back-btn {
+        display: inline-flex;
+        height: 34px;
+        padding: 0 14px;
+        margin-bottom: 12px;
+        font-size: 13px;
+    }
+
+    #app-view.detail-popup-open .expand-btn {
+        display: none;
+    }
+
+    /* Keep header pinned and give the email body maximum space */
+    #app-view.detail-popup-open .detail-header {
+        padding: 16px 24px;
+        background-color: #f8fafc;
+    }
+
+    #app-view.detail-popup-open .detail-subject {
+        font-size: 21px;
+    }
+
+    #app-view.detail-popup-open .detail-body {
+        padding: 18px 24px 24px;
+    }
+
+    #app-view.detail-popup-open .email-html,
+    #app-view.detail-popup-open .email-text {
+        min-height: 0;
+        padding: 20px 24px;
+        font-size: 14.5px;
+    }
+}
