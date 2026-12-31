@@ -10,7 +10,7 @@
 }
 
 body {
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Inter', sans-serif;
     background-color: #f5f7fb;
     min-height: 100vh;
     overflow-x: hidden;

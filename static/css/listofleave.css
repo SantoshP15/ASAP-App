@@ -655,3 +655,8 @@ body.modal-open {
         max-height: 180px;
     }
 }
+
+.content .title,
+.content .table-box {
+    background-color: #ffffff;
+}
