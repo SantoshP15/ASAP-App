@@ -79,14 +79,17 @@
                 <div class="form-grid">
                     <!-- Required Fields -->
                     <div class="form-group">
-                        <label>Project Identity *</label>
-                        <select id="projectIdentity" name="projectIdentity"  required>
-                            <option value="">Select Project</option>
+                        <label>Company Name *</label>
+                        <select id="companyName" name="companyName" required>
+                            <option value="">Select Company</option>
                         </select>
                     </div>
+
                     <div class="form-group">
-                        <label>Company Name *</label>
-                        <input type="text" name="companyName" id="companyName" readonly style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                        <label>Project Identity *</label>
+                        <select id="projectIdentity" name="projectIdentity" required disabled>
+                            <option value="">Select Company First</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label>Report/Dashboard *</label>
@@ -180,14 +183,17 @@
                 <div class="form-grid">
                     <!-- Required Fields -->
                     <div class="form-group">
-                        <label>Project Identity *</label>
-                        <select id="editprojectIdentity" name="editprojectIdentity"  required>
-                            <option value="">Select Project</option>
+                        <label>Company Name *</label>
+                        <select id="editcompanyName" name="editcompanyName" required>
+                            <option value="">Select Company</option>
                         </select>
                     </div>
+
                     <div class="form-group">
-                        <label>Company Name *</label>
-                        <input type="text" name="editcompanyName" id="editcompanyName" readonly style="background-color: #e2e8f0; color: #475569; cursor: not-allowed;">
+                        <label>Project Identity *</label>
+                        <select id="editprojectIdentity" name="editprojectIdentity" required disabled>
+                            <option value="">Select Company First</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label>Report/Dashboard *</label>
@@ -324,66 +330,108 @@
                 });
             });
         });
-        async function loadProjectIdentities() {
-            try {
-                const response = await fetch("/api/scope/projects");
+        
+            let allProjects = [];
 
-                if (!response.ok) {
-                    throw new Error("Failed to load project identities");
+            function getProjectIdentity(project) {
+                return project.projectNo ??
+                    project.projectNo ?? "";    
+            }
+
+            function getClientName(project) {
+                return project.location ??
+                    project.location ?? "";
+            }
+
+            function populateCompanies(select) {
+                const companies = [...new Set(
+                    allProjects
+                        .map(p => getClientName(p).trim())
+                        .filter(Boolean)
+                )].sort();
+
+                select.innerHTML = '<option value="">Select Company</option>';
+
+                companies.forEach(company => {
+                    const option = document.createElement("option");
+                    option.value = company;
+                    option.textContent = company;
+                    select.appendChild(option);
+                });
+            }
+
+            function populateProjects(company, projectSelect, selectedProject = "") {
+                projectSelect.innerHTML = "";
+
+                if (!company) {
+                    projectSelect.disabled = true;
+                    projectSelect.innerHTML =
+                        '<option value="">Select Company First</option>';
+                    projectSelect.dispatchEvent(new Event("change"));
+                    return;
                 }
 
-                const projects = await response.json();
+                projectSelect.disabled = false;
 
-                const dropdownIds = [
-                    {
-                        select: document.getElementById("projectIdentity"),
-                        company: document.getElementById("companyName")
-                    },
-                    {
-                        select: document.getElementById("editprojectIdentity"),
-                        company: document.getElementById("editcompanyName")
-                    }
-                ];
+                projectSelect.innerHTML =
+                    '<option value="">Select Project Identity</option>';
 
-                dropdownIds.forEach(({ select, company }) => {
-                    if (!select) return;
+                const filteredProjects = allProjects.filter(project =>
+                    getClientName(project).trim() === company
+                );
 
-                    select.innerHTML =
-                        '<option value="">Select Project Identity</option>';
+                filteredProjects.forEach(project => {
+                    const identity = getProjectIdentity(project);
 
-                    projects.forEach(project => {
-                        const identity =
-                            project.ProjectIdentity ??
-                            project.Project_Identity ?? "";
+                    if (!identity) return;
 
-                        const client =
-                            project.ClientName ??
-                            project.Client_Name ?? "";
+                    const option = document.createElement("option");
+                    option.value = identity;
+                    option.textContent = identity;
 
-                        if (!identity) return;
-
-                        const option = document.createElement("option");
-                        option.value = identity;
-                        option.textContent = identity;
-                        option.dataset.client = client;
-
-                        select.appendChild(option);
-                    });
-
-                    select.addEventListener("change", function () {
-                        if (company) {
-                            company.value =
-                                this.selectedOptions[0]?.dataset.client || "";
-                        }
-                    });
+                    projectSelect.appendChild(option);
                 });
 
-            } catch (error) {
-                console.error("Error loading project identities:", error);
-            }
-        }
+                if (selectedProject) {
+                    projectSelect.value = selectedProject;
+                }
 
-        document.addEventListener("DOMContentLoaded", loadProjectIdentities);
+                projectSelect.dispatchEvent(new Event("change"));
+            }
+
+            async function loadProjectIdentities() {
+                try {
+                    const response = await fetch("/api/client-locations");
+
+                    if (!response.ok) {
+                        throw new Error("Failed to load projects");
+                    }
+
+                    allProjects = await response.json();
+
+                    const addCompany = document.getElementById("companyName");
+                    const addProject = document.getElementById("projectIdentity");
+
+                    const editCompany = document.getElementById("editcompanyName");
+                    const editProject = document.getElementById("editprojectIdentity");
+
+                    populateCompanies(addCompany);
+                    populateCompanies(editCompany);
+
+                    addCompany.addEventListener("change", function () {
+                        populateProjects(this.value, addProject);
+                    });
+
+                    editCompany.addEventListener("change", function () {
+                        populateProjects(this.value, editProject);
+                    });
+
+                } catch (error) {
+                    console.error("Error loading project identities:", error);
+                }
+            }
+
+            window.projectIdentitiesPromise = loadProjectIdentities();
     </script>
 
 
@@ -508,13 +556,20 @@
 
             function resetAddWorkForm() {
                 workForm.reset();
-                workForm.querySelectorAll("input, select, textarea").forEach(function (field) {
-                     if (field.id !== "companyName") {
-                        field.disabled = false;
-                     }
-                });
+
+                const companySelect = document.getElementById("companyName");
+                const projectSelect = document.getElementById("projectIdentity");
+
+                projectSelect.innerHTML =
+                    '<option value="">Select Company First</option>';
+
+                projectSelect.disabled = true;
+
+                companySelect.disabled = false;
+
                 saveWorkButton.disabled = false;
                 saveWorkButton.textContent = "Save Work Scope";
+
                 setWorkFormMessage("", false);
             }
 
@@ -615,10 +670,15 @@
                 project.ProjectIdentity ??
                 project.Project_Identity ?? "";
 
-            editScopeForm.elements["editprojectIdentity"].value = identity;
-
-            editScopeForm.elements["editcompanyName"].value =
+            const companyName =
                 project.ClientName ?? project.Client_Name ?? "";
+
+            const companySelect = document.getElementById("editcompanyName");
+            const projectSelect = document.getElementById("editprojectIdentity");
+
+            companySelect.value = companyName;
+
+            populateProjects(companyName, projectSelect, identity);
 
             editScopeForm.elements["editreportDashboard"].value =
                 project.Report ?? project.Report_Dashboard ?? "";
@@ -732,8 +792,8 @@
             }
         });
     </script>
-        <script src="../static/js/navbar.js"></script>
-        <!-- WORK SCOPE FIELD VALIDATION (NUMERIC, SUFFIX & 4-DIGIT YEARS) -->
+<script src="../static/js/navbar.js"></script>
+<!-- WORK SCOPE FIELD VALIDATION (NUMERIC, SUFFIX & 4-DIGIT YEARS) -->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         // 1. Time Line: must start with digits, optional letters/spaces suffix (e.g. 15 Days, 2 Weeks)
@@ -865,84 +925,92 @@
 </script>
 <!-- Aligned Project Identity dropdown (Add & Edit Work Scope modals) -->
 <script>
-    document.querySelectorAll("#projectIdentity, #editprojectIdentity").forEach(function (select) {
-        const wrap = document.createElement("div");
-        wrap.className = "dd-wrap";
-        select.parentNode.insertBefore(wrap, select);
-        wrap.appendChild(select);
-        select.classList.add("dd-native");
-        select.setAttribute("tabindex", "-1");
+    
+        document.querySelectorAll(
+            "#companyName, #editcompanyName, #projectIdentity, #editprojectIdentity"
+        ).forEach(function (select) {
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "dd-btn";
-        wrap.appendChild(btn);
+            const wrap = document.createElement("div");
+            wrap.className = "dd-wrap";
 
-        const menu = document.createElement("div");
-        menu.className = "dd-menu";
-        wrap.appendChild(menu);
+            select.parentNode.insertBefore(wrap, select);
+            wrap.appendChild(select);
 
-        function updateLabel() {
-            const opt = select.options[select.selectedIndex];
-            btn.textContent = (opt && opt.textContent.trim()) || "Select Project";
-            btn.classList.toggle("is-empty", !select.value);
-        }
+            select.classList.add("dd-native");
+            select.setAttribute("tabindex", "-1");
 
-        btn.addEventListener("click", function (e) {
-            e.stopPropagation();
-            if (wrap.classList.contains("open")) {
-                wrap.classList.remove("open");
-                return;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "dd-btn";
+            wrap.appendChild(btn);
+
+            const menu = document.createElement("div");
+            menu.className = "dd-menu";
+            wrap.appendChild(menu);
+
+            function updateLabel() {
+                const opt = select.options[select.selectedIndex];
+
+                btn.textContent =
+                    (opt && opt.textContent.trim()) ||
+                    (select.id.includes("companyName")
+                        ? "Select Company"
+                        : "Select Project Identity");
+
+                btn.classList.toggle("is-empty", !select.value);
+                btn.disabled = select.disabled;
             }
-            document.querySelectorAll(".dd-wrap.open").forEach(function (other) {
-                if (other !== wrap) other.classList.remove("open");
-            });
-            menu.innerHTML = "";
-            Array.from(select.options).forEach(function (opt) {
-                if (!opt.value) return;
-                const item = document.createElement("div");
-                item.className = "dd-item" + (opt.value === select.value ? " active" : "");
-                item.textContent = opt.textContent.trim();
-                item.addEventListener("click", function () {
-                    select.value = opt.value;
-                    select.dispatchEvent(new Event("change", { bubbles: true }));
-                    updateLabel();
-                    wrap.classList.remove("open");
+
+            btn.addEventListener("click", function (e) {
+                e.stopPropagation();
+
+                if (select.disabled) return;
+
+                wrap.classList.toggle("open");
+
+                document.querySelectorAll(".dd-wrap.open").forEach(function (other) {
+                    if (other !== wrap) other.classList.remove("open");
                 });
-                menu.appendChild(item);
+
+                menu.innerHTML = "";
+
+                Array.from(select.options).forEach(function (opt) {
+                    if (!opt.value) return;
+
+                    const item = document.createElement("div");
+                    item.className = "dd-item";
+                    item.textContent = opt.textContent.trim();
+
+                    item.addEventListener("click", function () {
+                        select.value = opt.value;
+
+                        select.dispatchEvent(
+                            new Event("change", { bubbles: true })
+                        );
+
+                        updateLabel();
+                        wrap.classList.remove("open");
+                    });
+
+                    menu.appendChild(item);
+                });
+
+                if (!menu.children.length) {
+                    menu.innerHTML =
+                        '<div class="dd-item">No options available</div>';
+                }
             });
-            if (!menu.children.length) {
-                menu.innerHTML = '<div class="dd-item">No projects loaded</div>';
-            }
-            wrap.classList.add("open");
-        });
 
-        document.addEventListener("click", function (e) {
-            if (!wrap.contains(e.target)) wrap.classList.remove("open");
-        });
+            select.addEventListener("change", updateLabel);
 
-        select.addEventListener("change", updateLabel);
-        if (select.form) {
-            select.form.addEventListener("reset", function () {
-                setTimeout(updateLabel, 0);
-                wrap.classList.remove("open");
-            });
-        }
-
-        const modal = select.closest(".modal");
-        if (modal && window.MutationObserver) {
-            new MutationObserver(function () {
-                if (modal.style.display === "flex" || modal.style.display === "block") {
-                    updateLabel();
-                    setTimeout(updateLabel, 100);
-                } else {
+            document.addEventListener("click", function (e) {
+                if (!wrap.contains(e.target)) {
                     wrap.classList.remove("open");
                 }
-            }).observe(modal, { attributes: true, attributeFilter: ["style"] });
-        }
+            });
 
-        updateLabel();
-    });
+            updateLabel();
+        });
 </script>
 
 </body>
