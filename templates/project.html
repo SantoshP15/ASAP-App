@@ -33,7 +33,7 @@
                 <p>Manage your projects and tasks efficiently.</p>
                 </div>
                 <div class="Date">
-                <button class="client-btn" id="openModalBtn">
+                <button type="button" class="client-btn" id="openModalBtn">
                 <i class="fa-solid fa-plus"></i>
                      Add New Project
                  </button>
@@ -137,7 +137,7 @@
         <div class="modal-content">
 
             <div class="modal-header">
-                <h2>Edit Project Details</h2>
+                <h2 id="editProjectTitle">Edit Project Details</h2>
                 <button type="button" id="closeEditProjectForm" class="close-btn">
                     &times;
                 </button>
@@ -221,11 +221,16 @@
             const projectFormMessage = document.getElementById("projectFormMessage");
             const cancelProjectForm = document.getElementById("cancelProjectForm");
             const apiBase = "" ;
+            const isProjectManager = localStorage.getItem("isProjectManager") === "1";
             // window.location.port === "3000" ? "" : "http://localhost:3000";
             const projectForm = document.getElementById("newProjectForm");
             const saveProjectButton = projectForm.querySelector('button[type="submit"]');
             const clientField = document.getElementById("locationSelect");
+            const editClientField = document.getElementById("editlocationSelect");
             let clientLocations = [];
+            if (!isProjectManager) {
+                openProjectForm.style.display = "none";
+            }
             function setProjectFormMessage(message, isError) {
                 projectFormMessage.textContent = message;
                 projectFormMessage.style.color = isError ? "#b91c1c" : "#166534";
@@ -278,7 +283,8 @@
                         )
                     ].sort((a, b) => a.localeCompare(b));
 
-                    renderClientDropdown();
+                    renderClientDropdown(clientField);
+                    renderClientDropdown(editClientField);
 
                 } catch (error) {
                     console.error("Client loading error:", error);
@@ -288,24 +294,28 @@
                 }
             }
 
-            function renderClientDropdown() {
-
-                clientField.innerHTML = `
+            function renderClientDropdown(select) {
+                const selectedValue = select.value;
+                select.innerHTML = `
                     <option value="" disabled selected>
                         Select client
                     </option>
                 `;
 
                 clientLocations.forEach(client => {
-
                     const option = document.createElement("option");
-
                     option.value = client;
                     option.textContent = client;
-
-                    clientField.appendChild(option);
+                    select.appendChild(option);
                 });
-
+                if (selectedValue && !clientLocations.includes(selectedValue)) {
+                    const option = document.createElement("option");
+                    option.value = selectedValue;
+                    option.textContent = selectedValue;
+                    select.appendChild(option);
+                }
+                select.value = selectedValue;
+                select.dispatchEvent(new Event("change", { bubbles: true }));
             }
 
             // Load clients
@@ -314,6 +324,7 @@
 
             // Open popup
             openProjectForm.addEventListener("click", function () {
+                if (!isProjectManager) return;
                 resetAddProjectForm();
                 projectModal.style.display = "flex";
             });
@@ -341,6 +352,7 @@
             // Save New Project & refresh table without reloading page
             projectForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
+                if (!isProjectManager) return;
                 saveProjectButton.disabled = true;
                 setProjectFormMessage("Saving project...", false);
 
@@ -493,15 +505,17 @@
         actionCell.setAttribute("data-label", "Action");
         actionCell.className = "action-cell";
 
-        const editButton = document.createElement("button");
-        editButton.type = "button";
-        editButton.className = "edit-btn";
-        editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-        editButton.addEventListener("click", function () {
-            window.openEditProjectModal(project);
+        const actionButton = document.createElement("button");
+        actionButton.type = "button";
+        actionButton.className = isProjectManager ? "edit-btn" : "small-btn";
+        actionButton.innerHTML = isProjectManager
+            ? '<i class="fa-solid fa-pen-to-square"></i> Edit'
+            : '<i class="fa-solid fa-eye"></i> View';
+        actionButton.addEventListener("click", function () {
+            window.openProjectModal(project, !isProjectManager);
         });
 
-        actionCell.appendChild(editButton);
+        actionCell.appendChild(actionButton);
     });
 }
            
@@ -566,7 +580,8 @@
             editProjectFormMessage.style.color = isError ? "#b91c1c" : "#166534";
         }
 
-      window.openEditProjectModal = function (project) {
+    window.openProjectModal = function (project, readOnly) {
+        if (!isProjectManager && !readOnly) return;
             setEditProjectMessage("", false);
 
             const recordId = project.id ?? project.SrNo ?? project.ProjectID ?? "";
@@ -583,13 +598,30 @@
             editProjectForm.elements["projectId"].value = recordId;
             editProjectForm.elements["serialNumber"].value = recordId;
             editProjectForm.elements["editclientName"].value = project.ClientName || "";
+            if (project.ClientName && !Array.from(editProjectForm.elements["editclientName"].options).some(function (option) {
+                return option.value === project.ClientName;
+            })) {
+                const clientOption = document.createElement("option");
+                clientOption.value = project.ClientName;
+                clientOption.textContent = project.ClientName;
+                editProjectForm.elements["editclientName"].appendChild(clientOption);
+            }
+            editProjectForm.elements["editclientName"].value = project.ClientName || "";
             editProjectForm.elements["editStartDate"].value = formatDate(project.StartDate);
             editProjectForm.elements["editEndDate"].value = formatDate(project.EndDate);
             editProjectForm.elements["editclientPOC"].value = project.ClientPOC || "";
             editProjectForm.elements["editcontactNumber"].value = project.ClientContactNo || "";
             editProjectForm.elements["editclientemailid"].value = project.ClientEmailId || "";
+            editProjectForm.elements["editasapPOC"].value = project.ASAPPOC || "";
             editProjectForm.elements["editlineofbusiness"].value = project.LineOfBusiness || "";
-            
+            editProjectForm.elements["editclientName"].dispatchEvent(new Event("change", { bubbles: true }));
+            editProjectForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                field.disabled = readOnly;
+            });
+            editProjectForm.elements["editclientName"].dispatchEvent(new Event("change", { bubbles: true }));
+            updateProjectBtn.hidden = readOnly;
+            cancelEditProjectForm.textContent = readOnly ? "Close" : "Cancel";
+            document.getElementById("editProjectTitle").textContent = readOnly ? "View Project Details" : "Edit Project Details";
 
             editProjectModal.style.display = "flex";
         };
@@ -610,6 +642,7 @@
 
         editProjectForm.addEventListener("submit", async function (event) {
             event.preventDefault();
+            if (!isProjectManager) return;
             updateProjectBtn.disabled = true;
             setEditProjectMessage("Updating project...", false);
 
@@ -753,22 +786,33 @@
         menu.className = "dd-menu";
         wrap.appendChild(menu);
 
+        const search = document.createElement("input");
+        search.type = "search";
+        search.className = "dd-search";
+        search.placeholder = "Search clients...";
+        search.setAttribute("aria-label", "Search clients");
+
         function updateLabel() {
             const opt = select.options[select.selectedIndex];
             btn.textContent = (opt && opt.textContent.trim()) || "Select client";
             btn.classList.toggle("is-empty", !select.value);
+            btn.disabled = select.disabled;
         }
 
         btn.addEventListener("click", function (e) {
             e.stopPropagation();
+            if (select.disabled) return;
             if (wrap.classList.contains("open")) {
                 wrap.classList.remove("open");
                 return;
             }
             menu.innerHTML = "";
+            search.value = "";
+            menu.appendChild(search);
             Array.from(select.options).forEach(function (opt) {
                 if (!opt.value) return;
                 const item = document.createElement("div");
+                item.dataset.searchText = opt.textContent.trim().toLowerCase();
                 item.className = "dd-item" + (opt.value === select.value ? " active" : "");
                 item.textContent = opt.textContent.trim();
                 item.addEventListener("click", function () {
@@ -779,10 +823,35 @@
                 });
                 menu.appendChild(item);
             });
-            if (!menu.children.length) {
-                menu.innerHTML = '<div class="dd-item">No clients loaded</div>';
+            if (menu.querySelectorAll(".dd-item").length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "dd-item dd-empty";
+                empty.textContent = "No clients loaded";
+                menu.appendChild(empty);
             }
             wrap.classList.add("open");
+            search.focus();
+        });
+
+        search.addEventListener("input", function () {
+            const query = search.value.trim().toLowerCase();
+            let visibleCount = 0;
+            menu.querySelectorAll(".dd-item:not(.dd-empty)").forEach(function (item) {
+                const matches = item.dataset.searchText.includes(query);
+                item.hidden = !matches;
+                if (matches) visibleCount += 1;
+            });
+            let empty = menu.querySelector(".dd-empty");
+            if (visibleCount === 0) {
+                if (!empty) {
+                    empty = document.createElement("div");
+                    empty.className = "dd-item dd-empty";
+                    menu.appendChild(empty);
+                }
+                empty.textContent = "No matching clients";
+            } else if (empty) {
+                empty.remove();
+            }
         });
 
         document.addEventListener("click", function (e) {

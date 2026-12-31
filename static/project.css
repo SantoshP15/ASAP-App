@@ -943,6 +943,24 @@ body.modal-open {
     display: block;
 }
 
+.dd-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid #cbd5e1;
+    background: #ffffff;
+    font: inherit;
+}
+
+.dd-search:focus {
+    outline: 2px solid #154ea3;
+    outline-offset: -2px;
+}
+
 .dd-item {
     padding: 9px 12px;
     font-size: 13px;
@@ -965,6 +983,12 @@ body.modal-open {
 .dd-item.active {
     background: #154ea3;
     color: #ffffff;
+}
+
+.dd-btn:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
 }
 
 /* Mobile modals for Work Scope */

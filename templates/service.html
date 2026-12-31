@@ -142,9 +142,12 @@
                     </div>
                     <div class="form-group">
                         <label>Tally Executive</label>
-                        <select name="tallyExecutive" id ="addTallyExecutive" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
-                            <option value="">Select Executive...</option>
-                        </select>
+                        <input
+                            type="text"
+                            name="tallyExecutive"
+                            id="addTallyExecutive"
+                            readonly
+                            style="background-color: #f1f5f9; cursor: not-allowed;">
                     </div>
 
                     <!-- Email Fields -->
@@ -244,9 +247,12 @@
                     </div>
                     <div class="form-group">
                         <label>Tally Executive</label>
-                        <select name="tallyExecutive" id="editTallyExecutiveSelect" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
-                            <option value="">Select Executive...</option>
-                        </select>
+                        <input
+                            type="text"
+                            name="tallyExecutive"
+                            id="editTallyExecutiveSelect"
+                            readonly
+                            style="background-color: #f1f5f9; cursor: not-allowed;">
                     </div>
 
                     <!-- Email Fields -->
@@ -488,6 +494,9 @@
             function resetAddServiceForm() {
                 serviceForm.reset();
 
+                serviceForm.elements["tallyExecutive"].value =
+                    localStorage.getItem("loggedInUser") || "";
+
                 serviceForm.elements["serviceReportNo"].value =
                     "Generated after saving";
 
@@ -531,76 +540,14 @@
             //     });
             // }
 
-            function renderTallyExecutiveDropdown() {
+            function setLoggedInExecutive() {
+                const storedUser = localStorage.getItem("loggedInUser") || "";
 
-                [addTallyExecutiveField, editTallyExecutiveField].forEach(dropdown => {
-
-                    if (!dropdown) return;
-
-                    const previousValue = dropdown.value;
-
-                    dropdown.innerHTML = "";
-
-                    const placeholder = document.createElement("option");
-                    placeholder.value = "";
-                    placeholder.textContent = "Select Tally Executive";
-                    placeholder.disabled = true;
-
-                    dropdown.appendChild(placeholder);
-
-                    tallyExecutives.forEach(executive => {
-                        const option = document.createElement("option");
-                        option.value = executive;
-                        option.textContent = executive;
-                        dropdown.appendChild(option);
-                    });
-
-                    dropdown.value = tallyExecutives.includes(previousValue)
-                        ? previousValue
-                        : "";
-                });
+                addTallyExecutiveField.value = storedUser || "";
+                // editTallyExecutiveField.value = storedUser || "";
             }
 
-            async function loadTallyExecutives() {
-                try {
-                    const response = await fetch(`${apiBase}/api/employees`, {
-                        cache: "no-store"
-                    });
-
-                    if (!response.ok) {
-                        throw new Error("Unable to fetch tally executives");
-                    }
-
-                    const executives = await response.json();
-
-                    if (!Array.isArray(executives)) {
-                        throw new Error("Invalid tally executives response");
-                    }
-
-                    tallyExecutives = [
-                        ...new Set(
-                            executives.map(executive =>
-                                typeof executive === "string"
-                                    ? executive.trim()
-                                    : String(executive.Name || "").trim()
-                            ).filter(Boolean)
-                        )
-                    ].sort((a, b) => a.localeCompare(b));
-
-                    renderTallyExecutiveDropdown();
-
-                } catch (error) {
-                    console.error("Tally executive loading error:", error);
-
-                    addTallyExecutiveField.innerHTML =
-                        '<option value="">Unable to load tally executives</option>';
-
-                    editTallyExecutiveField.innerHTML =
-                        '<option value="">Unable to load tally executives</option>';
-                }
-            }
-
-            loadTallyExecutives();
+            setLoggedInExecutive();
 
             // const addClientField = document.getElementById("addlocationSelect");
             // const editClientField = document.getElementById("editlocationSelect");

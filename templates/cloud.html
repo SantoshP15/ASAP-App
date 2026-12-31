@@ -108,7 +108,7 @@
 <div class="modal" id="editCloudModal">
   <div class="modal-content">
     <button type="button" class="close-btn" data-close="editCloudModal">&times;</button>
-    <h2>Edit Cloud Server</h2>
+    <h2 id="editCloudTitle">Edit Cloud Server</h2>
     <p class="message" id="editMessage" role="status"></p>
     <form id="editCloudForm">
       <input type="hidden" name="id">
@@ -177,7 +177,11 @@
   const addCloudModal = document.getElementById("addCloudModal");
   const editCloudModal = document.getElementById("editCloudModal");
   const usersModal = document.getElementById("usersModal");
+  const isCloudManager = localStorage.getItem("isCloudManager") === "1";
+  const openAddCloudButton = document.getElementById("openAddCloudModal");
   let cloudRows = [];
+
+  if (!isCloudManager) openAddCloudButton.style.display = "none";
 
   const currentUser = localStorage.getItem("loggedInUser") || "";
   document.getElementById("displayUserName").textContent = currentUser || "User";
@@ -233,21 +237,30 @@
 
       const actions = tr.insertCell();
       actions.setAttribute("data-label", "Actions");
-    actions.className = "action-cell";
-    const btnGroup = document.createElement("div");
-    btnGroup.className = "action-buttons";
-      const edit = document.createElement("button");
-      edit.type = "button"; edit.className = "edit-btn";
-      edit.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-      edit.addEventListener("click", () => openEditServer(server));
+      actions.className = "action-cell";
+      const btnGroup = document.createElement("div");
+      btnGroup.className = "action-buttons";
 
-      const users = document.createElement("button");
-      users.type = "button"; users.className = "small-btn";
-      users.innerHTML = '<i class="fa-solid fa-users"></i> Users';
-      users.addEventListener("click", () => openUsers(server));
+      if (isCloudManager) {
+        const edit = document.createElement("button");
+        edit.type = "button"; edit.className = "edit-btn";
+        edit.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
+        edit.addEventListener("click", () => openServerModal(server, false));
 
-      btnGroup.append(edit, users);
-    actions.appendChild(btnGroup);
+        const users = document.createElement("button");
+        users.type = "button"; users.className = "small-btn";
+        users.innerHTML = '<i class="fa-solid fa-users"></i> Users';
+        users.addEventListener("click", () => openUsers(server));
+        btnGroup.append(edit, users);
+      } else {
+        const view = document.createElement("button");
+        view.type = "button";
+        view.className = "small-btn";
+        view.innerHTML = '<i class="fa-solid fa-eye"></i> View';
+        view.addEventListener("click", () => openServerModal(server, true));
+        btnGroup.appendChild(view);
+      }
+      actions.appendChild(btnGroup);
     });
     applySearch();
   }
@@ -274,7 +287,8 @@
   }
 }
 
-  document.getElementById("openAddCloudModal").addEventListener("click", () => {
+  openAddCloudButton.addEventListener("click", () => {
+    if (!isCloudManager) return;
     document.getElementById("addCloudForm").reset();
     showMessage("addMessage", "");
     openModal(addCloudModal);
@@ -282,6 +296,7 @@
 
   document.getElementById("addCloudForm").addEventListener("submit", async event => {
     event.preventDefault();
+    if (!isCloudManager) return;
     const form = event.currentTarget;
     const payload = Object.fromEntries(new FormData(form).entries());
     payload.createdBy = currentUser;
@@ -299,7 +314,8 @@
     }
   });
 
-  function openEditServer(server) {
+  function openServerModal(server, readOnly) {
+    if (!isCloudManager && !readOnly) return;
     const form = document.getElementById("editCloudForm");
     form.elements.id.value = server.id ?? "";
     form.elements.serverNo.value = server.ServerNo ?? "";
@@ -318,12 +334,19 @@
     form.elements.contactPersonName.value = server.ContactPersonName ?? "";
     form.elements.contactNo.value = server.ContactNo ?? "";
     form.elements.remark.value = server.Remark ?? "";
+    form.querySelectorAll("input, textarea, select").forEach(field => {
+      field.disabled = readOnly;
+    });
+    form.querySelector('button[type="submit"]').hidden = readOnly;
+    form.querySelector('.form-actions [data-close="editCloudModal"]').textContent = readOnly ? "Close" : "Cancel";
+    document.getElementById("editCloudTitle").textContent = readOnly ? "View Cloud Server" : "Edit Cloud Server";
     showMessage("editMessage", "");
     openModal(editCloudModal);
   }
 
   document.getElementById("editCloudForm").addEventListener("submit", async event => {
     event.preventDefault();
+    if (!isCloudManager) return;
     const form = event.currentTarget;
     const payload = Object.fromEntries(new FormData(form).entries());
     const id = encodeURIComponent(payload.id);
@@ -344,6 +367,7 @@
   });
 
   async function openUsers(server) {
+    if (!isCloudManager) return;
     document.getElementById("addUserForm").reset();
     document.getElementById("addUserForm").elements.cloudMasterId.value = server.id;
     document.getElementById("usersServerLabel").textContent =
@@ -418,6 +442,7 @@
 
   document.getElementById("addUserForm").addEventListener("submit", async event => {
     event.preventDefault();
+    if (!isCloudManager) return;
     const form = event.currentTarget;
     const payload = Object.fromEntries(new FormData(form).entries());
     const serverId = payload.cloudMasterId;
@@ -438,6 +463,7 @@
   });
 
   async function deleteServerUser(userId, serverId) {
+    if (!isCloudManager) return;
     if (!confirm("Delete this user?")) return;
     try {
       const response = await fetch(`${API_BASE}/api/cloudusers/${encodeURIComponent(userId)}`, {method:"DELETE"});

@@ -234,6 +234,14 @@
         const empModal = document.getElementById("empModal");
         const empeditModal = document.getElementById("empeditModal");
         const openEmpBtn = document.getElementById("openEmpModalBtn");
+        const isEmployeeManager =
+            localStorage.getItem("IsEmployeeManager") === "1";
+
+        if (!isEmployeeManager) {
+            openEmpBtn.style.display = "none";
+            empModal.style.display = "none";
+            empeditModal.style.display = "none";
+        }
         const closeEmpBtn = document.getElementById("closeEmpModal");
         const closeEditEmpBtn = document.getElementById("closeEditEmpModal");
         const empForm = document.getElementById("newEmpForm");
@@ -259,11 +267,13 @@
 
         // Open Add Modal
         openEmpBtn.addEventListener("click", function() {
+            if (!isEmployeeManager) return;
             empModal.style.display = "block";
         });
 
         // Open Edit Modal & Pre-fill Employee Details
         window.openEditEmployeeModal = function(employee) {
+            if (!isEmployeeManager) return;
             currentEditingEmployee = employee;
             setEditEmployeeFormMessage("", false);
             editEmpForm.elements["empCode"].value = employee.EmployeeCode || "";
@@ -299,6 +309,10 @@
         // Save New Employee
         empForm.addEventListener("submit", async function(event) {
             event.preventDefault();
+            if (!isEmployeeManager) {
+                setEmployeeFormMessage("You don't have permission to manage employees.", true);
+                return;
+            }
             saveEmployeeButton.disabled = true;
             setEmployeeFormMessage("Saving employee...", false);
 
@@ -339,6 +353,10 @@
         // Update Existing Employee
         editEmpForm.addEventListener("submit", async function(event) {
             event.preventDefault();
+            if (!isEmployeeManager) {
+                setEditEmployeeFormMessage("You don't have permission to manage employees.", true);
+                return;
+            }
             updateEmployeeButton.disabled = true;
             setEditEmployeeFormMessage("Updating employee...", false);
 
@@ -455,17 +473,22 @@
                         const cell = row.insertCell();
                         cell.textContent = displayValue(employee[column], column);
                     });
-                const  actionCell = row.insertCell();
+                const actionCell = row.insertCell();
 
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "edit-btn";
-                editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                editButton.addEventListener("click", function() {
-                    window.openEditEmployeeModal(employee);
-                });
+                if (isEmployeeManager) {
+                    const editButton = document.createElement("button");
+                    editButton.type = "button";
+                    editButton.className = "edit-btn";
+                    editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
 
-                actionCell.appendChild(editButton);
+                    editButton.addEventListener("click", function() {
+                        window.openEditEmployeeModal(employee);
+                    });
+
+                    actionCell.appendChild(editButton);
+                } else {
+                    actionCell.textContent = "View Only";
+                }
                 });
             }
 

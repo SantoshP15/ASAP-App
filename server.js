@@ -20,10 +20,35 @@ if (missingDbConfig.length > 0) {
         "Create an .env file from .env.example and set the MySQL credentials."
     );
 }
-
 const app = express();
+
 app.use(cors());
 app.use(express.json());
+
+const session = require("express-session");
+const MySQLStore = require("express-mysql-session")(session);
+
+const sessionStore = new MySQLStore({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME
+});
+
+app.use(session({
+    key: "asap.sid",
+    secret: process.env.SESSION_SECRET,
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000
+    }
+}));
 
 app.use("/static", express.static(path.join(__dirname, "static")));
 //  app.get(["/login.html", "/templates/login.html"], (req, res) => {
@@ -168,6 +193,128 @@ function initializeAttendanceTable(callback) {
     db.query(createAttendanceTableSql, callback);
 }
 
+function requireEmployeeManager(req, res, next) {
+    if (!req.session || !req.session.userId) {
+        return res.status(401).json({
+            error: "Please log in first."
+        });
+    }
+
+    const sql = `
+        SELECT isEmployeeManager
+        FROM users
+        WHERE id = ?
+        LIMIT 1
+    `;
+
+    db.query(sql, [req.session.userId], (err, results) => {
+        if (err) {
+            console.error("Permission error:", err);
+            return res.status(500).json({
+                error: "Permission check failed."
+            });
+        }
+
+        if (
+            results.length === 0 ||
+            Number(results[0].isEmployeeManager) !== 1
+        ) {
+            return res.status(403).json({
+                error: "You don't have permission to manage employees."
+            });
+        }
+
+        next();
+    });
+}
+
+function requireCloudManager(req, res, next) {
+    if (!req.session || !req.session.userId) {
+        return res.status(401).json({
+            error: "Please log in first."
+        });
+    }
+
+    db.query(
+        "SELECT isCloudManager FROM users WHERE id = ? LIMIT 1",
+        [req.session.userId],
+        (err, results) => {
+            if (err) {
+                console.error("Cloud permission error:", err.message);
+                return res.status(500).json({
+                    error: "Permission check failed."
+                });
+            }
+
+            if (results.length === 0 || Number(results[0].isCloudManager) !== 1) {
+                return res.status(403).json({
+                    error: "You don't have permission to manage Cloud Master."
+                });
+            }
+
+            next();
+        }
+    );
+}
+
+function requireProjectManager(req, res, next) {
+    if (!req.session || !req.session.userId) {
+        return res.status(401).json({
+            error: "Please log in first."
+        });
+    }
+
+    db.query(
+        "SELECT isProjectManager FROM users WHERE id = ? LIMIT 1",
+        [req.session.userId],
+        (err, results) => {
+            if (err) {
+                console.error("Project permission error:", err.message);
+                return res.status(500).json({
+                    error: "Permission check failed."
+                });
+            }
+
+            if (results.length === 0 || Number(results[0].isProjectManager) !== 1) {
+                return res.status(403).json({
+                    error: "You don't have permission to manage projects."
+                });
+            }
+
+            next();
+        }
+    );
+}
+
+function requireAMCManager(req, res, next) {
+    if (!req.session || !req.session.userId) {
+        return res.status(401).json({
+            error: "Please log in first."
+        });
+    }
+
+    db.query(
+        "SELECT isAMCManager FROM users WHERE id = ? LIMIT 1",
+        [req.session.userId],
+        (err, results) => {
+            if (err) {
+                console.error("AMC permission error:", err.message);
+                return res.status(500).json({
+                    error: "Permission check failed."
+                });
+            }
+
+            if (results.length === 0 || Number(results[0].isAMCManager) !== 1) {
+                return res.status(403).json({
+                    error: "You don't have permission to manage AMC records."
+                });
+            }
+
+            next();
+        }
+    );
+}
+
 // ==============================Login verification against SQL users table
 
 app.post("/api/login", (req, res) => {
@@ -187,6 +334,10 @@ app.post("/api/login", (req, res) => {
             u.password,
             u.role,
             u.isGrantLeave,
+            u.isEmployeeManager,
+            u.isCloudManager,
+            u.isProjectManager,
+            u.isAMCManager,
             u.display_name,
             e.Name AS employee_name,
             e.EmailID AS employee_email
@@ -228,15 +379,33 @@ app.post("/api/login", (req, res) => {
 
         console.log("Employee email fetched:", user.employee_email);
         console.log("Leave permission:", user.isGrantLeave);
+        console.log("Employee Manager:", user.isEmployeeManager);
+        console.log("Project Manager:", user.isProjectManager);
+        console.log("Cloud Manager:", user.isCloudManager);
 
-        res.json({
-            success: true,
-            username: user.username,
-            employee_name: employeeName,
-            display_name: displayName,
-            employee_email: user.employee_email || "",
-            role: role,
-            isGrantLeave: Number(user.isGrantLeave) || 0
+        req.session.userId = user.id;
+
+        req.session.save((err) => {
+            if (err) {
+                console.error("Session error:", err);
+                return res.status(500).json({
+                    error: "Unable to create login session."
+                });
+            }
+
+            res.json({
+                success: true,
+                username: user.username,
+                employee_name: employeeName,
+                display_name: displayName,
+                employee_email: user.employee_email || "",
+                role: role,
+                isGrantLeave: Number(user.isGrantLeave) || 0,
+                isEmployeeManager: Number(user.isEmployeeManager) || 0,
+                isCloudManager: Number(user.isCloudManager) || 0,
+                isProjectManager: Number(user.isProjectManager) || 0,
+                isAMCManager: Number(user.isAMCManager) || 0
+            });
         });
     });
 });
@@ -288,6 +457,7 @@ app.get("/api/servicereports", (req, res) => {
         s.ClientName,
         s.ContactPerson,
         s.Duration,
+        s.TypeOfWork,
         s.Designation,
         s.Description,
         s.TypeOfClient,
@@ -655,7 +825,7 @@ app.get("/api/clientlocationsscope", (req, res) => {
 });
 
 //  ADD NEW EMPLOYEE – INSERT INTO MYSQL
-app.post("/api/employees", (req, res) => {
+app.post("/api/employees", requireEmployeeManager, (req, res) => {
     const body = req.body || {};
     const name = typeof body.empName === "string" ? body.empName.trim() : "";
     const employeeCode = typeof body.empCode === "string" ? body.empCode.trim() : "";
@@ -776,7 +946,7 @@ app.post("/api/clients", (req, res) => {
 });
 
 // ADD NEW PROJECT – INSERT INTO MYSQL
-app.post("/api/projects", (req, res) => {
+app.post("/api/projects", requireProjectManager, (req, res) => {
     const body = req.body || {};
     const clean = (value) => typeof value === "string" ? value.trim() : "";
 
@@ -830,7 +1000,7 @@ app.post("/api/projects", (req, res) => {
 });
 
 // ADD NEW AMC DETAILS – INSERT INTO MYSQL
-app.post("/api/amcmasters", (req, res) => {
+app.post("/api/amcmasters", requireAMCManager, (req, res) => {
     const body = req.body || {};
     const clean = (value) => typeof value === "string" ? value.trim() : "";
 
@@ -1380,7 +1550,7 @@ app.put("/api/clients/:id", (req, res) => {
     });
 });
 
-app.put("/api/projects/:id", (req, res) => {
+app.put("/api/projects/:id", requireProjectManager, (req, res) => {
     const body = req.body || {};
     const clean = (value) => typeof value === "string" ? value.trim() : "";
 
@@ -1415,13 +1585,21 @@ app.put("/api/projects/:id", (req, res) => {
         \`Client EmailId\` = ?,
         \`Client ContactNo\` = ?,
         \`ASAP POC\` = ?,
+        \`Start Date\` = ?,
         \`End Date\` = ?,
         \`Line of Business\` = ?
-    WHERE \`Sr_No\` = ?
+    WHERE \`ID\` = ?
     `;
     const values = [
-        clientName, ,clientPOC,clientemailid,contactNumber, asapPOC,StartDate, EndDate,   
-        lineofbusiness, req.params.id
+        clientName,
+        clientPOC,
+        clientemailid,
+        contactNumber,
+        asapPOC,
+        StartDate,
+        EndDate,
+        lineofbusiness,
+        req.params.id
     ];
 
     db.query(sql, values, (err, result) => {
@@ -1436,7 +1614,7 @@ app.put("/api/projects/:id", (req, res) => {
     });
 });
 
-app.put("/api/amcmasters/:id", (req, res) => {
+app.put("/api/amcmasters/:id", requireAMCManager, (req, res) => {
     const body = req.body || {};
     const clean = (value) => typeof value === "string" ? value.trim() : "";
 
@@ -1860,7 +2038,7 @@ app.put("/api/leaves/:id/decision", (req, res) => {
 });
 
 // 5. Update Employee details in EmployeeMaster (EmployeeCode stays locked)
-app.put("/api/employees/:code", (req, res) => {
+app.put("/api/employees/:code", requireEmployeeManager, (req, res) => {
     const body = req.body || {};
     const empName = typeof body.empName === "string" ? body.empName.trim() : "";
     const emailId = typeof body.emailId === "string" && body.emailId.trim() ? body.emailId.trim() : null;
@@ -2139,7 +2317,7 @@ app.get("/api/cloudmaster", async (req, res) => {
     }
 });
 
-app.post("/api/cloudmaster", async (req, res) => {
+app.post("/api/cloudmaster", requireCloudManager, async (req, res) => {
     try {
         const {
             clientName,
@@ -2224,7 +2402,7 @@ app.post("/api/cloudmaster", async (req, res) => {
 });
 
 
-app.put("/api/cloudmaster/:id", async (req, res) => {
+app.put("/api/cloudmaster/:id", requireCloudManager, async (req, res) => {
     try {
         const serverId = Number(req.params.id);
 
@@ -2336,7 +2514,7 @@ app.put("/api/cloudmaster/:id", async (req, res) => {
 });
 
 
-app.get("/api/cloudmaster/:id/users", async (req, res) => {
+app.get("/api/cloudmaster/:id/users", requireCloudManager, async (req, res) => {
     try {
         const serverId = Number(req.params.id);
 
@@ -2372,7 +2550,7 @@ app.get("/api/cloudmaster/:id/users", async (req, res) => {
 
 
 
-app.post("/api/cloudmaster/:id/users", async (req, res) => {
+app.post("/api/cloudmaster/:id/users", requireCloudManager, async (req, res) => {
     try {
         const serverId = Number(req.params.id);
         const { username, password } = req.body;
@@ -2435,7 +2613,7 @@ app.post("/api/cloudmaster/:id/users", async (req, res) => {
 
 
 
-app.delete("/api/cloudusers/:id", async (req, res) => {
+app.delete("/api/cloudusers/:id", requireCloudManager, async (req, res) => {
     try {
         const userId = Number(req.params.id);
 

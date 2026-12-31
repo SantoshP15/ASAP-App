@@ -33,7 +33,7 @@
                 <p>Manage your AMC and tasks efficiently.</p>
                 </div>
                 <div class="Date">
-                <button class="client-btn" id="openModalBtn">
+                <button type="button" class="client-btn" id="openModalBtn">
                 <i class="fa-solid fa-plus"></i>
                      Add New AMC
                  </button>
@@ -191,7 +191,7 @@
         <div class="modal-content">
 
             <div class="modal-header">
-                <h2>Edit Project Details</h2>
+                <h2 id="editAMCModalTitle">Edit AMC Details</h2>
                 <button type="button" id="closeEditProjectForm" class="close-btn">
                     &times;
                 </button>
@@ -336,10 +336,14 @@
             const cancelProjectForm = document.getElementById("cancelProjectForm");
             const apiBase = "" ;
             // window.location.port === "3000" ? "" : "http://localhost:3000";
+            const isAMCManager = localStorage.getItem("isAMCManager") === "1";
             const projectForm = document.getElementById("newProjectForm");
             const saveProjectButton = projectForm.querySelector('button[type="submit"]');
             const clientField = document.getElementById("locationSelect");
             let clientLocations = [];
+            if (!isAMCManager) {
+                openProjectForm.style.display = "none";
+            }
             function setProjectFormMessage(message, isError) {
                 projectFormMessage.textContent = message;
                 projectFormMessage.style.color = isError ? "#b91c1c" : "#166534";
@@ -427,6 +431,7 @@
 
             // Open popup
             openProjectForm.addEventListener("click", function () {
+                if (!isAMCManager) return;
                 resetAddProjectForm();
                 projectModal.style.display = "flex";
             });
@@ -454,6 +459,7 @@
             // Save New Project & refresh table without reloading page
             projectForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
+                if (!isAMCManager) return;
                 saveProjectButton.disabled = true;
                 setProjectFormMessage("Saving project...", false);
 
@@ -606,15 +612,17 @@
                     actionCell.setAttribute("data-label", "Action");
                     actionCell.className = "action-cell";
 
-                    const editButton = document.createElement("button");
-                    editButton.type = "button";
-                    editButton.className = "edit-btn";
-                    editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                    editButton.addEventListener("click", function () {
-                        window.openEditProjectModal(project);
+                    const actionButton = document.createElement("button");
+                    actionButton.type = "button";
+                    actionButton.className = isAMCManager ? "edit-btn" : "small-btn";
+                    actionButton.innerHTML = isAMCManager
+                        ? '<i class="fa-solid fa-pen-to-square"></i> Edit'
+                        : '<i class="fa-solid fa-eye"></i> View';
+                    actionButton.addEventListener("click", function () {
+                        window.openEditProjectModal(project, !isAMCManager);
                     });
 
-                    actionCell.appendChild(editButton);
+                    actionCell.appendChild(actionButton);
                 });
             }
 
@@ -682,7 +690,8 @@
             editProjectFormMessage.style.color = isError ? "#b91c1c" : "#166534";
         }
 
-      window.openEditProjectModal = function (project) {
+    window.openEditProjectModal = function (project, readOnly) {
+        if (!isAMCManager && !readOnly) return;
             setEditProjectMessage("", false);
 
             const recordId = project.id ?? project.SrNo ?? project.ProjectID ?? "";
@@ -719,6 +728,12 @@
             editProjectForm.elements["renewalAction"].value = project.RenewalAction || "";
             editProjectForm.elements["expiryMonth"].value = project.ExpiryMonth || "";
             editProjectForm.elements["dateCheck"].value = project.DateCheck || "";
+            editProjectForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                field.disabled = readOnly;
+            });
+            updateProjectBtn.hidden = readOnly;
+            cancelEditProjectForm.textContent = readOnly ? "Close" : "Cancel";
+            document.getElementById("editAMCModalTitle").textContent = readOnly ? "View AMC Details" : "Edit AMC Details";
 
             editProjectModal.style.display = "flex";
         };
@@ -739,6 +754,7 @@
 
         editProjectForm.addEventListener("submit", async function (event) {
             event.preventDefault();
+            if (!isAMCManager) return;
             updateProjectBtn.disabled = true;
             setEditProjectMessage("Updating project...", false);
 

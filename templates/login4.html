@@ -135,6 +135,10 @@
                 localStorage.setItem("loggedInUser", data.employee_name);
                 localStorage.setItem("loggedInEmployeeEmail", data.employee_email || "");
                 localStorage.setItem("isGrantLeave", data.isGrantLeave);
+                localStorage.setItem("IsEmployeeManager",String(data.isEmployeeManager ?? 0));
+                localStorage.setItem("isCloudManager", String(data.isCloudManager ?? 0));
+                localStorage.setItem("isProjectManager", String(data.isProjectManager ?? 0));
+                localStorage.setItem("isAMCManager", String(data.isAMCManager ?? 0));
 
                 window.location.href = "./attendance.html";
             } catch (err) {
