@@ -97,16 +97,27 @@
 
                 <div class="form-group">
                     <label>Type of Client</label>
-                    <select name="clientType" id="clientType">
+                    <select name="clientType" id="clientType" cursor="pointer" required>
                             <option value="">-- Select --</option>
-                            <option value="powerplatform">Power Platform</option>
-                            <option value="tally">Tally</option>
+                            <option value="Power Platform">Power Platform</option>
+                            <option value="Tally">Tally</option>
+                            <option value="Cloud">Cloud</option>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label>Flavour</label>
-                    <input type="text" name="flavour" placeholder="Enter flavour">
+                    <select name="flavour" id="flavour" >
+                            <option value="">-- Select --</option>
+                            <option value="tallyerp9gold">Tally ERP9 Gold </option>
+                            <option value="tallyerp9silver">Tally ERP9 Silver </option>
+                            <option value="tallyerp9silverrental">Tally ERP9 Silver Rental </option>
+                            <option value="tallyprimeauditor">Tally Prime Auditor</option>
+                            <option value="tallyprimegold">Tally Prime Gold</option>
+                            <option value="tallyprimeserver">Tally Prime Server</option>
+                            <option value="tallyprimesilver">Tally Prime Silver</option>
+                    </select>
+                    <!-- <input type="text" name="flavour" placeholder="Enter flavour"> -->
                 </div>
 
                 <div class="form-group">
@@ -212,8 +223,8 @@
                     <select name="clientType" id="clientType">
                     <!-- <input type="text" name="clientType" placeholder="Enter client type"> -->
                             <option value="">-- Select --</option>
-                            <option value="powerplatform">Power Platform</option>
-                            <option value="tally">Tally</option>
+                            <option value="Power Platform">Power Platform</option>
+                            <option value="Tally">Tally</option>
                     </select>
                     
                 </div>
@@ -874,5 +885,46 @@
     </script>
 
     <script src="../static/js/navbar.js"></script>
+
+<script>
+document.addEventListener("keydown", async function (e) {
+    if (e.ctrlKey && e.key.toLowerCase() === "c") {
+
+        const activeElement = document.activeElement;
+
+        if (activeElement && activeElement.tagName === "SELECT") {
+            e.preventDefault();
+
+            const selectedText =
+                activeElement.options[activeElement.selectedIndex].text;
+
+            try {
+                await navigator.clipboard.writeText(selectedText);
+
+                // Show copied message
+                let toast = document.getElementById("copyToast");
+
+                if (!toast) {
+                    toast = document.createElement("div");
+                    toast.id = "copyToast";
+                    toast.textContent = "Content Copied!";
+
+                    document.body.appendChild(toast);
+                }
+
+                toast.classList.add("show");
+
+                setTimeout(() => {
+                    toast.classList.remove("show");
+                }, 1500);
+
+            } catch (err) {
+                console.error("Copy failed:", err);
+            }
+        }
+    }
+});
+
+</script>
  </body>
  </html>

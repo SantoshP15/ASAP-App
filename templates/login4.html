@@ -141,7 +141,7 @@
                 localStorage.setItem("isAMCManager", String(data.isAMCManager ?? 0));
                 localStorage.setItem("isClientManager", String(data.isClientManager ?? 0));
 
-                window.location.href = "./attendance.html";
+                window.location.href = "./dashboard.html";
             } catch (err) {
                 console.error("Login request failed:", err);
                 showError("Unable to connect to the server. Please try again.");

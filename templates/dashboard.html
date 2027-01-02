@@ -42,10 +42,7 @@
 <i class="fa-regular fa-calendar"></i>
 <span id="currentDate"></span>
 </div>
-<div class="meta-pill">
-<span class="status-dot"></span>
-<span id="loginTime">Login Time: Not available</span>
-</div>
+
 </div>
 </div>
  
@@ -152,13 +149,30 @@
             }
         });
 </script>
- 
+<script>
+    document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && e.key.toLowerCase() === "c") {
+
+        const activeElement = document.activeElement;
+
+        if (activeElement && activeElement.tagName === "SELECT") {
+            e.preventDefault();
+
+            const selectedText =
+                activeElement.options[activeElement.selectedIndex].text;
+
+            navigator.clipboard.writeText(selectedText);
+        }
+    }
+});
+
+</script>
     <!-- BIRTHDAY MESSAGE SCRIPT -->
 <script>
         // Add employee birthdays in "MM-DD" format
         const birthdays = [
-            { name: "Mihir Desai", date: "01-02" },
-            { name: "Santosh Sharma", date: "05-14" }
+            { name: "Saloni Patel", date: "01-02" },
+            { name: "Santosh Patil", date: "01-02" }
         ];
  
         const now = new Date();
@@ -174,7 +188,7 @@
         if (todaysBirthdays.length > 0 && banner) {
             const names = todaysBirthdays.join(", ");
             document.getElementById("birthdayTitle").textContent = `Happy Birthday, ${names}!`;
-            document.getElementById("birthdaySubtitle").textContent = "Wishing you a great day and a wonderful year ahead!";
+            document.getElementById("birthdaySubtitle").textContent = "Wishing a wonderful day filled with happiness and success! 🎈 — From ASAP Adviisors";
             banner.style.display = "flex";
         }
  

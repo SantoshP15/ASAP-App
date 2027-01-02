@@ -209,19 +209,19 @@ body.modal-open {
 ========================= */
 
 .client-btn {
-    display: inline-flex;
+    display:flex;
     min-width: 180px;
     height: 45px;
     align-items: center;
-    justify-content: center;
+    /* justify-content: center; */
     gap: 6px;
-    padding: 8px 14px;
+    padding: 8px 12px;
     background-color: #154ea3;
     color: #ffffff;
     text-decoration: none;
     font-family: inherit;
     font-size: 14px;
-    font-weight: 600;
+    /* font-weight: 600; */
     border: none;
     border-radius: 6px;
     cursor: pointer;

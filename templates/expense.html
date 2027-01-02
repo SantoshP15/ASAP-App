@@ -100,7 +100,9 @@
                     <!-- Expense Type Dropdown -->
                     <div class="form-group">
                         <label>Expense Type</label>
-                        <select name="expenseType" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
+                        <select name="expenseType" 
+                        required
+                        style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155;">
                             <option value="">Select Type...</option>
                             <option value="Conveyance">Conveyance</option>
                             <option value="Outstation Expense">Outstation Expense</option>
@@ -112,7 +114,7 @@
 
                     <div class="form-group">
                         <label>Expense Amount</label>
-                        <input type="number" name="expenseAmount" step="0.01">
+                        <input type="number" name="expenseAmount" step="0.01" required>
                     </div>
                     
                     <!-- Expense Towards (Full Width) -->

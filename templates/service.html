@@ -1401,6 +1401,74 @@
         });
     </script>
     <script src="../static/js/navbar.js"></script>
+    
+<script>
+document.addEventListener("keydown", async function (e) {
+
+    if (e.ctrlKey && e.key.toLowerCase() === "c") {
+
+        const activeElement = document.activeElement;
+        let selectedText = "";
+
+        // Input and textarea
+        if (
+            activeElement.tagName === "INPUT" ||
+            activeElement.tagName === "TEXTAREA"
+        ) {
+            selectedText = activeElement.value.substring(
+                activeElement.selectionStart,
+                activeElement.selectionEnd
+            );
+
+            // If no text is selected, copy the complete field value
+            if (!selectedText) {
+                selectedText = activeElement.value;
+            }
+        }
+
+        // Dropdown
+        else if (activeElement.tagName === "SELECT") {
+            selectedText = activeElement.options[
+                activeElement.selectedIndex
+            ]?.text || "";
+        }
+
+        // Selected text anywhere on page
+        else {
+            selectedText = window.getSelection().toString();
+        }
+
+        if (!selectedText) return;
+
+        e.preventDefault();
+
+        try {
+            await navigator.clipboard.writeText(selectedText);
+
+            let toast = document.getElementById("copyToast");
+
+            if (!toast) {
+                toast = document.createElement("div");
+                toast.id = "copyToast";
+                document.body.appendChild(toast);
+            }
+
+            toast.textContent = "Content Copied!";
+            toast.classList.add("show");
+
+            clearTimeout(window.copyToastTimer);
+
+            window.copyToastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 1500);
+
+        } catch (err) {
+            console.error("Copy failed:", err);
+        }
+    }
+});
+
+</script>
 </body>
 
 </html>

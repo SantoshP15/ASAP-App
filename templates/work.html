@@ -191,7 +191,7 @@
 
                     <div class="form-group">
                         <label>Project Identity *</label>
-                        <select id="editprojectIdentity" name="editprojectIdentity" required disabled>
+                        <select id="editprojectIdentity" name="editprojectIdentity" required>
                             <option value="">Select Company First</option>
                         </select>
                     </div>
@@ -334,13 +334,20 @@
             let allProjects = [];
 
             function getProjectIdentity(project) {
-                return project.projectNo ??
-                    project.projectNo ?? "";    
+                return String(
+                    project.projectNo ??
+                    project.ProjectIdentity ??
+                    project.Project_Identity ??
+                    ""
+                ).trim();
             }
-
             function getClientName(project) {
-                return project.location ??
-                    project.location ?? "";
+                return String(
+                    project.location ??
+                    project.ClientName ??
+                    project.Client_Name ??
+                    ""
+                ).trim();
             }
 
             function populateCompanies(select) {
@@ -666,19 +673,27 @@
             editScopeForm.elements["projectId"].value = recordId;
             editScopeForm.elements["serialNumber"].value = recordId;
 
-            const identity =
-                project.ProjectIdentity ??
-                project.Project_Identity ?? "";
+            const companyName = getClientName(project);
 
-            const companyName =
+                const identity = String(
+                    project.ProjectIdentity ??
+                    project.projectNo ??
+                    ""
+                ).trim();
+
+                const companySelect = document.getElementById("editcompanyName");
+                const projectSelect = document.getElementById("editprojectIdentity");
+
+                companySelect.value = companyName;
+
+                populateProjects(companyName, projectSelect, identity);
+
+                // Refresh custom dropdown labels
+                companySelect.dispatchEvent(new Event("change", { bubbles: true }));
+                projectSelect.dispatchEvent(new Event("change", { bubbles: true }));
+
+            editScopeForm.elements["editcompanyName"].value =
                 project.ClientName ?? project.Client_Name ?? "";
-
-            const companySelect = document.getElementById("editcompanyName");
-            const projectSelect = document.getElementById("editprojectIdentity");
-
-            companySelect.value = companyName;
-
-            populateProjects(companyName, projectSelect, identity);
 
             editScopeForm.elements["editreportDashboard"].value =
                 project.Report ?? project.Report_Dashboard ?? "";
@@ -760,7 +775,7 @@
             editScopeForm.elements["editmodifiedBy"].value = loggedInUser;
             editScopeForm.elements["editmodifiedOn"].value = modifiedOn.replace(" ", "T").slice(0, 16);
             try {
-                const response = await fetch(`${apiBase}/api/projects/${targetId}`, {
+                const response = await fetch(`${apiBase}/api/scope/${targetId}`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload)

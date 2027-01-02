@@ -697,7 +697,7 @@ body.modal-open {
     .content:has(.table-box.responsive-cards) .title .Date,
     .content:has(.table-box.responsive-cards) .title .client-btn {
         width: 100%;
-    }
+    }   
 
     .content:has(.table-box.responsive-cards) .title .client-btn {
         justify-content: center;
@@ -2243,4 +2243,24 @@ body:has(#serviceModal, #openServiceModalBtn) .content .table-box {
     .content .title {
         align-items: center;
     }
+}
+#copyToast {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #222;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    z-index: 99999;
+    pointer-events: none;
+}
+
+#copyToast.show {
+    opacity: 1;
+    transform: translateY(0);
 }
