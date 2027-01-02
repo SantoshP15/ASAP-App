@@ -1,165 +1,186 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Profile | Employee Dashboard</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile | Employee Dashboard</title>
+ 
     <!-- Dashboard CSS -->
-    <link rel="stylesheet" href="../static/dashboard.css">
-
+<link rel="stylesheet" href="../static/dashboard.css">
+ 
     <!-- Font Awesome -->
-    <link rel="stylesheet"
+<link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
-
+ 
 <body>
-    <div class="dashboard">
-
+<div class="dashboard">
+ 
         <div id="navbar-container"></div>
-            <button type="button" id="toggleSidebarBtn" class="sidebar-emoji-btn" title="Hide Sidebar" aria-label="Toggle Sidebar">&#9664;</button>
-        
+<button type="button" id="toggleSidebarBtn" class="sidebar-emoji-btn" title="Hide Sidebar" aria-label="Toggle Sidebar">&#9664;</button>
+ 
         <header class="header">
-            <h1>ASAP ADVIISORS</h1>
-            <!-- <p>Employee Dashboard</p> -->
-            <span id="displayUserName">User</span>
-        </header>
-
+<h1>ASAP ADVIISORS</h1>
+<span id="displayUserName">User</span>
+</header>
+ 
         <!-- Main Content -->
-        <main class="content">
-            <div class="title">
-                <div class="wish">
-                <h1></h1>
-                <p>Here is your work overview for today.</p>
-                </div>
-
-                <div class="Date">
-                <h2 id="currentDate"></h2>
-                <p id="loginTime">Login Time: Not available</p>
-                <p>Have a productive day!</p>
-                </div>
-
-                
-                
-
+<main class="content">
+<div class="main-wrapper">
+ 
+                <!-- Greeting Row -->
+<div class="welcome-bar">
+<div class="welcome-text">
+<h1>Welcome Back, <span id="greetingName">User</span></h1>
+<p>Here is your work overview for today.</p>
+</div>
+ 
+                    <div class="meta-pills">
+<div class="meta-pill">
+<i class="fa-regular fa-calendar"></i>
+<span id="currentDate"></span>
+</div>
+<div class="meta-pill">
+<span class="status-dot"></span>
+<span id="loginTime">Login Time: Not available</span>
+</div>
+</div>
+</div>
+ 
+                <!-- Employee Birthday Banner -->
+<div class="birthday-banner" id="birthdayBanner" style="display: none;">
+<div class="birthday-left">
+<div class="birthday-icon">
+<i class="fa-solid fa-cake-candles"></i>
+</div>
+<div class="birthday-text">
+<strong id="birthdayTitle">Happy Birthday!</strong>
+<span id="birthdaySubtitle">Wishing you a wonderful year ahead.</span>
+</div>
+</div>
+<button type="button" class="birthday-close" id="closeBirthdayBtn" aria-label="Close">&times;</button>
+</div>
+ 
+                <!-- 4 Analytics Overview Cards -->
+<div class="overview-grid">
+<div class="overview-card">
+<div class="card-icon">
+<i class="fa-solid fa-user-check"></i>
+</div>
+<h3>Attendance Overview</h3>
+<p>Team presence, daily check-ins, and leave trends.</p>
+</div>
+ 
+                    <div class="overview-card">
+<div class="card-icon">
+<i class="fa-solid fa-chart-column"></i>
+</div>
+<h3>Service Reports</h3>
+<p>Tally service tracker and AMC performance insights.</p>
+</div>
+ 
+                    <div class="overview-card">
+<div class="card-icon">
+<i class="fa-solid fa-diagram-project"></i>
+</div>
+<h3>Project Analytics</h3>
+<p>Active milestones, completion rates, and timelines.</p>
+</div>
+ 
+                    <div class="overview-card">
+<div class="card-icon">
+<i class="fa-solid fa-headset"></i>
+</div>
+<h3>Enquiry Tracker</h3>
+<p>Incoming client leads and support email volume.</p>
+</div>
+</div>
+ 
             </div>
-            
-            <div class="kpi-cards">
-                <div class="active-card">
-                    <div class="kpi-icon">
-                        <i class="fa-solid fa-calendar-days icon-amber"></i>
-                    </div>
-                    <div class="kpi-info">
-                        <h2>Active Clients</h2>
-                        <p>Manage your active client relationships</p>
-                    </div>
-                </div> 
-                <div class="projects-card">
-                    <div class="kpi-icon">
-                        <i class="fa-solid fa-clock icon-blue"></i>
-                    </div>
-                    <div class="kpi-info">
-                        <h2>Active Projects</h2>
-                        <p>Manage your active projects and their progress</p>
-                    </div>
-                </div>
-                <div class="tasks-card">
-                    <div class="kpi-icon">
-                        <i class="fa-solid fa-tasks icon-green"></i>
-                    </div>
-                    <div class="kpi-info">
-                        <h2>Pending Tasks</h2>
-                        <p>Keep track of your pending tasks and deadlines</p>
-                    </div>
-                </div>
-                <div class="enquiries-card">
-                    <div class="kpi-icon">
-                        <i class="fa-solid fa-envelope icon-red"></i>
-                    </div>
-                    <div class="kpi-info">
-                        <h2>Open Enquiries</h2>
-                        <p>Stay on top of your open enquiries and respond promptly</p>
-                    </div>
-                </div>
-            </div>
-            <div class="project-status">
-                <div class="status-header">
-                    <h2>Project Status</h2>
-                    <div class="status-filter">
-                        <!-- <label for="status-select">Filter by Status:</label> -->
-                        <select id="status-select">
-                            <option value="all">All</option>
-                            <option value="in-progress">In Progress</option>
-                            <option value="completed">Completed</option>
-                            <option value="on-hold">On Hold</option>
-                        </select>       
-            </div>
-            </div>
-        </main>
-
+</main>
+ 
     </div>
-    <!-- LOGGED-IN USER REFRESH -->
-    <script>
+ 
+    <!-- LOGGED-IN USER CHECK -->
+<script>
         document.addEventListener("DOMContentLoaded", function() {
             const loggedInUser = localStorage.getItem("loggedInUser");
             if (!loggedInUser) {
                 window.location.href = "./login4.html";
                 return;
             }
-         });
-        </script>
-    <script>
-  
-const today = new Date();
-
-document.getElementById("currentDate").textContent =
-    today.toLocaleDateString("en-IN", {
-        weekday: "long",
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
-    });
-
-const savedLogin = localStorage.getItem("lastLogin");
-
-document.getElementById("loginTime").textContent =
-    "Login Time: " +
-    (savedLogin
-        ? new Date(savedLogin).toLocaleTimeString("en-IN", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true
-        })
-        : "Not available");
+        });
 </script>
-
-<!-- USERNAME DISPLAY SCRIPT -->
-    <script>
+ 
+    <!-- DATE & LOGIN TIME -->
+<script>
+        const today = new Date();
+ 
+        document.getElementById("currentDate").textContent =
+            today.toLocaleDateString("en-IN", {
+                weekday: "long",
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+ 
+        const savedLogin = localStorage.getItem("lastLogin");
+ 
+        document.getElementById("loginTime").textContent =
+            "Login Time: " +
+            (savedLogin
+                ? new Date(savedLogin).toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true
+                })
+                : "Not available");
+</script>
+ 
+    <!-- USERNAME DISPLAY SCRIPT -->
+<script>
         document.addEventListener("DOMContentLoaded", function() {
-            // Get the saved username from login
             const storedUser = localStorage.getItem("loggedInUser");
-            
-            // If a user is found, update the top right corner
             if (storedUser) {
                 const headerName = document.getElementById("displayUserName");
-                if (headerName) {
-                    headerName.innerText = storedUser;
-                }
-                
-                // Optional: If you want to update the "Good Morning, Santosh!" on the dashboard too:
+                if (headerName) headerName.innerText = storedUser;
+ 
                 const greetingName = document.getElementById("greetingName");
-                if (greetingName) {
-                    greetingName.innerText = storedUser;
-                }
+                if (greetingName) greetingName.innerText = storedUser;
             }
         });
-    </script>
-
-
-        
+</script>
+ 
+    <!-- BIRTHDAY MESSAGE SCRIPT -->
+<script>
+        // Add employee birthdays in "MM-DD" format
+        const birthdays = [
+            { name: "Mihir Desai", date: "01-02" },
+            { name: "Santosh Sharma", date: "05-14" }
+        ];
+ 
+        const now = new Date();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const todayKey = `${mm}-${dd}`;
+ 
+        const todaysBirthdays = birthdays
+            .filter(b => b.date === todayKey)
+            .map(b => b.name);
+ 
+        const banner = document.getElementById("birthdayBanner");
+        if (todaysBirthdays.length > 0 && banner) {
+            const names = todaysBirthdays.join(", ");
+            document.getElementById("birthdayTitle").textContent = `Happy Birthday, ${names}!`;
+            document.getElementById("birthdaySubtitle").textContent = "Wishing you a great day and a wonderful year ahead!";
+            banner.style.display = "flex";
+        }
+ 
+        document.getElementById("closeBirthdayBtn")?.addEventListener("click", function() {
+            banner.style.display = "none";
+        });
+</script>
+ 
     <script src="../static/js/navbar.js"></script>
-
 </body>
 </html>

@@ -740,3 +740,7 @@ body {
     color: #64748b;
     font-weight: 400;
 }
+/* Solid white background for the Daily Attendance header card */
+.content .title {
+    background-color: #ffffff;
+}
