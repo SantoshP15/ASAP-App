@@ -2707,8 +2707,22 @@ db.getConnection((connectionErr, connection) => {
                 return db.end();
             }
 
-            app.listen(port, () => {
-                console.log(`Server running on http://localhost:${port}`);
+            // app.listen(port, () => {
+            //     console.log(`Server running on https://localhost:${port}`);
+            // });
+
+            const sslOptions = {
+                key: fs.readFileSync(
+                    path.join(__dirname, "192.168.2.61-key.pem")
+                ),
+
+                cert: fs.readFileSync(
+                    path.join(__dirname, "192.168.2.61.pem")
+                )
+            };
+
+            https.createServer(sslOptions, app).listen(port, () => {
+                console.log(`HTTPS Server running on https://192.168.2.61:${port}`);
             });
         });
     });
