@@ -35,7 +35,7 @@
                 </div>
                 <div class="Date">
                     
-                    <button class="client-btn" id="openClientForm">
+                    <button type="button" class="client-btn" id="openClientForm">
                     <i class="fa-solid fa-plus"></i>
                             Add New Clients
                         </button>
@@ -154,7 +154,7 @@
     <div class="modal-content">
 
         <div class="modal-header">
-            <h2>Edit Client Details</h2>
+            <h2 id="editClientModalTitle">Edit Client Details</h2>
             <button type="button" id="closeEditClientForm" class="close-btn">
                 &times;
             </button>
@@ -363,6 +363,10 @@
             const cancelClientForm = document.getElementById("cancelClientForm");
             const clientForm = document.getElementById("clientForm");
             const saveClientButton = clientForm.querySelector('button[type="submit"]');
+            const isClientManager = localStorage.getItem("isClientManager") === "1";
+            if (!isClientManager) {
+                openClientForm.style.display = "none";
+            }
 
 
             // Enter key: Move to the next field instead of saving
@@ -414,6 +418,7 @@
 
             // Open popup
             openClientForm.addEventListener("click", function () {
+                if (!isClientManager) return;
                 resetAddClientForm();
                 clientModal.style.display = "flex";
                 document.body.classList.add("modal-open");
@@ -448,6 +453,7 @@
             // Save New Client & refresh table without reloading page
             clientForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
+                if (!isClientManager) return;
                 saveClientButton.disabled = true;
                 setClientFormMessage("Saving client...", false);
 
@@ -597,15 +603,17 @@
                     actionCell.setAttribute("data-label", "Actions");
                     actionCell.className = "action-cell";
 
-                    const editButton = document.createElement("button");
-                    editButton.type = "button";
-                    editButton.className = "edit-btn";
-                    editButton.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
-                    editButton.addEventListener("click", function () {
-                        window.openEditClientModal(client);
+                    const actionButton = document.createElement("button");
+                    actionButton.type = "button";
+                    actionButton.className = isClientManager ? "edit-btn" : "small-btn";
+                    actionButton.innerHTML = isClientManager
+                        ? '<i class="fa-solid fa-pen-to-square"></i> Edit'
+                        : '<i class="fa-solid fa-eye"></i> View';
+                    actionButton.addEventListener("click", function () {
+                        window.openEditClientModal(client, !isClientManager);
                     });
 
-                    actionCell.appendChild(editButton);
+                    actionCell.appendChild(actionButton);
                 });
             }
 
@@ -701,7 +709,8 @@
             editClientFormMessage.style.color = isError ? "#b91c1c" : "#166534";
         }
 
-            window.openEditClientModal = async function (client) {
+            window.openEditClientModal = async function (client, readOnly) {
+            if (!isClientManager && !readOnly) return;
 
             // Ensure employee options are loaded before selecting a value
             await loadEmployees();
@@ -790,6 +799,14 @@
             editClientForm.elements["modifiedBy"].value = loggedInUser;
             editClientForm.elements["status"].value = client.Status || "Active";
 
+            editClientForm.querySelectorAll("input, select, textarea").forEach(function (field) {
+                if (field.type === "hidden") return;
+                field.disabled = readOnly || field.name === "createdBy" || field.name === "modifiedBy";
+            });
+            updateClientBtn.hidden = readOnly;
+            cancelEditClientForm.textContent = readOnly ? "Close" : "Cancel";
+            document.getElementById("editClientModalTitle").textContent = readOnly ? "View Client Details" : "Edit Client Details";
+
             editClientModal.style.display = "flex";
         };
 
@@ -809,6 +826,7 @@
 
         editClientForm.addEventListener("submit", async function (event) {
             event.preventDefault();
+            if (!isClientManager) return;
             updateClientBtn.disabled = true;
             setEditClientMessage("Updating client...", false);
 

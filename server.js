@@ -315,6 +315,35 @@ function requireAMCManager(req, res, next) {
     );
 }
 
+function requireClientManager(req, res, next) {
+    if (!req.session || !req.session.userId) {
+        return res.status(401).json({
+            error: "Please log in first."
+        });
+    }
+
+    db.query(
+        "SELECT isClientManager FROM users WHERE id = ? LIMIT 1",
+        [req.session.userId],
+        (err, results) => {
+            if (err) {
+                console.error("Client permission error:", err.message);
+                return res.status(500).json({
+                    error: "Permission check failed."
+                });
+            }
+
+            if (results.length === 0 || Number(results[0].isClientManager) !== 1) {
+                return res.status(403).json({
+                    error: "You don't have permission to manage clients."
+                });
+            }
+
+            next();
+        }
+    );
+}
+
 // ==============================Login verification against SQL users table
 
 app.post("/api/login", (req, res) => {
@@ -338,6 +367,7 @@ app.post("/api/login", (req, res) => {
             u.isCloudManager,
             u.isProjectManager,
             u.isAMCManager,
+            u.isClientManager,
             u.display_name,
             e.Name AS employee_name,
             e.EmailID AS employee_email
@@ -404,7 +434,8 @@ app.post("/api/login", (req, res) => {
                 isEmployeeManager: Number(user.isEmployeeManager) || 0,
                 isCloudManager: Number(user.isCloudManager) || 0,
                 isProjectManager: Number(user.isProjectManager) || 0,
-                isAMCManager: Number(user.isAMCManager) || 0
+                isAMCManager: Number(user.isAMCManager) || 0,
+                isClientManager: Number(user.isClientManager) || 0
             });
         });
     });
@@ -877,7 +908,7 @@ app.post("/api/employees", requireEmployeeManager, (req, res) => {
 });
 
 // ADD NEW CLIENT – INSERT INTO MYSQL
-app.post("/api/clients", (req, res) => {
+app.post("/api/clients", requireClientManager, (req, res) => {
     const body = req.body || {};
     const clean = (value) => typeof value === "string" ? value.trim() : "";
 
@@ -1480,7 +1511,7 @@ app.put("/api/attendance/out/:id", (req, res) => {
 
 
 // UPDATE CLIENT DETAILS IN ClientMaster
-app.put("/api/clients/:id", (req, res) => {
+app.put("/api/clients/:id", requireClientManager, (req, res) => {
     const body = req.body || {};
     const clean = (value) => typeof value === "string" ? value.trim() : "";
 
