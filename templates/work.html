@@ -673,27 +673,40 @@
             editScopeForm.elements["projectId"].value = recordId;
             editScopeForm.elements["serialNumber"].value = recordId;
 
-            const companyName = getClientName(project);
+            const companyName = String(
+                project.ClientName ??
+                project.Client_Name ??
+                ""
+            ).trim();
 
-                const identity = String(
-                    project.ProjectIdentity ??
-                    project.projectNo ??
-                    ""
-                ).trim();
+            const identity = String(
+                project.ProjectIdentity ??
+                project.Project_Identity ??
+                ""
+            ).trim();
 
-                const companySelect = document.getElementById("editcompanyName");
-                const projectSelect = document.getElementById("editprojectIdentity");
+            const companySelect = document.getElementById("editcompanyName");
+            const projectSelect = document.getElementById("editprojectIdentity");
 
-                companySelect.value = companyName;
+            // Set the saved company
+            companySelect.value = companyName;
 
-                populateProjects(companyName, projectSelect, identity);
+        
+            populateProjects(companyName, projectSelect);
 
-                // Refresh custom dropdown labels
-                companySelect.dispatchEvent(new Event("change", { bubbles: true }));
-                projectSelect.dispatchEvent(new Event("change", { bubbles: true }));
+            projectSelect.value = identity;
 
-            editScopeForm.elements["editcompanyName"].value =
-                project.ClientName ?? project.Client_Name ?? "";
+            companySelect.dispatchEvent(new Event("change", { bubbles: true }));
+
+            
+            projectSelect.value = identity;
+            projectSelect.dispatchEvent(new Event("change", { bubbles: true }));
+
+            // editScopeForm.elements["editcompanyName"].value =
+            //     project.ClientName ?? project.Client_Name ?? "";
+
+            // editScopeForm.elements["editprojectIdentity"].value =
+            //     project.ProjectIdentity ?? project.projectNo ?? "";
 
             editScopeForm.elements["editreportDashboard"].value =
                 project.Report ?? project.Report_Dashboard ?? "";
