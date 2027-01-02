@@ -54,6 +54,11 @@ app.use("/static", express.static(path.join(__dirname, "static")));
 //  app.get(["/login.html", "/templates/login.html"], (req, res) => {
 //     res.redirect("/login4.html");
 // });
+
+app.get("/manifest.json", (req, res) => {
+    res.sendFile(path.join(__dirname, "manifest.json"));
+});
+
 app.use("/templates", express.static(path.join(__dirname, "templates")));
 app.use(express.static(path.join(__dirname, "templates")));
 
