@@ -763,4 +763,9 @@ body.sidebar-hidden .content {
     }
 
 }
- 
+#usedTotalLeaves{
+    font-size: 28px;
+    font-weight: 600;
+    color: #154ea3;
+
+}

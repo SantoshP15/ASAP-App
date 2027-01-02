@@ -848,6 +848,15 @@ const columnLabels = [
             // Rejection reason is editable only for authorized users
             const rejectionField = grantLeaveForm.elements["rejectionReason"];
             rejectionField.readOnly = !isGrantLeave;
+            rejectionField.disabled = !isGrantLeave;
+
+            if (isGrantLeave) {
+                rejectionField.style.backgroundColor = "#ffffff";
+                rejectionField.style.cursor = "text";
+            } else {
+                rejectionField.style.backgroundColor = "#e2e8f0";
+                rejectionField.style.cursor = "not-allowed";
+            }
 
             grantleavemodal.style.display = "flex";
         };

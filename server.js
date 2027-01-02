@@ -33,7 +33,26 @@ const sessionStore = new MySQLStore({
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+    database: process.env.DB_NAME,
+
+    waitForConnections: true,
+    connectionLimit: 5,
+    queueLimit: 0,
+    connectTimeout: 20000,
+
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000,
+
+    clearExpired: true,
+    checkExpirationInterval: 15 * 60 * 1000,
+    expiration: 24 * 60 * 60 * 1000
+});
+
+sessionStore.on("error", (error) => {
+    console.error("MySQL Session Store Error:", {
+        message: error.message,
+        code: error.code
+    });
 });
 
 app.use(session({
@@ -50,6 +69,25 @@ app.use(session({
     }
 }));
 
+// WEBSITE MAINTENANCE MODE
+app.use((req, res, next) => {
+
+    const maintenanceMode = process.env.MAINTENANCE_MODE === "true";
+
+    if (!maintenanceMode) {
+        return next();
+    }
+
+    // Allow maintenance page
+    if (req.path === "/maintenance.html") {
+        return next();
+    }
+
+    // Redirect everything else
+    return res.redirect("/maintenance.html");
+
+});
+app.use(express.static("public"));
 app.use("/static", express.static(path.join(__dirname, "static")));
 //  app.get(["/login.html", "/templates/login.html"], (req, res) => {
 //     res.redirect("/login4.html");
@@ -129,12 +167,21 @@ const db = mysql.createPool({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
-    connectTimeout: 10000,
+    connectTimeout: 20000,
+
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000,
+
     dateStrings: true
-})
+});
+
+db.on("error", (error) => {
+    console.error("Main MySQL Pool Error:", error.message);
+});
 
 const promiseDB = db.promise();
 
@@ -348,6 +395,49 @@ function requireClientManager(req, res, next) {
         }
     );
 }
+
+app.get("/api/employee-leave-summary", (req, res) => {
+
+    const employeeName = req.query.employeeName;
+
+    if (!employeeName) {
+        return res.status(400).json({
+            error: "Employee name is required"
+        });
+    }
+
+    const query = `
+        SELECT fn_EmployeeLeaveSummary(?) AS LeaveSummary
+    `;
+
+    db.query(query, [employeeName], (err, results) => {
+
+        if (err) {
+            console.error("Employee Leave Summary SQL Error:", err);
+
+            return res.status(500).json({
+                error: err.message
+            });
+        }
+
+        try {
+            let summary = results[0].LeaveSummary;
+
+            if (typeof summary === "string") {
+                summary = JSON.parse(summary);
+            }
+
+            res.json(summary);
+
+        } catch (error) {
+            console.error("Leave summary parsing error:", error);
+
+            res.status(500).json({
+                error: "Invalid leave summary response"
+            });
+        }
+    });
+});
 
 // ==============================Login verification against SQL users table
 
@@ -2707,23 +2797,23 @@ db.getConnection((connectionErr, connection) => {
                 return db.end();
             }
 
-            // app.listen(port, () => {
-            //     console.log(`Server running on https://localhost:${port}`);
-            // });
-
-            const sslOptions = {
-                key: fs.readFileSync(
-                    path.join(__dirname, "192.168.2.61-key.pem")
-                ),
-
-                cert: fs.readFileSync(
-                    path.join(__dirname, "192.168.2.61.pem")
-                )
-            };
-
-            https.createServer(sslOptions, app).listen(port, () => {
-                console.log(`HTTPS Server running on https://192.168.2.61:${port}`);
+            app.listen(port, () => {
+                console.log(`Server running on https://localhost:${port}`);
             });
+
+            // const sslOptions = {
+            //     key: fs.readFileSync(
+            //         path.join(__dirname, "192.168.2.61-key.pem")
+            //     ),
+
+            //     cert: fs.readFileSync(
+            //         path.join(__dirname, "192.168.2.61.pem")
+            //     )
+            // };
+
+            // https.createServer(sslOptions, app).listen(port, () => {
+            //     console.log(`HTTPS Server running on https://192.168.2.61:${port}`);
+            // });
         });
     });
 });

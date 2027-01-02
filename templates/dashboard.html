@@ -71,12 +71,17 @@
 <p>Team presence, daily check-ins, and leave trends.</p>
 </div>
  
-                    <div class="overview-card">
-<div class="card-icon">
-<i class="fa-solid fa-chart-column"></i>
-</div>
-<h3>Service Reports</h3>
-<p>Tally service tracker and AMC performance insights.</p>
+<div class="overview-card">
+    <div class="card-icon">
+        <i class="fa-solid fa-calendar-check"></i>
+    </div>
+
+    <h3>Leave Summary</h3>
+
+    <p>
+        <strong id="usedTotalLeaves">--/--</strong><br>
+        Balance: <strong id="balanceLeaves">--</strong>
+    </p>
 </div>
  
                     <div class="overview-card">
@@ -197,7 +202,35 @@
             banner.style.display = "none";
         });
 </script>
- 
+    <script>
+        async function loadLeaveSummary() {
+    try {
+        const employeeName = localStorage.getItem("loggedInUser");
+
+        const response = await fetch(
+            `/api/employee-leave-summary?employeeName=${encodeURIComponent(employeeName)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Failed to fetch leave summary");
+        }
+
+        document.getElementById("usedTotalLeaves").textContent =
+            `${data.UsedLeaves}/${data.TotalLeaves}`;
+
+        document.getElementById("balanceLeaves").textContent =
+            data.BalanceLeaves;
+
+    } catch (error) {
+        console.error("Leave Summary Error:", error);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadLeaveSummary);
+
+    </script>
     <script src="../static/js/navbar.js"></script>
 </body>
 </html>
