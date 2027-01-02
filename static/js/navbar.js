@@ -125,3 +125,82 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 })();
+
+/* =========================
+   HEADER PROFILE & LOGOUT (ALL PAGES)
+========================= */
+document.addEventListener("DOMContentLoaded", function () {
+    const header = document.querySelector(".header");
+    if (!header) return;
+
+    function handleLogout() {
+        const keysToClear = [
+            "loggedInUser",
+            "loggedInEmployeeEmail",
+            "loggedInUsername",
+            "loggedInRole",
+            "userRole",
+            "role",
+            "isGrantLeave",
+            "username"
+        ];
+        keysToClear.forEach((key) => localStorage.removeItem(key));
+        sessionStorage.clear();
+        window.location.href = "./login4.html";
+    }
+
+    // Leave pages that already define .header-user (e.g., attendance.html) intact
+    const existingHeaderUser = header.querySelector(".header-user");
+    if (existingHeaderUser) {
+        const storedUser = (localStorage.getItem("loggedInUser") || "").trim();
+        const nameEl = existingHeaderUser.querySelector("#displayUserName, #headerUserName");
+        if (storedUser && nameEl) {
+            nameEl.textContent = storedUser;
+        }
+        return;
+    }
+
+    const existingName =
+        document.getElementById("displayUserName") ||
+        document.getElementById("headerUserName");
+
+    const fallbackText = existingName ? existingName.textContent.trim() : "User";
+    const storedUser = (localStorage.getItem("loggedInUser") || "").trim();
+    const displayName = storedUser || fallbackText || "User";
+
+    const headerUser = document.createElement("div");
+    headerUser.className = "header-user";
+
+    const profileDiv = document.createElement("div");
+    profileDiv.className = "user-profile";
+
+    const profileIcon = document.createElement("i");
+    profileIcon.className = "fa-solid fa-circle-user";
+    profileIcon.setAttribute("aria-hidden", "true");
+
+    const nameSpan = document.createElement("span");
+    nameSpan.id = existingName ? existingName.id : "displayUserName";
+    nameSpan.textContent = displayName;
+
+    profileDiv.append(profileIcon, nameSpan);
+
+    const logoutBtn = document.createElement("button");
+    logoutBtn.type = "button";
+    logoutBtn.id = "logoutBtn";
+    logoutBtn.className = "logout-btn";
+
+    const logoutIcon = document.createElement("i");
+    logoutIcon.className = "fa-solid fa-right-from-bracket";
+    logoutIcon.setAttribute("aria-hidden", "true");
+
+    logoutBtn.append(logoutIcon, document.createTextNode(" Logout"));
+    logoutBtn.addEventListener("click", handleLogout);
+
+    headerUser.append(profileDiv, logoutBtn);
+
+    if (existingName && existingName.parentElement === header) {
+        header.replaceChild(headerUser, existingName);
+    } else {
+        header.appendChild(headerUser);
+    }
+});

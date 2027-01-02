@@ -2091,3 +2091,156 @@ body.modal-open {
         font-size: 14.5px;
     }
 }
+
+/* =========================
+   TALLY SERVICE MASTER (service.html)
+   DESKTOP: 5 VISIBLE ROWS, STICKY HEADER, WHITE CARDS & NO PAGE SCROLL
+   (Scoped to #serviceModal / #openServiceModalBtn so shared pages
+    like attendance.html keep their existing layout and scrolling.)
+========================= */
+
+body:has(#serviceModal, #openServiceModalBtn) .content .title,
+body:has(#serviceModal, #openServiceModalBtn) .content .table-box {
+    background-color: #ffffff;
+}
+
+@media (min-width: 769px) {
+    html:has(#serviceModal, #openServiceModalBtn),
+    body:has(#serviceModal, #openServiceModalBtn) {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .dashboard {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        min-width: 0;
+        padding: 91px 20px 16px;
+        gap: 16px;
+        overflow: hidden;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .title {
+        align-items: center;
+        padding: 14px 20px;
+        flex-shrink: 0;
+        background-color: #ffffff;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box {
+        display: flex;
+        flex-direction: column;
+        flex: 0 1 auto;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 0;
+        padding: 16px 20px;
+        background-color: #ffffff;
+        overflow: hidden;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box .search-container {
+        flex-shrink: 0;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box .project-table {
+        flex: 0 1 auto;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 0;
+        max-height: 288px; /* 38px header + (5 rows x 50px) */
+        margin-top: 14px;
+        overflow-x: auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box .project-table table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box .project-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        height: 38px;
+        padding: 0 14px;
+        background-color: #154ea3;
+        color: #ffffff;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box .project-table tbody tr {
+        height: 50px;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box .project-table tbody td {
+        height: 50px;
+        padding: 0 14px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box .edit-btn {
+        padding: 6px 14px;
+        border: none;
+        line-height: 1.2;
+        vertical-align: middle;
+    }
+
+    body:has(#serviceModal, #openServiceModalBtn) .content .table-box .send-btn {
+        padding: 6px 13px;
+        line-height: 1.2;
+        vertical-align: middle;
+    }
+}
+
+/* Solid white background for the Daily Attendance header card */
+.content .title {
+    background-color: #ffffff;
+}
+
+/* =========================
+   PROJECT MASTER: ALIGN HEADING WITH BUTTON
+========================= */
+
+@media (min-width: 769px) {
+    body:has(#projectModal) .content .title {
+        align-items: center;
+    }
+
+    body:has(#projectModal) .content .title h1 {
+        margin: 0;
+        line-height: 1.2;
+    }
+}
+
+/* =========================
+   DATABASE CREDENTIALS: ALIGN HEADING WITH BUTTON
+========================= */
+
+@media (min-width: 769px) {
+    body:has(#dbModal, #editDbModal) .content .title {
+        align-items: center;
+    }
+}
+/* =========================
+   EMPLOYEE master: ALIGN HEADING WITH BUTTON
+========================= */
+@media (min-width: 769px) {
+    .content .title {
+        align-items: center;
+    }
+}

@@ -193,3 +193,130 @@ body:has(.modal[style*="display: block"]) #toggleSidebarBtn,
 body:has(.modal[style*="display: block"]) .sidebar-emoji-btn {
     display: none !important;
 }
+
+/* =========================
+   HEADER USER PROFILE & LOGOUT (ALL PAGES)
+========================= */
+
+.header .header-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.header .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.header .user-profile i {
+    font-size: 20px;
+    color: #fcd34d;
+    flex-shrink: 0;
+}
+
+.header .user-profile #displayUserName,
+.header .user-profile #headerUserName {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.header .logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background-color: #ef4444;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+.header .logout-btn:hover {
+    background-color: #dc2626;
+}
+
+@media (max-width: 768px) {
+    .header .header-user {
+        gap: 8px;
+    }
+
+    .header .user-profile {
+        font-size: 13px;
+        gap: 6px;
+    }
+
+    .header .user-profile i {
+        font-size: 17px;
+    }
+
+    .header .user-profile #displayUserName,
+    .header .user-profile #headerUserName {
+        max-width: 95px;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .header .logout-btn {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 420px) {
+    .header .user-profile #displayUserName,
+    .header .user-profile #headerUserName {
+        max-width: 68px;
+    }
+}
+
+.header .logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 0;
+    line-height: 1;
+    background-color: #ef4444;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, gap 0.2s ease, padding 0.2s ease, font-size 0.2s ease;
+}
+
+.header .logout-btn i {
+    font-size: 16px;
+    margin: 0;
+}
+
+.header .logout-btn:hover,
+.header .logout-btn:focus-visible {
+    gap: 6px;
+    padding: 0 14px;
+    font-size: 13px;
+    background-color: #dc2626;
+}
