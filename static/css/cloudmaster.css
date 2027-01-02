@@ -720,3 +720,46 @@
     }
 }
 
+/* ---------- Client Name searchable dropdown (Add & Edit modals) ---------- */
+
+.form-group .dd-wrap .dd-btn {
+    min-height: 40px;
+    height: 40px;
+    border-radius: 7px;
+    font-size: 14px;
+    color: #0f172a;
+}
+
+.form-group .dd-wrap .dd-btn.is-empty {
+    color: #64748b;
+}
+
+.form-group .dd-wrap .dd-btn:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.form-group .dd-wrap .dd-search {
+    min-height: 36px;
+    height: 36px;
+    padding: 7px 11px;
+    border: 0;
+    border-bottom: 1px solid #cbd5e1;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 13.5px;
+}
+
+.form-group .dd-wrap .dd-search:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+    box-shadow: none;
+}
+
+.form-group .dd-wrap .dd-empty {
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #64748b;
+    text-align: center;
+}
