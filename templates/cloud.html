@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cloud Master | ASAP Advisors</title>
-  <link rel="stylesheet" href="../static/project.css">
-  <link rel="stylesheet" href="../static/css/navbar.css">
-  <link rel="stylesheet" href="../static/css/cloudmaster.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-  <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Master | ASAP Advisors</title>
+<link rel="stylesheet" href="../static/project.css">
+<link rel="stylesheet" href="../static/css/navbar.css">
+<link rel="stylesheet" href="../static/css/cloudmaster.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
     .table-scroll-wrapper{width:100%;overflow-x:auto}
     .project-table table{min-width:1800px;border-collapse:collapse}
     .project-table th,.project-table td{white-space:nowrap;padding:12px 14px;vertical-align:middle}
@@ -28,146 +28,150 @@
     .muted{color:#64748b;font-size:13px}
     .password-cell{letter-spacing:2px}
     @media(max-width:800px){.form-grid{grid-template-columns:1fr}.user-row{grid-template-columns:1fr}.modal-content{width:94%;padding:20px}}
-  </style>
+</style>
 </head>
 <body>
 <div class="dashboard">
-  <div id="navbar-container"></div>
-  <button type="button" id="toggleSidebarBtn" class="sidebar-emoji-btn" title="Hide Sidebar" aria-label="Toggle Sidebar">&#9664;</button>
-  <header class="header">
-    <h1>ASAP ADVIISORS</h1>
-    <span id="displayUserName">User</span>
-  </header>
-
-  <main class="content">
-    <div class="title">
-      <div class="wish">
-        <h1>Cloud Master</h1>
-        <!-- <p>Manage cloud servers, credentials, hardware specifications and additional server users.</p> -->
-      </div>
-      <div class="Date">
-        <button type="button" class="client-btn" id="openAddCloudModal">
-          <i class="fa-solid fa-plus"></i>  New Server
-        </button>
-      </div>
-    </div>
-
-    <div class="table-box">
-      <div class="search-container">
-        <input type="text" id="searchInput" placeholder="Search server, client, IP...">
-        <button type="button" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-      </div>
-      <div class="project-table table-scroll-wrapper">
-        <table>
-          <thead><tr>
-            <th>Server No.</th><th>Client Name</th><th>Server Name</th><th>Static IP</th>
-            <th>Port</th><th>Local IP</th><th>Primary Username</th><th>Start Date</th>
-            <th>Renew Date</th><th>RAM</th><th>Hard Disk</th><th>Core</th>
-            <th>Contact Person</th><th>Contact No.</th><th>Remark</th><th>Actions</th>
-          </tr></thead>
-          <tbody id="cloudTableBody"><tr><td colspan="16" class="table-message-cell">Loading cloud servers...</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </main>
+<div id="navbar-container"></div>
+<button type="button" id="toggleSidebarBtn" class="sidebar-emoji-btn" title="Hide Sidebar" aria-label="Toggle Sidebar">&#9664;</button>
+<header class="header">
+<h1>ASAP ADVIISORS</h1>
+<span id="displayUserName">User</span>
+</header>
+<main class="content">
+<div class="title">
+<div class="wish">
+<h1>Cloud Master</h1>
+<!-- <p>Manage cloud servers, credentials, hardware specifications and additional server users.</p> -->
 </div>
-
+<div class="Date">
+<button type="button" class="client-btn" id="openAddCloudModal">
+<i class="fa-solid fa-plus"></i>  New Server
+</button>
+</div>
+</div>
+<div class="table-box">
+<div class="search-container">
+<input type="text" id="searchInput" placeholder="Search server, client, IP...">
+<button type="button" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+</div>
+<div class="project-table table-scroll-wrapper">
+<table>
+<thead><tr>
+<th>Server No.</th><th>Client Name</th><th>Server Name</th><th>Static IP</th>
+<th>Port</th><th>Local IP</th><th>Primary Username</th><th>Start Date</th>
+<th>Renew Date</th><th>RAM</th><th>Hard Disk</th><th>Core</th>
+<th>Contact Person</th><th>Contact No.</th><th>Remark</th><th>Actions</th>
+</tr></thead>
+<tbody id="cloudTableBody"><tr><td colspan="16" class="table-message-cell">Loading cloud servers...</td></tr></tbody>
+</table>
+</div>
+</div>
+</main>
+</div>
 <!-- ADD SERVER -->
 <div class="modal" id="addCloudModal">
-  <div class="modal-content">
-    <button type="button" class="close-btn" data-close="addCloudModal">&times;</button>
-    <h2>Add Cloud Server</h2>
-    <p class="message" id="addMessage" role="status"></p>
-    <form id="addCloudForm">
-      <div class="form-grid">
-        <div class="form-group"><label>Client Name *</label><input name="clientName" required></div>
-        <div class="form-group"><label>Server Name *</label><input name="serverName" required></div>
-        <div class="form-group"><label>Static IP</label><input name="staticIp" placeholder="e.g. 103.170.114.68"></div>
-        <div class="form-group"><label>Port</label><input name="port" placeholder="e.g. 3389"></div>
-        <div class="form-group"><label>Local IP</label><input  name="localIp" placeholder="e.g. 192.168.1.10"></div>
-        <div class="form-group"><label>Primary Username</label><input name="userName"></div>
-        <div class="form-group"><label>Primary Password</label><input type="password" name="password"></div>
-        <div class="form-group"><label>Start Date</label><input type="date" name="startDate" min="1000-01-01" max="9999-12-31"></div>
-        <div class="form-group"><label>Renew Date</label><input type="date" name="renewDate" min="1000-01-01" max="9999-12-31"></div>
-        <div class="form-group"><label>RAM</label><input name="ram" placeholder="e.g. 16 GB"></div>
-        <div class="form-group"><label>Hard Disk</label><input name="hardDisk" placeholder="e.g. 500 GB SSD"></div>
-        <div class="form-group"><label>Core</label><input name="core" placeholder="e.g. 4 Core"></div>
-        <div class="form-group"><label>Contact Person Name</label><input name="contactPersonName"></div>
-        <div class="form-group"><label>Contact No.</label><input name="contactNo" type="tel"maxlength="10" pattern="[0-9]{10}"inputmode="numeric"></div>
-        <div class="form-group full-span"><label>Remark</label><textarea name="remark" rows="2"></textarea></div>
-      </div>
-      <div class="form-actions">
-        <button type="button" class="secondary-btn" data-close="addCloudModal">Cancel</button>
-        <button type="submit" class="submit-btn">Save Server</button>
-      </div>
-    </form>
-  </div>
+<div class="modal-content">
+<button type="button" class="close-btn" data-close="addCloudModal">&times;</button>
+<h2>Add Cloud Server</h2>
+<p class="message" id="addMessage" role="status"></p>
+<form id="addCloudForm">
+<div class="form-grid">
+<div class="form-group">
+<label for="addClientName">Client Name *</label>
+<select id="addClientName" name="clientName" required>
+<option value="">Select Client Name...</option>
+</select>
 </div>
-
+<div class="form-group"><label>Server Name *</label><input name="serverName" required></div>
+<div class="form-group"><label>Static IP</label><input name="staticIp" placeholder="e.g. 103.170.114.68"></div>
+<div class="form-group"><label>Port</label><input name="port" placeholder="e.g. 3389"></div>
+<div class="form-group"><label>Local IP</label><input name="localIp" placeholder="e.g. 192.168.1.10"></div>
+<div class="form-group"><label>Primary Username *</label><input name="userName" required></div>
+<div class="form-group"><label>Primary Password *</label><input type="password" name="password" required></div>
+<div class="form-group"><label>Start Date</label><input type="date" name="startDate" min="1000-01-01" max="9999-12-31"></div>
+<div class="form-group"><label>Renew Date</label><input type="date" name="renewDate" min="1000-01-01" max="9999-12-31"></div>
+<div class="form-group"><label>RAM</label><input name="ram" placeholder="e.g. 16 GB"></div>
+<div class="form-group"><label>Hard Disk</label><input name="hardDisk" placeholder="e.g. 500 GB SSD"></div>
+<div class="form-group"><label>Core</label><input name="core" placeholder="e.g. 4 Core"></div>
+<div class="form-group"><label>Contact Person Name</label><input name="contactPersonName"></div>
+<div class="form-group"><label>Contact No.</label><input name="contactNo" type="tel" maxlength="10" pattern="[0-9]{10}" inputmode="numeric"></div>
+<div class="form-group full-span"><label>Remark</label><textarea name="remark" rows="2"></textarea></div>
+</div>
+<div class="form-actions">
+<button type="button" class="secondary-btn" data-close="addCloudModal">Cancel</button>
+<button type="submit" class="submit-btn">Save Server</button>
+</div>
+</form>
+</div>
+</div>
 <!-- EDIT SERVER -->
 <div class="modal" id="editCloudModal">
-  <div class="modal-content">
-    <button type="button" class="close-btn" data-close="editCloudModal">&times;</button>
-    <h2 id="editCloudTitle">Edit Cloud Server</h2>
-    <p class="message" id="editMessage" role="status"></p>
-    <form id="editCloudForm">
-      <input type="hidden" name="id">
-      <div class="form-grid">
-        <div class="form-group"><label>Server No.</label><input name="serverNo" readonly></div>
-        <div class="form-group"><label>Client Name *</label><input name="clientName" required></div>
-        <div class="form-group"><label>Server Name *</label><input name="serverName" required></div>
-        <div class="form-group"><label>Static IP</label><input name="staticIp"></div>
-        <div class="form-group"><label>Port</label><input name="port"></div>
-        <div class="form-group"><label>Local IP</label><input name="localIp"></div>
-        <div class="form-group"><label>Primary Username</label><input name="userName"></div>
-        <div class="form-group"><label>Primary Password</label><input type="password" name="password" placeholder="Leave blank to keep current password"></div>
-        <div class="form-group"><label>Start Date</label><input type="date" name="startDate" min="1000-01-01" max="9999-12-31"></div>
-        <div class="form-group"><label>Renew Date</label><input type="date" name="renewDate" min="1000-01-01" max="9999-12-31"></div>
-        <div class="form-group"><label>RAM</label><input name="ram"></div>
-        <div class="form-group"><label>Hard Disk</label><input name="hardDisk"></div>
-        <div class="form-group"><label>Core</label><input name="core"></div>
-        <div class="form-group"><label>Contact Person Name</label><input name="contactPersonName"></div>
-        <div class="form-group"><label>Contact No.</label><input name="contactNo" type="tel"></div>
-        <div class="form-group full-span"><label>Remark</label><textarea name="remark" rows="2"></textarea></div>
-      </div>
-      <div class="form-actions">
-        <button type="button" class="secondary-btn" data-close="editCloudModal">Cancel</button>
-        <button type="submit" class="submit-btn">Update Server</button>
-      </div>
-    </form>
-  </div>
+<div class="modal-content">
+<button type="button" class="close-btn" data-close="editCloudModal">&times;</button>
+<h2 id="editCloudTitle">Edit Cloud Server</h2>
+<p class="message" id="editMessage" role="status"></p>
+<form id="editCloudForm">
+<input type="hidden" name="id">
+<div class="form-grid">
+<div class="form-group"><label>Server No.</label><input name="serverNo" readonly></div>
+<div class="form-group">
+<label for="editClientName">Client Name *</label>
+<select id="editClientName" name="clientName" required>
+<option value="">Select Client Name...</option>
+</select>
 </div>
-
+<div class="form-group"><label>Server Name *</label><input name="serverName" required></div>
+<div class="form-group"><label>Static IP</label><input name="staticIp"></div>
+<div class="form-group"><label>Port</label><input name="port"></div>
+<div class="form-group"><label>Local IP</label><input name="localIp"></div>
+<div class="form-group"><label>Primary Username *</label><input name="userName" required></div>
+<div class="form-group"><label>Primary Password *</label><input type="password" name="password" required></div>
+<div class="form-group"><label>Start Date</label><input type="date" name="startDate" min="1000-01-01" max="9999-12-31"></div>
+<div class="form-group"><label>Renew Date</label><input type="date" name="renewDate" min="1000-01-01" max="9999-12-31"></div>
+<div class="form-group"><label>RAM</label><input name="ram"></div>
+<div class="form-group"><label>Hard Disk</label><input name="hardDisk"></div>
+<div class="form-group"><label>Core</label><input name="core"></div>
+<div class="form-group"><label>Contact Person Name</label><input name="contactPersonName"></div>
+<div class="form-group"><label>Contact No.</label><input name="contactNo" type="tel"></div>
+<div class="form-group full-span"><label>Remark</label><textarea name="remark" rows="2"></textarea></div>
+</div>
+<div class="form-actions">
+<button type="button" class="secondary-btn" data-close="editCloudModal">Cancel</button>
+<button type="submit" class="submit-btn">Update Server</button>
+</div>
+</form>
+</div>
+</div>
 <!-- MANAGE ADDITIONAL USERS -->
 <div class="modal" id="usersModal">
-  <div class="modal-content">
-    <button type="button" class="close-btn" data-close="usersModal">&times;</button>
-    <h2>Manage Server Users</h2>
-    <p id="usersServerLabel" class="muted"></p>
-    <p class="message" id="usersMessage" role="status"></p>
-    <form id="addUserForm">
-      <input type="hidden" name="cloudMasterId">
-      <div class="user-row">
-        <div class="form-group"><label>Username *</label><input name="username" required></div>
-        <div class="form-group"><label>Password *</label><input name="password" type="password" required></div>
-        <button type="submit" class="submit-btn">Add User</button>
-      </div>
-    </form>
-    <div class="section-heading"><h3>Additional Users</h3></div>
-    <div id="serverUsersList" class="user-list"><p class="muted">Select a server to view users.</p></div>
-  </div>
+<div class="modal-content">
+<button type="button" class="close-btn" data-close="usersModal">&times;</button>
+<h2>Manage Server Users</h2>
+<p id="usersServerLabel" class="muted"></p>
+<p class="message" id="usersMessage" role="status"></p>
+<form id="addUserForm">
+<input type="hidden" name="cloudMasterId">
+<div class="user-row">
+<div class="form-group"><label>Username *</label><input name="username" required></div>
+<div class="form-group"><label>Password *</label><input name="password" type="password" required></div>
+<button type="submit" class="submit-btn">Add User</button>
 </div>
-
-    <!-- LOGGED-IN USER REFRESH -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const loggedInUser = localStorage.getItem("loggedInUser");
-            if (!loggedInUser) {
-                window.location.href = "./login4.html";
-                return;
-            }
-         });
-    </script>
+</form>
+<div class="section-heading"><h3>Additional Users</h3></div>
+<div id="serverUsersList" class="user-list"><p class="muted">Select a server to view users.</p></div>
+</div>
+</div>
+<!-- LOGGED-IN USER REFRESH -->
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const loggedInUser = localStorage.getItem("loggedInUser");
+    if (!loggedInUser) {
+      window.location.href = "./login4.html";
+      return;
+    }
+  });
+</script>
 <script src="../static/js/navbar.js"></script>
 <script>
   // Change this only if your API is hosted on a different origin.
@@ -180,12 +184,9 @@
   const isCloudManager = localStorage.getItem("isCloudManager") === "1";
   const openAddCloudButton = document.getElementById("openAddCloudModal");
   let cloudRows = [];
-
   if (!isCloudManager) openAddCloudButton.style.display = "none";
-
   const currentUser = localStorage.getItem("loggedInUser") || "";
   document.getElementById("displayUserName").textContent = currentUser || "User";
-
   function showMessage(id, message, isError = false) {
     const el = document.getElementById(id);
     el.textContent = message;
@@ -199,20 +200,19 @@
   [addCloudModal, editCloudModal, usersModal].forEach(modal => {
     modal.addEventListener("click", e => { if (e.target === modal) closeModal(modal); });
   });
-
   function dateValue(value) {
     if (!value) return "";
     return String(value).slice(0, 10);
   }
   const columnLabels = [
-  "Server No.", "Client Name", "Server Name", "Static IP",
-  "Port", "Local IP", "Primary Username", "Start Date",
-  "Renew Date", "RAM", "Hard Disk", "Core",
-  "Contact Person", "Contact No.", "Remark"
-];
- function cellText(row, value, label) {
-  const cell = row.insertCell();
-  if (label) cell.setAttribute("data-label", label);
+    "Server No.", "Client Name", "Server Name", "Static IP",
+    "Port", "Local IP", "Primary Username", "Start Date",
+    "Renew Date", "RAM", "Hard Disk", "Core",
+    "Contact Person", "Contact No.", "Remark"
+  ];
+  function cellText(row, value, label) {
+    const cell = row.insertCell();
+    if (label) cell.setAttribute("data-label", label);
     cell.textContent = value ?? "";
     return cell;
   }
@@ -231,22 +231,19 @@
       [
         server.ServerNo, server.ClientName, server.ServerName, server.StaticIP,
         server.Port, server.LocalIP, server.UserName, dateValue(server.StartDate),
-      dateValue(server.RenewDate), server.RAM, server.HardDisk, server.Core,
+        dateValue(server.RenewDate), server.RAM, server.HardDisk, server.Core,
         server.ContactPersonName, server.ContactNo, server.Remark
-    ].forEach((value, index) => cellText(tr, value, columnLabels[index]));
-
+      ].forEach((value, index) => cellText(tr, value, columnLabels[index]));
       const actions = tr.insertCell();
       actions.setAttribute("data-label", "Actions");
       actions.className = "action-cell";
       const btnGroup = document.createElement("div");
       btnGroup.className = "action-buttons";
-
       if (isCloudManager) {
         const edit = document.createElement("button");
         edit.type = "button"; edit.className = "edit-btn";
         edit.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit';
         edit.addEventListener("click", () => openServerModal(server, false));
-
         const users = document.createElement("button");
         users.type = "button"; users.className = "small-btn";
         users.innerHTML = '<i class="fa-solid fa-users"></i> Users';
@@ -264,7 +261,6 @@
     });
     applySearch();
   }
-
   function applySearch() {
     const q = searchInput.value.trim().toLowerCase();
     tableBody.querySelectorAll("tr").forEach(row => {
@@ -273,7 +269,6 @@
     });
   }
   searchInput.addEventListener("input", applySearch);
-
   async function loadCloudServers() {
     try {
       const response = await fetch(`${API_BASE}/api/cloudmaster`, { cache: "no-store" });
@@ -284,28 +279,47 @@
     } catch (error) {
       console.error("Cloud server loading error:", error);
       tableBody.innerHTML = '<tr><td colspan="16" class="table-message-cell">Unable to load cloud servers. Check the GET /api/cloudmaster endpoint.</td></tr>';
+    }
   }
-}
-
   openAddCloudButton.addEventListener("click", () => {
     if (!isCloudManager) return;
     document.getElementById("addCloudForm").reset();
+    if (window.loadCloudClients) window.loadCloudClients();
+    if (window.syncCloudClientSelect) window.syncCloudClientSelect("addClientName", "");
     showMessage("addMessage", "");
     openModal(addCloudModal);
   });
-
   document.getElementById("addCloudForm").addEventListener("submit", async event => {
     event.preventDefault();
     if (!isCloudManager) return;
     const form = event.currentTarget;
     const payload = Object.fromEntries(new FormData(form).entries());
+ 
+    // Trim required fields and catch empty/whitespace-only values before hitting the API
+    ["clientName", "serverName", "userName", "password"].forEach(field => {
+      payload[field] = String(payload[field] ?? "").trim();
+    });
+ 
+    if (!payload.clientName || !payload.serverName || !payload.userName || !payload.password) {
+      showMessage("addMessage", "Client Name, Server Name, Username and Password are required.", true);
+      return;
+    }
+    // Convert blank date/numeric fields to null so strict MySQL doesn't reject ""
+    ["startDate", "renewDate", "port"].forEach(field => {
+      if (payload[field] === "") payload[field] = null;
+    });
     payload.createdBy = currentUser;
     try {
       const response = await fetch(`${API_BASE}/api/cloudmaster`, {
-        method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to save server.");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const reason = data.details || data.message || data.error || `HTTP ${response.status}`;
+        throw new Error(`Unable to save server: ${reason}`);
+      }
       showMessage("addMessage", "Server saved successfully.");
       await loadCloudServers();
       setTimeout(() => closeModal(addCloudModal), 500);
@@ -313,7 +327,6 @@
       showMessage("addMessage", error.message, true);
     }
   });
-
   function openServerModal(server, readOnly) {
     if (!isCloudManager && !readOnly) return;
     const form = document.getElementById("editCloudForm");
@@ -337,13 +350,15 @@
     form.querySelectorAll("input, textarea, select").forEach(field => {
       field.disabled = readOnly;
     });
+    if (window.syncCloudClientSelect) {
+      window.syncCloudClientSelect("editClientName", server.ClientName ?? "");
+    }
     form.querySelector('button[type="submit"]').hidden = readOnly;
     form.querySelector('.form-actions [data-close="editCloudModal"]').textContent = readOnly ? "Close" : "Cancel";
     document.getElementById("editCloudTitle").textContent = readOnly ? "View Cloud Server" : "Edit Cloud Server";
     showMessage("editMessage", "");
     openModal(editCloudModal);
   }
-
   document.getElementById("editCloudForm").addEventListener("submit", async event => {
     event.preventDefault();
     if (!isCloudManager) return;
@@ -365,7 +380,6 @@
       showMessage("editMessage", error.message, true);
     }
   });
-
   async function openUsers(server) {
     if (!isCloudManager) return;
     document.getElementById("addUserForm").reset();
@@ -376,7 +390,6 @@
     openModal(usersModal);
     await loadServerUsers(server.id);
   }
-
   async function loadServerUsers(serverId) {
     const list = document.getElementById("serverUsersList");
     list.textContent = "Loading users...";
@@ -401,32 +414,27 @@
         const password = document.createElement("div");
         password.innerHTML = "<label>Password</label>";
         const passwordWrap = document.createElement("div");
-      passwordWrap.className = "user-password-field";
+        passwordWrap.className = "user-password-field";
         const passwordInput = document.createElement("input");
         passwordInput.type = "password";
         passwordInput.value = user.Password ?? "";
         passwordInput.readOnly = true;
-
         // Show/Hide password button
         const togglePassword = document.createElement("button");
         togglePassword.type = "button";
-       togglePassword.className = "small-btn password-toggle";
+        togglePassword.className = "small-btn password-toggle";
         togglePassword.innerHTML = '<i class="fa-solid fa-eye"></i>';
-
         togglePassword.addEventListener("click", () => {
-            if (passwordInput.type === "password") {
-                passwordInput.type = "text";
-                togglePassword.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
-            } else {
-                passwordInput.type = "password";
-                togglePassword.innerHTML = '<i class="fa-solid fa-eye"></i>';
-            }
+          if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            togglePassword.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+          } else {
+            passwordInput.type = "password";
+            togglePassword.innerHTML = '<i class="fa-solid fa-eye"></i>';
+          }
         });
-
-       passwordWrap.append(passwordInput, togglePassword);
-      password.appendChild(passwordWrap);
-
-       
+        passwordWrap.append(passwordInput, togglePassword);
+        password.appendChild(passwordWrap);
         // "Password is stored securely and not displayed.";
         const remove = document.createElement("button");
         remove.type = "button"; remove.className = "secondary-btn user-delete-btn"; remove.textContent = "Delete";
@@ -439,7 +447,6 @@
       list.textContent = "Unable to load users. Check GET /api/cloudmaster/:id/users.";
     }
   }
-
   document.getElementById("addUserForm").addEventListener("submit", async event => {
     event.preventDefault();
     if (!isCloudManager) return;
@@ -461,7 +468,6 @@
       showMessage("usersMessage", error.message, true);
     }
   });
-
   async function deleteServerUser(userId, serverId) {
     if (!isCloudManager) return;
     if (!confirm("Delete this user?")) return;
@@ -475,160 +481,366 @@
       showMessage("usersMessage", error.message, true);
     }
   }
-
   loadCloudServers();
 </script>
 <!-- PRESS ENTER TO MOVE TO NEXT FIELD (ADD, EDIT & USERS MODALS) -->
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const forms = document.querySelectorAll("#addCloudForm, #editCloudForm, #addUserForm");
-
-        forms.forEach(function (form) {
-            form.addEventListener("keydown", function (event) {
-                if (event.key !== "Enter") return;
-
-                const current = event.target;
-                if (!current.matches('input:not([type="hidden"]), select, textarea')) return;
-
-                // Allow Shift + Enter to add a new line inside Remark
-                if (current.tagName === "TEXTAREA" && event.shiftKey) return;
-
-                const fields = Array.from(
-                    form.querySelectorAll('input:not([type="hidden"]), select, textarea')
-                ).filter(function (field) {
-                    return !field.disabled && !field.readOnly && field.offsetParent !== null;
-                });
-
-                const index = fields.indexOf(current);
-                if (index === -1) {
-                    if (current.readOnly) event.preventDefault();
-                    return;
-                }
-
-                event.preventDefault();
-
-                if (index < fields.length - 1) {
-                    const nextField = fields[index + 1];
-                    nextField.focus();
-                    nextField.scrollIntoView({ block: "nearest" });
-                } else {
-                    const submitBtn = form.querySelector('button[type="submit"]');
-                    if (submitBtn) {
-                        submitBtn.focus();
-                        submitBtn.scrollIntoView({ block: "nearest" });
-                    }
-                }
-            });
+  document.addEventListener("DOMContentLoaded", function () {
+    const forms = document.querySelectorAll("#addCloudForm, #editCloudForm, #addUserForm");
+    forms.forEach(function (form) {
+      form.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        const current = event.target;
+        if (!current.matches('input:not([type="hidden"]), select, textarea')) return;
+        // Allow Shift + Enter to add a new line inside Remark
+        if (current.tagName === "TEXTAREA" && event.shiftKey) return;
+        const fields = Array.from(
+          form.querySelectorAll('input:not([type="hidden"]), select, textarea')
+        ).filter(function (field) {
+          return !field.disabled && !field.readOnly && field.offsetParent !== null;
         });
+        const index = fields.indexOf(current);
+        if (index === -1) {
+          if (current.readOnly) event.preventDefault();
+          return;
+        }
+        event.preventDefault();
+        if (index < fields.length - 1) {
+          const nextField = fields[index + 1];
+          nextField.focus();
+          nextField.scrollIntoView({ block: "nearest" });
+        } else {
+          const submitBtn = form.querySelector('button[type="submit"]');
+          if (submitBtn) {
+            submitBtn.focus();
+            submitBtn.scrollIntoView({ block: "nearest" });
+          }
+        }
+      });
     });
+  });
 </script>
 <!-- ALLOW ONLY NUMERIC INPUT FOR STATIC IP, PORT & LOCAL IP (ADD & EDIT MODALS) -->
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        // Port: digits only (0-9), max 5 digits, no scroll arrows
-        document.querySelectorAll('input[name="port"]').forEach(function (input) {
-            input.type = "text";
-            input.inputMode = "numeric";
-            input.maxLength = 5;
-            input.setAttribute("pattern", "[0-9]{1,5}");
-            input.setAttribute("title", "Please enter a valid numeric port (e.g. 3389)");
-
-            input.addEventListener("keydown", function (event) {
-                if (event.ctrlKey || event.metaKey || event.altKey) return;
-                if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
-                    event.preventDefault();
-                }
-            });
-
-            input.addEventListener("input", function () {
-                const cleaned = this.value.replace(/\D/g, "").slice(0, 5);
-                if (this.value !== cleaned) {
-                    this.value = cleaned;
-                }
-            });
-        });
-
-        // Static IP & Local IP: digits (0-9) and dots (.) only for IPv4 format, no scroll arrows
-        document.querySelectorAll('input[name="staticIp"], input[name="localIp"]').forEach(function (input) {
-            input.type = "text";
-            input.inputMode = "decimal";
-            input.maxLength = 15;
-            input.setAttribute(
-                "pattern",
-                "((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
-            );
-            input.setAttribute("title", "Please enter a valid IP address (e.g. 192.168.1.10)");
-
-            input.addEventListener("keydown", function (event) {
-                if (event.ctrlKey || event.metaKey || event.altKey) return;
-                if (event.key.length === 1 && !/^[0-9.]$/.test(event.key)) {
-                    event.preventDefault();
-                }
-            });
-
-            input.addEventListener("input", function () {
-                let cleaned = this.value
-                    .replace(/[^0-9.]/g, "")
-                    .replace(/^\.+/, "")
-                    .replace(/\.{2,}/g, ".");
-
-                const parts = cleaned.split(".").slice(0, 4).map(function (octet) {
-                    return octet.slice(0, 3);
-                });
-
-                cleaned = parts.join(".").slice(0, 15);
-                if (this.value !== cleaned) {
-                    this.value = cleaned;
-                }
-            });
-        });
+  document.addEventListener("DOMContentLoaded", function () {
+    // Port: digits only (0-9), max 5 digits, no scroll arrows
+    document.querySelectorAll('input[name="port"]').forEach(function (input) {
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.maxLength = 5;
+      input.setAttribute("pattern", "[0-9]{1,5}");
+      input.setAttribute("title", "Please enter a valid numeric port (e.g. 3389)");
+      input.addEventListener("keydown", function (event) {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
+          event.preventDefault();
+        }
+      });
+      input.addEventListener("input", function () {
+        const cleaned = this.value.replace(/\D/g, "").slice(0, 5);
+        if (this.value !== cleaned) {
+          this.value = cleaned;
+        }
+      });
     });
+    // Static IP & Local IP: digits (0-9) and dots (.) only for IPv4 format, no scroll arrows
+    document.querySelectorAll('input[name="staticIp"], input[name="localIp"]').forEach(function (input) {
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.maxLength = 15;
+      input.setAttribute(
+        "pattern",
+        "((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
+      );
+      input.setAttribute("title", "Please enter a valid IP address (e.g. 192.168.1.10)");
+      input.addEventListener("keydown", function (event) {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key.length === 1 && !/^[0-9.]$/.test(event.key)) {
+          event.preventDefault();
+        }
+      });
+      input.addEventListener("input", function () {
+        let cleaned = this.value
+          .replace(/[^0-9.]/g, "")
+          .replace(/^\.+/, "")
+          .replace(/\.{2,}/g, ".");
+        const parts = cleaned.split(".").slice(0, 4).map(function (octet) {
+          return octet.slice(0, 3);
+        });
+        cleaned = parts.join(".").slice(0, 15);
+        if (this.value !== cleaned) {
+          this.value = cleaned;
+        }
+      });
+    });
+  });
 </script>
 <!-- LIMIT START DATE & RENEW DATE YEAR TO 4 DIGITS -->
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll('input[name="startDate"], input[name="renewDate"]').forEach(function (dateInput) {
-            dateInput.min = "1000-01-01";
-            dateInput.max = "9999-12-31";
-
-            dateInput.addEventListener("input", function () {
-                if (!this.value) return;
-                const parts = this.value.split("-");
-                if (parts.length === 3 && parts[0].length > 4) {
-                    parts[0] = parts[0].slice(0, 4);
-                    this.value = parts.join("-");
-                }
-            });
-        });
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll('input[name="startDate"], input[name="renewDate"]').forEach(function (dateInput) {
+      dateInput.min = "1000-01-01";
+      dateInput.max = "9999-12-31";
+      dateInput.addEventListener("input", function () {
+        if (!this.value) return;
+        const parts = this.value.split("-");
+        if (parts.length === 3 && parts[0].length > 4) {
+          parts[0] = parts[0].slice(0, 4);
+          this.value = parts.join("-");
+        }
+      });
     });
+  });
 </script>
 <!-- ALLOW ONLY 10 DIGITS IN CONTACT NO. (ADD & EDIT MODALS) -->
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll('input[name="contactNo"]').forEach(function (input) {
-            input.type = "tel";
-            input.inputMode = "numeric";
-            input.maxLength = 10;
-            input.setAttribute("pattern", "[0-9]{10}");
-            input.setAttribute("title", "Please enter a 10-digit contact number");
-
-            // Block letters and symbols while typing
-            input.addEventListener("keydown", function (event) {
-                if (event.ctrlKey || event.metaKey || event.altKey) return;
-                if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
-                    event.preventDefault();
-                }
-            });
-
-            // Strip non-digits from paste, autofill, or mobile keyboards and cap at 10 digits
-            input.addEventListener("input", function () {
-                const cleaned = this.value.replace(/\D/g, "").slice(0, 10);
-                if (this.value !== cleaned) {
-                    this.value = cleaned;
-                }
-            });
-        });
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll('input[name="contactNo"]').forEach(function (input) {
+      input.type = "tel";
+      input.inputMode = "numeric";
+      input.maxLength = 10;
+      input.setAttribute("pattern", "[0-9]{10}");
+      input.setAttribute("title", "Please enter a 10-digit contact number");
+      // Block letters and symbols while typing
+      input.addEventListener("keydown", function (event) {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key.length === 1 && !/^[0-9]$/.test(event.key)) {
+          event.preventDefault();
+        }
+      });
+      // Strip non-digits from paste, autofill, or mobile keyboards and cap at 10 digits
+      input.addEventListener("input", function () {
+        const cleaned = this.value.replace(/\D/g, "").slice(0, 10);
+        if (this.value !== cleaned) {
+          this.value = cleaned;
+        }
+      });
     });
+  });
+</script>
+<!-- SEARCHABLE CLIENT NAME DROPDOWN (ALL CLIENTS IN ADD & EDIT MODALS) -->
+<script>
+  (function () {
+    // Update this path only if your Client Master GET route in server.js differs
+    const CLIENTS_API = `${API_BASE}/api/clients`;
+    const clientSelects = [
+      document.getElementById("addClientName"),
+      document.getElementById("editClientName")
+    ].filter(Boolean);
+    let cachedClientNames = [];
+    const controllers = [];
+    function extractClientName(row) {
+      if (typeof row === "string") return row.trim();
+      if (!row || typeof row !== "object") return "";
+      const raw =
+        row.ClientName ??
+        row.Client_Name ??
+        row.clientName ??
+        row.CompanyName ??
+        row.Company_Name ??
+        row.companyName ??
+        row.name ??
+        row.Name ??
+        "";
+      return String(raw).trim();
+    }
+    function normalizeClientNames(data) {
+      const list = Array.isArray(data)
+        ? data
+        : (Array.isArray(data?.clients) ? data.clients : (Array.isArray(data?.data) ? data.data : []));
+      const seen = new Set();
+      const result = [];
+      list.forEach((item) => {
+        const name = extractClientName(item);
+        if (!name) return;
+        const key = name.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        result.push(name);
+      });
+      return result.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    }
+    function populateSelect(selectEl, names, preserveValue) {
+      const targetValue = preserveValue !== undefined ? String(preserveValue ?? "") : selectEl.value;
+      selectEl.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Select Client Name...";
+      selectEl.appendChild(placeholder);
+      let found = false;
+      names.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === targetValue) found = true;
+        selectEl.appendChild(opt);
+      });
+      // Keep older saved ClientName visible when editing/viewing even if absent in Client Master
+      if (targetValue && !found) {
+        const legacyOpt = document.createElement("option");
+        legacyOpt.value = targetValue;
+        legacyOpt.textContent = targetValue;
+        selectEl.appendChild(legacyOpt);
+      }
+      selectEl.value = targetValue;
+      const ctrl = controllers.find((c) => c.select === selectEl);
+      if (ctrl) ctrl.sync();
+    }
+    function setupDropdown(selectEl) {
+      const wrap = document.createElement("div");
+      wrap.className = "dd-wrap";
+      selectEl.parentNode.insertBefore(wrap, selectEl);
+      wrap.appendChild(selectEl);
+      selectEl.classList.add("dd-native");
+      selectEl.setAttribute("tabindex", "-1");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dd-btn is-empty";
+      btn.setAttribute("aria-haspopup", "listbox");
+      btn.setAttribute("aria-expanded", "false");
+      btn.textContent = "Select Client Name...";
+      wrap.appendChild(btn);
+      const menu = document.createElement("div");
+      menu.className = "dd-menu";
+      menu.setAttribute("role", "listbox");
+      const search = document.createElement("input");
+      search.type = "text";
+      search.className = "dd-search";
+      search.placeholder = "Search client...";
+      search.autocomplete = "off";
+      menu.appendChild(search);
+      const listEl = document.createElement("div");
+      menu.appendChild(listEl);
+      wrap.appendChild(menu);
+      function sync() {
+        const selected = selectEl.options[selectEl.selectedIndex];
+        const text = selected && selectEl.value ? selected.textContent.trim() : "Select Client Name...";
+        btn.textContent = text;
+        btn.classList.toggle("is-empty", !selectEl.value);
+        btn.disabled = selectEl.disabled;
+      }
+      function close() {
+        wrap.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+      function renderOptions(query) {
+        const q = (query || "").trim().toLowerCase();
+        listEl.innerHTML = "";
+        let count = 0;
+        Array.from(selectEl.options).forEach((opt) => {
+          if (!opt.value) return;
+          if (q && !opt.textContent.toLowerCase().includes(q)) return;
+          const item = document.createElement("div");
+          item.className = "dd-item" + (opt.value === selectEl.value ? " active" : "");
+          item.setAttribute("role", "option");
+          item.textContent = opt.textContent;
+          item.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectEl.value = opt.value;
+            selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+            btn.classList.remove("is-invalid");
+            sync();
+            close();
+            btn.focus();
+          });
+          listEl.appendChild(item);
+          count++;
+        });
+        if (count === 0) {
+          const empty = document.createElement("div");
+          empty.className = "dd-empty";
+          empty.textContent = cachedClientNames.length ? "No matching clients" : "No clients loaded";
+          listEl.appendChild(empty);
+        }
+      }
+      function open() {
+        if (selectEl.disabled) return;
+        document.querySelectorAll(".dd-wrap.open").forEach((other) => {
+          if (other !== wrap) {
+            other.classList.remove("open");
+            const ob = other.querySelector(".dd-btn");
+            if (ob) ob.setAttribute("aria-expanded", "false");
+          }
+        });
+        search.value = "";
+        renderOptions("");
+        wrap.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => {
+          search.focus();
+          menu.scrollIntoView({ block: "nearest" });
+        }, 20);
+      }
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (wrap.classList.contains("open")) close();
+        else open();
+      });
+      search.addEventListener("input", () => renderOptions(search.value));
+      search.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          const first = listEl.querySelector(".dd-item");
+          if (first) first.click();
+        } else if (e.key === "Escape") {
+          e.stopPropagation();
+          close();
+          btn.focus();
+        }
+      });
+      menu.addEventListener("click", (e) => e.stopPropagation());
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) close();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+      });
+      selectEl.addEventListener("change", () => {
+        btn.classList.remove("is-invalid");
+        sync();
+      });
+      selectEl.addEventListener("invalid", () => {
+        btn.classList.add("is-invalid");
+        btn.focus();
+      });
+      if (selectEl.form) {
+        selectEl.form.addEventListener("reset", () => {
+          setTimeout(() => {
+            btn.classList.remove("is-invalid");
+            sync();
+            close();
+          }, 0);
+        });
+      }
+      const ctrl = { select: selectEl, sync, close };
+      controllers.push(ctrl);
+      sync();
+      return ctrl;
+    }
+    async function loadClients() {
+      try {
+        const res = await fetch(CLIENTS_API, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        cachedClientNames = normalizeClientNames(data);
+        clientSelects.forEach((sel) => populateSelect(sel, cachedClientNames));
+      } catch (err) {
+        console.error(`Error loading clients from ${CLIENTS_API}:`, err);
+      }
+    }
+    window.loadCloudClients = loadClients;
+    window.syncCloudClientSelect = function (selectId, value) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      if (value !== undefined) populateSelect(sel, cachedClientNames, value);
+      const ctrl = controllers.find((c) => c.select === sel);
+      if (ctrl) ctrl.sync();
+    };
+    clientSelects.forEach(setupDropdown);
+    loadClients();
+  })();
 </script>
 </body>
 </html>
+has context menu
